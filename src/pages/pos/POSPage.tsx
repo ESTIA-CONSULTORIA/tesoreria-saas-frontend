@@ -18,6 +18,7 @@ import {
 } from "../../core/offline/db";
 import { OFFLINE_SYNC_COMPLETED_EVENT } from "../../core/offline/syncEngine";
 import PosChatPanel from "./PosChatPanel";
+import { puedeAdministrarCatalogo } from "./permisoCatalogo";
 import TableLayout from "./TableLayout";
 import { desgloseTicket, esTasaIva, etiquetaTasa, lineasDeIva, tasaEfectiva, TASAS_IVA, type IvaConfig, type TasaIva, etiquetaIvaUnica } from "../../core/utils/iva";
 import { propsTextoLibre } from "../../core/utils/inputBusqueda";
@@ -157,6 +158,8 @@ export default function POSPage() {
   const { config } = useLoginConfigStore();
   const { activeCompany } = useCompanyStore();
   const isAdminOrSoporte = user?.roleCode === "ADMIN" || user?.roleCode === "SOPORTE";
+  // El catálogo lo administran solo ADMIN, GERENTE y SOPORTE; el servidor responde 403 a cualquier otro rol.
+  const puedeCatalogo = puedeAdministrarCatalogo(user?.roleCode);
   // Su propia sesión ya es la identidad en caja (CAJERO y, en gimnasio, RECEPCION): no piden NIP aparte.
   const esCajeroDeSesion = user?.roleCode === "CAJERO" || user?.roleCode === "RECEPCION";
   // La cortesía (venta sin cobro) solo la registran GERENTE y ADMIN; el servidor responde 403 a cualquier otro rol.
@@ -1842,7 +1845,7 @@ export default function POSPage() {
           >
             Terminal
           </button>
-          {isAdminOrSoporte && (
+          {puedeCatalogo && (
             <>
               <button
                 onClick={() => setActiveTab("productos")}
@@ -1864,6 +1867,10 @@ export default function POSPage() {
               >
                 Categorías
               </button>
+            </>
+          )}
+          {isAdminOrSoporte && (
+            <>
               {mesasHabilitado && (
                 <button
                   onClick={() => navigate("/mesas")}
@@ -2320,7 +2327,7 @@ export default function POSPage() {
       )}
 
       {/* CONFIGURATION TABS */}
-      {activeTab === "productos" && (
+      {activeTab === "productos" && puedeCatalogo && (
         <div className="p-6 flex-1 min-h-0 overflow-y-auto">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-2xl font-bold">Productos</h2>
@@ -2431,7 +2438,7 @@ export default function POSPage() {
         </div>
       )}
 
-      {activeTab === "categorias" && (
+      {activeTab === "categorias" && puedeCatalogo && (
         <div className="p-6 flex-1 min-h-0 overflow-y-auto">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-2xl font-bold">Categorías</h2>

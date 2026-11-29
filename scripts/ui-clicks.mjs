@@ -328,6 +328,19 @@ async function main() {
       await page.waitForURL((u) => u.pathname === '/pos', { timeout: 15000 });
       await page.screenshot({ path: 'test-resultados/cajero-sin-acceso.png' });
     });
+    await paso('Cajero: el POS no tiene botones de catálogo y crear un producto responde 403 en español', async () => {
+      await page.goto(`${WEB}/pos`);
+      await page.getByRole('button', { name: 'Portal del empleado' }).waitFor({ timeout: 20000 });
+      for (const nombre of ['Productos', 'Categorías', '+ Nuevo Producto', '+ Nueva Categoría', 'Importar Insumos']) {
+        if (await page.getByRole('button', { name: nombre, exact: true }).count()) throw new Error('la cajera ve el botón ' + nombre);
+      }
+      const r = await page.evaluate(async (api) => {
+        const x = await fetch(api + '/api/v1/pos/products', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'No debe existir', price: 1 }) });
+        return { status: x.status, mensaje: (await x.json()).message };
+      }, API);
+      if (r.status !== 403 || r.mensaje !== 'Solo un administrador o gerente puede modificar el catálogo') throw new Error('crear producto: ' + JSON.stringify(r));
+      await page.screenshot({ path: 'test-resultados/pos-cajero-sin-catalogo.png' });
+    });
     if (process.env.API_CAJERA) console.log('API_CAJERA ' + JSON.stringify([...apiCajera].sort()));
     await page.context().close();
 
@@ -359,6 +372,24 @@ async function main() {
       if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
       await axe(page, 'Cortes de caja');
       await page.screenshot({ path: 'test-resultados/pos-corte-z-gerente.png' });
+      sinErrores(page);
+    });
+    await paso('Gerente: en el POS ve Productos y crea un producto', async () => {
+      await page.goto(`${WEB}/pos`);
+      // El POS pide el PIN de un cajero antes de mostrar la pantalla (igual para el gerente).
+      await page.getByPlaceholder('****').fill('1234');
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      await page.getByRole('button', { name: 'Productos', exact: true }).waitFor({ timeout: 20000 });
+      const apertura = page.getByRole('dialog');
+      if (await apertura.getByText('Apertura de Turno').waitFor({ timeout: 4000 }).then(() => true, () => false)) await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: 'Productos', exact: true }).click({ timeout: 10000 });
+      await page.getByRole('button', { name: '+ Nuevo Producto' }).click();
+      const dlg = page.getByRole('dialog');
+      await dlg.getByPlaceholder('Nombre del producto').fill('Producto del gerente');
+      await dlg.getByPlaceholder('0.00').fill('45');
+      await dlg.getByRole('button', { name: /Guardar|Crear/ }).click();
+      await page.getByRole('cell', { name: 'Producto del gerente' }).waitFor({ timeout: 15000 });
+      await page.screenshot({ path: 'test-resultados/pos-gerente-catalogo.png' });
       sinErrores(page);
     });
     await paso('Gerente: Configuración → Ticket cambia el mensaje (solo lectura en el POS)', async () => {
