@@ -39,7 +39,7 @@ import { totalContado } from "./cajaTurno";
 import { InputBusqueda } from "../../core/components/InputBusqueda";
 import { OPCIONES_POLITICA_COBRO, OPCIONES_POLITICA_DIVISION, type PoliticaCobro, type PoliticaDivision } from "../mesas/mesasLogic";
 
-type TabType = "terminal" | "productos" | "categorias" | "areas" | "turnos" | "parametros";
+type TabType = "terminal" | "productos" | "categorias" | "turnos" | "parametros";
 
 interface TicketItem {
   productoId: string;
@@ -59,6 +59,7 @@ interface Product {
   price: number;
   tasaIva?: string | null;
   category: string;
+  categoryId?: string | null;
   imageUrl?: string;
   stock?: number | null;
   stockMinimo?: number;
@@ -193,7 +194,6 @@ export default function POSPage() {
   // el GET falló por red/timeout — no por otra razón (permisos, servidor, etc.).
   const [usingCachedCategories, setUsingCachedCategories] = useState(false);
   const [usingCachedProducts, setUsingCachedProducts] = useState(false);
-  const [usingCachedAreas, setUsingCachedAreas] = useState(false);
   // Fase D: contadores reactivos vía useLiveQuery — se actualizan solos, tanto cuando
   // este componente encola algo como cuando el motor de sincronización (corriendo en
   // segundo plano, arrancado en App.tsx) cambia la cola. Sin esto, el contador se
@@ -421,9 +421,7 @@ export default function POSPage() {
   }, [showProductModal]);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [productForm, setProductForm] = useState({
-    codigo: "",
     nombre: "",
-    descripcion: "",
     precio: "",
     categoria: "",
     imagenUrl: "",
@@ -447,38 +445,12 @@ export default function POSPage() {
   const [editingCategory, setEditingCategory] = useState<any>(null);
   const [categoryForm, setCategoryForm] = useState({
     nombre: "",
-    color: COLOR_CATEGORIA_POR_DEFECTO,
-    descripcion: ""
+    color: COLOR_CATEGORIA_POR_DEFECTO
   });
-
-  // Áreas y Mesas tab state
-  const [areas, setAreas] = useState<any[]>([]);
-  const [showAreaModal, setShowAreaModal] = useState(false);
-  const [editingArea, setEditingArea] = useState<any>(null);
-  const [areaForm, setAreaForm] = useState({
-    nombre: "",
-    descripcion: ""
-  });
-  const [showMesaModal, setShowMesaModal] = useState(false);
-  const [editingMesa, setEditingMesa] = useState<any>(null);
-  const [mesaForm, setMesaForm] = useState({
-    areaId: "",
-    numero: "",
-    capacidad: "",
-    status: "AVAILABLE"
-  });
-  const [expandedArea, setExpandedArea] = useState<string | null>(null);
-
-  // Turnos tab state
-  const [shiftConfigs, setShiftConfigs] = useState<any[]>([]);
-  const [showShiftConfigModal, setShowShiftConfigModal] = useState(false);
-  const [editingShiftConfig, setEditingShiftConfig] = useState<any>(null);
-  const [shiftConfigForm, setShiftConfigForm] = useState({
-    nombre: "",
-    horaInicio: "",
-    horaFin: "",
-    diasActivos: ["L", "M", "X", "J", "V", "S", "D"]
-  });
+  const [guardandoCategoria, setGuardandoCategoria] = useState(false);
+  const [errCategoria, setErrCategoria] = useState<string | null>(null);
+  // Error de una acción de las pestañas de catálogo (eliminar producto o categoría).
+  const [errCatalogo, setErrCatalogo] = useState<string | null>(null);
 
   // Auditoría de producto (GoodsHabits, Hallazgo 0): stockPolicy se movió aquí desde
   // PosConfigPage.tsx (huérfano, sin ruta en App.tsx — la pantalla real de Parámetros del
@@ -498,14 +470,13 @@ export default function POSPage() {
       setErrProducto("Escribe el nombre y un precio válido.");
       return;
     }
-    const categoria = categories.find((c: any) => c.name === productForm.categoria.trim());
     const cuerpo: Record<string, unknown> = {
       name: nombre,
       price: precio,
       imageUrl: productForm.imagenUrl || null,
       isActive: productForm.activo,
       tasaIva: productForm.tasaIva === "" ? null : productForm.tasaIva,
-      ...(categoria ? { categoryId: categoria.id } : {}),
+      ...(editingProduct ? { categoryId: productForm.categoria || null } : productForm.categoria ? { categoryId: productForm.categoria } : {}),
     };
     setGuardandoProducto(true);
     try {
@@ -528,6 +499,50 @@ export default function POSPage() {
       setErrProducto(Array.isArray(msg) ? msg.join(". ") : msg || "No se pudo guardar el producto.");
     } finally {
       setGuardandoProducto(false);
+    }
+  }
+
+  // Sin respuesta del servidor no se guardó nada: se dice así, no como un rechazo.
+  const motivoCatalogo = (error: unknown) =>
+    (error as { response?: unknown })?.response ? motivoDeRechazo(error) : "Sin conexión con el servidor: no se guardó ningún cambio.";
+
+  async function refrescarCatalogo() {
+    await loadPosCategories();
+    const cats = await loadCategories();
+    await loadProducts(cats);
+  }
+
+  async function guardarCategoria() {
+    setErrCategoria(null);
+    const name = categoryForm.nombre.trim();
+    if (!name) {
+      setErrCategoria("Escribe el nombre de la categoría.");
+      return;
+    }
+    setGuardandoCategoria(true);
+    try {
+      if (editingCategory) {
+        await api.put(`/pos/categories/${editingCategory.id}`, { name, color: categoryForm.color });
+      } else {
+        await api.post("/pos/categories", { name, color: categoryForm.color, branchId: user?.branchId || branchId || undefined });
+      }
+      setShowCategoryModal(false);
+      await refrescarCatalogo();
+    } catch (error) {
+      setErrCategoria(motivoCatalogo(error));
+    } finally {
+      setGuardandoCategoria(false);
+    }
+  }
+
+  async function eliminarDelCatalogo(ruta: string, titulo: string, mensaje: string) {
+    if (!(await confirmar({ titulo, mensaje, textoConfirmar: "Eliminar", destructiva: true }))) return;
+    setErrCatalogo(null);
+    try {
+      await api.delete(ruta);
+      await refrescarCatalogo();
+    } catch (error) {
+      setErrCatalogo(motivoCatalogo(error));
     }
   }
 
@@ -592,7 +607,6 @@ export default function POSPage() {
       loadProducts(cats);
     });
     loadPosCategories();
-    loadAreas();
 
     if (esCajeroDeSesion) {
       // El usuario ERP autenticado ya ES el cajero — no requiere PIN adicional.
@@ -672,7 +686,7 @@ export default function POSPage() {
   // Load data when tab changes
   useEffect(() => {
     if (activeTab === 'categorias') loadPosCategories();
-    if (activeTab === 'areas') loadAreas();
+    setErrCatalogo(null);
   }, [activeTab]);
 
   async function loadProducts(cats: any[]) {
@@ -725,23 +739,6 @@ export default function POSPage() {
       setPosCategories(response.data || []);
     } catch (error) {
       console.error('Error loading pos categories:', error);
-    }
-  }
-
-  async function loadAreas() {
-    try {
-      const response = await api.get('/pos/areas');
-      const areasData = response.data || [];
-      await replaceLocalCache(offlineDb.areas, areasData);
-      setAreas(areasData);
-      setUsingCachedAreas(false);
-    } catch (error) {
-      console.error('Error loading areas:', error);
-      if (isNetworkOrTimeoutError(error)) {
-        const cached = await readLocalCache(offlineDb.areas);
-        setAreas(cached);
-        setUsingCachedAreas(true);
-      }
     }
   }
 
@@ -1940,7 +1937,7 @@ export default function POSPage() {
                   Turno{shift.folio ? ` ${shift.folio}` : ''}: <span className="!text-ok">Abierto</span> ({formatoHora(aperturaDelTurno(shift) ?? shift.fecha)})
                 </div>
               )}
-              {(usingCachedCategories || usingCachedProducts || usingCachedAreas) && (
+              {(usingCachedCategories || usingCachedProducts) && (
                 <div
                   className="text-xs !text-warn border border-tono-yellow-700 rounded px-2 py-1"
                   title="No se pudo conectar al servidor — mostrando la última copia guardada en este dispositivo, puede no estar actualizada."
@@ -2336,9 +2333,7 @@ export default function POSPage() {
                 onClick={() => {
                   setEditingProduct(null);
                   setProductForm({
-                    codigo: "",
                     nombre: "",
-                    descripcion: "",
                     precio: "",
                     categoria: "",
                     imagenUrl: "",
@@ -2362,6 +2357,7 @@ export default function POSPage() {
               </button>
             </div>
           </div>
+          {errCatalogo ? <AlertaModal className="mb-3">{errCatalogo}</AlertaModal> : null}
           <div className="rounded-xl border !border-line !bg-nav overflow-x-auto">
             <table className="w-full min-w-[700px]">
               <thead className="!bg-surface-1">
@@ -2400,11 +2396,9 @@ export default function POSPage() {
                           onClick={() => {
                             setEditingProduct(product);
                             setProductForm({
-                              codigo: product.id || "",
                               nombre: product.name,
-                              descripcion: "",
                               precio: String(product.price),
-                              categoria: product.category || "",
+                              categoria: product.categoryId || "",
                               imagenUrl: product.imageUrl || "",
                               tasaIva: product.tasaIva ?? "",
                               tipo: "SIMPLE",
@@ -2419,11 +2413,7 @@ export default function POSPage() {
                           Editar
                         </button>
                         <button
-                          onClick={async () => {
-                            if (await confirmar({ titulo: "Eliminar producto", mensaje: "¿Eliminar este producto?", textoConfirmar: "Eliminar", destructiva: true })) {
-                              setProducts(products.filter(p => p.id !== product.id));
-                            }
-                          }}
+                          onClick={() => eliminarDelCatalogo(`/pos/products/${product.id}`, "Eliminar producto", `¿Eliminar «${product.name}»?`)}
                           className="px-2 py-1 rounded !bg-danger-solid text-xs hover:bg-tono-danger-700"
                         >
                           Eliminar
@@ -2445,7 +2435,8 @@ export default function POSPage() {
             <button
               onClick={() => {
                 setEditingCategory(null);
-                setCategoryForm({ nombre: "", color: COLOR_CATEGORIA_POR_DEFECTO, descripcion: "" });
+                setCategoryForm({ nombre: "", color: COLOR_CATEGORIA_POR_DEFECTO });
+                setErrCategoria(null);
                 setShowCategoryModal(true);
               }}
               className="px-4 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
@@ -2453,6 +2444,7 @@ export default function POSPage() {
               + Nueva Categoría
             </button>
           </div>
+          {errCatalogo ? <AlertaModal className="mb-3">{errCatalogo}</AlertaModal> : null}
           <div className="grid grid-cols-3 gap-4">
             {posCategories.length === 0 ? (
               <div className="col-span-3 p-8 text-center !text-content-3 rounded-xl !bg-nav border !border-line">
@@ -2470,11 +2462,8 @@ export default function POSPage() {
                       <button
                         onClick={() => {
                           setEditingCategory(cat);
-                          setCategoryForm({
-                            nombre: cat.name,
-                            color: cat.color,
-                            descripcion: cat.description || ""
-                          });
+                          setCategoryForm({ nombre: cat.name, color: cat.color || COLOR_CATEGORIA_POR_DEFECTO });
+                          setErrCategoria(null);
                           setShowCategoryModal(true);
                         }}
                         className="px-2 py-1 rounded !bg-btn text-xs hover:!bg-btn-hover"
@@ -2482,135 +2471,14 @@ export default function POSPage() {
                         Editar
                       </button>
                       <button
-                        onClick={async () => {
-                          if (await confirmar({ titulo: "Eliminar categoría", mensaje: "¿Eliminar esta categoría?", textoConfirmar: "Eliminar", destructiva: true })) {
-                            setPosCategories(posCategories.filter(c => c.id !== cat.id));
-                          }
-                        }}
+                        onClick={() => eliminarDelCatalogo(`/pos/categories/${cat.id}`, "Eliminar categoría", `¿Eliminar la categoría «${cat.name}»?${cat.productCount ? ` Sus ${cat.productCount} producto(s) quedarán sin categoría; no se borra ningún producto.` : ""}`)}
                         className="px-2 py-1 rounded !bg-danger-solid text-xs hover:bg-tono-danger-700"
                       >
                         Eliminar
                       </button>
                     </div>
                   </div>
-                  <p className="text-sm !text-content-3">{cat.description || "Sin descripción"}</p>
-                  <p className="text-xs !text-content-3 mt-2">{cat.products?.length || cat.productCount || 0} productos</p>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {activeTab === "areas" && (
-        <div className="p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold">Áreas y Mesas</h2>
-            <button
-              onClick={() => {
-                setEditingArea(null);
-                setAreaForm({ nombre: "", descripcion: "" });
-                setShowAreaModal(true);
-              }}
-              className="px-4 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
-            >
-              + Nueva Área
-            </button>
-          </div>
-          <div className="space-y-4">
-            {areas.length === 0 ? (
-              <div className="p-8 text-center !text-content-3 rounded-xl !bg-nav border !border-line">
-                No hay áreas registradas
-              </div>
-            ) : (
-              areas.map((area) => (
-                <div key={area.id} className="rounded-xl border !border-line !bg-nav overflow-hidden">
-                  <div className="p-4 flex items-center justify-between cursor-pointer hover:bg-tono-slate-800/50" onClick={() => setExpandedArea(expandedArea === area.id ? null : area.id)}>
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{expandedArea === area.id ? "▼" : "▶"}</span>
-                      <div>
-                        <h3 className="font-semibold">{area.name}</h3>
-                        <p className="text-sm !text-content-3">{area.description || "Sin descripción"}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm !text-content-3">{area.tables?.length || 0} mesas</span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditingArea(area);
-                          setAreaForm({ nombre: area.name, descripcion: area.description || "" });
-                          setShowAreaModal(true);
-                        }}
-                        className="px-2 py-1 rounded !bg-btn text-xs hover:!bg-btn-hover"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={async (e) => {
-                          e.stopPropagation();
-                          if (await confirmar({ titulo: "Eliminar área", mensaje: "¿Eliminar esta área?", textoConfirmar: "Eliminar", destructiva: true })) {
-                            setAreas(areas.filter(a => a.id !== area.id));
-                          }
-                        }}
-                        className="px-2 py-1 rounded !bg-danger-solid text-xs hover:bg-tono-danger-700"
-                      >
-                        Eliminar
-                      </button>
-                    </div>
-                  </div>
-                  {expandedArea === area.id && (
-                    <div className="p-4 border-t !border-line bg-tono-slate-800/50">
-                      <div className="flex justify-between items-center mb-3">
-                        <h4 className="font-medium">Mesas</h4>
-                        <button
-                          onClick={() => {
-                            setEditingMesa(null);
-                            setMesaForm({ areaId: area.id, numero: "", capacidad: "", status: "AVAILABLE" });
-                            setShowMesaModal(true);
-                          }}
-                          className="px-3 py-1 rounded !bg-ok-solid text-xs hover:bg-tono-ok-700"
-                        >
-                          + Nueva Mesa
-                        </button>
-                      </div>
-                      <div className="grid grid-cols-4 gap-2">
-                        {area.tables?.length === 0 ? (
-                          <p className="col-span-4 text-sm !text-content-3">No hay mesas en esta área</p>
-                        ) : (
-                          area.tables.map((mesa: any) => (
-                            <div key={mesa.id} className="p-3 rounded-lg !bg-nav border !border-line">
-                              <div className="flex justify-between items-start mb-1">
-                                <span className="font-semibold">Mesa {mesa.number}</span>
-                                <span className={`px-2 py-0.5 rounded text-xs ${
-                                  mesa.status === "AVAILABLE" ? "bg-tono-ok-900/40 !text-ok" :
-                                  mesa.status === "OCCUPIED" ? "bg-tono-danger-900/40 !text-danger" :
-                                  "bg-tono-yellow-900/40 text-tono-yellow-300"
-                                }`}>
-                                  {mesa.status}
-                                </span>
-                              </div>
-                              <p className="text-xs !text-content-3">Capacidad: {mesa.capacity}</p>
-                              <button
-                                onClick={async () => {
-                                  if (await confirmar({ titulo: "Eliminar mesa", mensaje: "¿Eliminar esta mesa?", textoConfirmar: "Eliminar", destructiva: true })) {
-                                    setAreas(areas.map(a => 
-                                      a.id === area.id 
-                                        ? { ...a, mesas: a.mesas.filter((m: any) => m.id !== mesa.id) }
-                                        : a
-                                    ));
-                                  }
-                                }}
-                                className="mt-2 text-xs !text-danger hover:text-tono-danger-300"
-                              >
-                                Eliminar
-                              </button>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  )}
+                  <p className="text-xs !text-content-3 mt-2">{cat.productCount || 0} productos</p>
                 </div>
               ))
             )}
@@ -2620,85 +2488,13 @@ export default function POSPage() {
 
       {activeTab === "turnos" && (
         <div className="p-6 flex-1 min-h-0 overflow-y-auto">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold">Turnos</h2>
-            <button
-              onClick={() => {
-                setEditingShiftConfig(null);
-                setShiftConfigForm({
-                  nombre: "",
-                  horaInicio: "",
-                  horaFin: "",
-                  diasActivos: ["L", "M", "X", "J", "V", "S", "D"]
-                });
-                setShowShiftConfigModal(true);
-              }}
-              className="px-4 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
-            >
-              + Nuevo Turno
-            </button>
-          </div>
-          
+          <h2 className="text-2xl font-bold mb-4">Turnos</h2>
+
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-3">Configuración de Turnos</h3>
-            <div className="rounded-xl border !border-line !bg-nav overflow-hidden">
-              <table className="w-full">
-                <thead className="!bg-surface-1">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-sm">Nombre</th>
-                    <th className="px-4 py-3 text-left text-sm">Hora Inicio</th>
-                    <th className="px-4 py-3 text-left text-sm">Hora Fin</th>
-                    <th className="px-4 py-3 text-left text-sm">Días Activos</th>
-                    <th className="px-4 py-3 text-center text-sm">Acciones</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-tono-slate-800">
-                  {shiftConfigs.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center !text-content-3">
-                        No hay turnos configurados
-                      </td>
-                    </tr>
-                  ) : (
-                    shiftConfigs.map((config) => (
-                      <tr key={config.id} className="hover:bg-tono-slate-800/50">
-                        <td className="px-4 py-3 text-sm font-medium">{config.nombre}</td>
-                        <td className="px-4 py-3 text-sm">{config.horaInicio}</td>
-                        <td className="px-4 py-3 text-sm">{config.horaFin}</td>
-                        <td className="px-4 py-3 text-sm">{config.diasActivos?.join(", ") || "-"}</td>
-                        <td className="px-4 py-3 text-center">
-                          <button
-                            onClick={() => {
-                              setEditingShiftConfig(config);
-                              setShiftConfigForm({
-                                nombre: config.nombre,
-                                horaInicio: config.horaInicio,
-                                horaFin: config.horaFin,
-                                diasActivos: config.diasActivos || []
-                              });
-                              setShowShiftConfigModal(true);
-                            }}
-                            className="px-2 py-1 rounded !bg-btn text-xs hover:!bg-btn-hover mr-1"
-                          >
-                            Editar
-                          </button>
-                          <button
-                            onClick={async () => {
-                              if (await confirmar({ titulo: "Eliminar turno", mensaje: "¿Eliminar este turno?", textoConfirmar: "Eliminar", destructiva: true })) {
-                                setShiftConfigs(shiftConfigs.filter(c => c.id !== config.id));
-                              }
-                            }}
-                            className="px-2 py-1 rounded !bg-danger-solid text-xs hover:bg-tono-danger-700"
-                          >
-                            Eliminar
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+            <p className="p-4 rounded-xl border !border-line !bg-nav text-sm !text-content-3">
+              Próximamente. Los horarios de turno todavía no se pueden configurar; la caja se abre y se cierra desde Terminal.
+            </p>
           </div>
 
           <div>
@@ -3540,16 +3336,6 @@ export default function POSPage() {
             {errProducto ? <AlertaModal className="mb-3">{errProducto}</AlertaModal> : null}
             <div className="space-y-4">
               <div>
-                <label className="block text-sm !text-content-3 mb-1">Código</label>
-                <input
-                  type="text"
-                  value={productForm.codigo}
-                  onChange={(e) => setProductForm({ ...productForm, codigo: e.target.value })}
-                  placeholder="Código del producto"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
                 <label className="block text-sm !text-content-3 mb-1">Nombre *</label>
                 <input
                   {...propsTextoLibre("pos-producto-nombre")}
@@ -3557,16 +3343,6 @@ export default function POSPage() {
                   onChange={(e) => setProductForm({ ...productForm, nombre: e.target.value })}
                   placeholder="Nombre del producto"
                   className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Descripción</label>
-                <textarea
-                  value={productForm.descripcion}
-                  onChange={(e) => setProductForm({ ...productForm, descripcion: e.target.value })}
-                  placeholder="Descripción del producto"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                  rows={2}
                 />
               </div>
               <div>
@@ -3582,13 +3358,19 @@ export default function POSPage() {
               </div>
               <div>
                 <label className="block text-sm !text-content-3 mb-1">Categoría</label>
-                <input
-                  type="text"
+                <select aria-label="Categoría del producto"
                   value={productForm.categoria}
                   onChange={(e) => setProductForm({ ...productForm, categoria: e.target.value })}
-                  placeholder="Categoría"
                   className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
+                >
+                  <option value="">Sin categoría</option>
+                  {productForm.categoria && !categories.some((c: any) => c.id === productForm.categoria) && (
+                    <option value={productForm.categoria}>Categoría actual</option>
+                  )}
+                  {categories.map((c: any) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-sm !text-content-3 mb-1">URL Imagen</label>
@@ -3798,6 +3580,7 @@ export default function POSPage() {
       {/* MODAL CATEGORÍA */}
       {showCategoryModal && (
         <ModalPOS size="sm" title={editingCategory ? "Editar Categoría" : "Nueva Categoría"} onClose={() => setShowCategoryModal(false)}>
+            {errCategoria ? <AlertaModal className="mb-3">{errCategoria}</AlertaModal> : null}
             <div className="space-y-4">
               <div>
                 <label className="block text-sm !text-content-3 mb-1">Nombre *</label>
@@ -3818,16 +3601,6 @@ export default function POSPage() {
                   className="w-full h-10 rounded !bg-nav"
                 />
               </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Descripción</label>
-                <textarea
-                  value={categoryForm.descripcion}
-                  onChange={(e) => setCategoryForm({ ...categoryForm, descripcion: e.target.value })}
-                  placeholder="Descripción"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                  rows={2}
-                />
-              </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setShowCategoryModal(false)}
@@ -3836,208 +3609,11 @@ export default function POSPage() {
                   Cancelar
                 </button>
                 <button
-                  onClick={() => {
-                    if (editingCategory) {
-                      setPosCategories(posCategories.map(c => c.id === editingCategory.id ? { ...editingCategory, ...categoryForm } : c));
-                    } else {
-                      setPosCategories([...posCategories, { id: Date.now().toString(), ...categoryForm, productCount: 0 }]);
-                    }
-                    setShowCategoryModal(false);
-                  }}
-                  className="flex-1 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
+                  onClick={guardarCategoria}
+                  disabled={guardandoCategoria}
+                  className="flex-1 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover disabled:opacity-60"
                 >
-                  Guardar
-                </button>
-              </div>
-            </div>
-        </ModalPOS>
-      )}
-
-      {/* MODAL ÁREA */}
-      {showAreaModal && (
-        <ModalPOS size="sm" title={editingArea ? "Editar Área" : "Nueva Área"} onClose={() => setShowAreaModal(false)}>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Nombre *</label>
-                <input
-                  {...propsTextoLibre("pos-area-nombre")}
-                  value={areaForm.nombre}
-                  onChange={(e) => setAreaForm({ ...areaForm, nombre: e.target.value })}
-                  placeholder="Nombre del área"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Descripción</label>
-                <textarea
-                  value={areaForm.descripcion}
-                  onChange={(e) => setAreaForm({ ...areaForm, descripcion: e.target.value })}
-                  placeholder="Descripción"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                  rows={2}
-                />
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowAreaModal(false)}
-                  className="flex-1 py-2 rounded !bg-surface-2 !text-content-1 hover:!bg-surface-2"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={() => {
-                    if (editingArea) {
-                      setAreas(areas.map(a => a.id === editingArea.id ? { ...editingArea, ...areaForm } : a));
-                    } else {
-                      setAreas([...areas, { id: Date.now().toString(), ...areaForm, mesas: [] }]);
-                    }
-                    setShowAreaModal(false);
-                  }}
-                  className="flex-1 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
-                >
-                  Guardar
-                </button>
-              </div>
-            </div>
-        </ModalPOS>
-      )}
-
-      {/* MODAL MESA */}
-      {showMesaModal && (
-        <ModalPOS size="sm" title={editingMesa ? "Editar Mesa" : "Nueva Mesa"} onClose={() => setShowMesaModal(false)}>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Número *</label>
-                <input
-                  type="text"
-                  value={mesaForm.numero}
-                  onChange={(e) => setMesaForm({ ...mesaForm, numero: e.target.value })}
-                  placeholder="Número de mesa"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Capacidad *</label>
-                <input
-                  type="number"
-                  value={mesaForm.capacidad}
-                  onChange={(e) => setMesaForm({ ...mesaForm, capacidad: e.target.value })}
-                  placeholder="Capacidad de personas"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Status</label>
-                <select
-                  value={mesaForm.status}
-                  onChange={(e) => setMesaForm({ ...mesaForm, status: e.target.value })}
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                >
-                  <option value="AVAILABLE">Disponible</option>
-                  <option value="OCCUPIED">Ocupada</option>
-                  <option value="RESERVED">Reservada</option>
-                </select>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowMesaModal(false)}
-                  className="flex-1 py-2 rounded !bg-surface-2 !text-content-1 hover:!bg-surface-2"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={() => {
-                    const newMesa = { id: Date.now().toString(), ...mesaForm };
-                    setAreas(areas.map(a => 
-                      a.id === mesaForm.areaId 
-                        ? { ...a, mesas: [...(a.mesas || []), newMesa] }
-                        : a
-                    ));
-                    setShowMesaModal(false);
-                  }}
-                  className="flex-1 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
-                >
-                  Guardar
-                </button>
-              </div>
-            </div>
-        </ModalPOS>
-      )}
-
-      {/* MODAL CONFIGURACIÓN TURNO */}
-      {showShiftConfigModal && (
-        <ModalPOS size="sm" title={editingShiftConfig ? "Editar Turno" : "Nuevo Turno"} onClose={() => setShowShiftConfigModal(false)}>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Nombre *</label>
-                <input
-                  type="text"
-                  value={shiftConfigForm.nombre}
-                  onChange={(e) => setShiftConfigForm({ ...shiftConfigForm, nombre: e.target.value })}
-                  placeholder="Ej: Matutino"
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Hora Inicio *</label>
-                <input
-                  type="time"
-                  value={shiftConfigForm.horaInicio}
-                  onChange={(e) => setShiftConfigForm({ ...shiftConfigForm, horaInicio: e.target.value })}
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Hora Fin *</label>
-                <input
-                  type="time"
-                  value={shiftConfigForm.horaFin}
-                  onChange={(e) => setShiftConfigForm({ ...shiftConfigForm, horaFin: e.target.value })}
-                  className="w-full px-3 py-2 rounded !bg-nav !text-content-1"
-                />
-              </div>
-              <div>
-                <label className="block text-sm !text-content-3 mb-1">Días Activos</label>
-                <div className="flex gap-2 flex-wrap">
-                  {["L", "M", "X", "J", "V", "S", "D"].map((dia) => (
-                    <button
-                      key={dia}
-                      onClick={() => {
-                        const nuevosDias = shiftConfigForm.diasActivos.includes(dia)
-                          ? shiftConfigForm.diasActivos.filter(d => d !== dia)
-                          : [...shiftConfigForm.diasActivos, dia];
-                        setShiftConfigForm({ ...shiftConfigForm, diasActivos: nuevosDias });
-                      }}
-                      className={`px-3 py-1 rounded text-sm ${
-                        shiftConfigForm.diasActivos.includes(dia)
-                          ? "!bg-btn !text-on-solid"
-                          : "!bg-surface-2 !text-content-2"
-                      }`}
-                    >
-                      {dia}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowShiftConfigModal(false)}
-                  className="flex-1 py-2 rounded !bg-surface-2 !text-content-1 hover:!bg-surface-2"
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={() => {
-                    if (editingShiftConfig) {
-                      setShiftConfigs(shiftConfigs.map(s => s.id === editingShiftConfig.id ? { ...editingShiftConfig, ...shiftConfigForm } : s));
-                    } else {
-                      setShiftConfigs([...shiftConfigs, { id: Date.now().toString(), ...shiftConfigForm }]);
-                    }
-                    setShowShiftConfigModal(false);
-                  }}
-                  className="flex-1 py-2 rounded !bg-btn !text-on-solid hover:!bg-btn-hover"
-                >
-                  Guardar
+                  {guardandoCategoria ? "Guardando..." : "Guardar"}
                 </button>
               </div>
             </div>

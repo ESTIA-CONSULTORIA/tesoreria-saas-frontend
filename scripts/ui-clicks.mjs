@@ -392,6 +392,72 @@ async function main() {
       await page.screenshot({ path: 'test-resultados/pos-gerente-catalogo.png' });
       sinErrores(page);
     });
+    // El POS vuelve a pedir el PIN al recargar: así se comprueba que lo guardado vino del servidor y no de la pantalla.
+    const recargarPos = async (pestana) => {
+      await page.reload();
+      await page.getByPlaceholder('****').fill('1234');
+      await page.getByRole('button', { name: 'Continuar' }).click();
+      await page.getByRole('button', { name: pestana, exact: true }).waitFor({ timeout: 20000 });
+      const apertura = page.getByRole('dialog');
+      if (await apertura.getByText('Apertura de Turno').waitFor({ timeout: 4000 }).then(() => true, () => false)) await page.keyboard.press('Escape');
+      await page.getByRole('button', { name: pestana, exact: true }).click({ timeout: 10000 });
+    };
+    const tarjeta = (nombre) => page.locator('div.rounded-xl').filter({ has: page.getByRole('heading', { name: nombre, exact: true }) }).last();
+    const confirmarEliminar = async () => page.getByRole('dialog').getByRole('button', { name: 'Eliminar', exact: true }).click();
+
+    await paso('Gerente: crea, edita y elimina una categoría y los cambios siguen al recargar', async () => {
+      await recargarPos('Categorías');
+      await page.getByRole('button', { name: '+ Nueva Categoría' }).click();
+      let dlg = page.getByRole('dialog');
+      await dlg.getByRole('button', { name: 'Guardar' }).click();
+      await dlg.getByText('Escribe el nombre de la categoría.').waitFor({ timeout: 5000 });
+      await dlg.getByPlaceholder('Nombre de la categoría').fill('Helados');
+      await dlg.getByRole('button', { name: 'Guardar' }).click();
+      await tarjeta('Helados').waitFor({ timeout: 15000 });
+      await recargarPos('Categorías');
+      await tarjeta('Helados').getByRole('button', { name: 'Editar' }).click();
+      dlg = page.getByRole('dialog');
+      await dlg.getByPlaceholder('Nombre de la categoría').fill('Helados fríos');
+      await dlg.getByRole('button', { name: 'Guardar' }).click();
+      await tarjeta('Helados fríos').waitFor({ timeout: 15000 });
+      await recargarPos('Categorías');
+      await tarjeta('Helados fríos').getByRole('button', { name: 'Eliminar' }).click();
+      await confirmarEliminar();
+      await page.getByRole('heading', { name: 'Helados fríos' }).waitFor({ state: 'detached', timeout: 15000 });
+      await recargarPos('Categorías');
+      await tarjeta('Platillos').waitFor({ timeout: 15000 });
+      if (await page.getByRole('heading', { name: /Helados/ }).count()) throw new Error('la categoría eliminada reapareció al recargar');
+      sinErrores(page);
+    });
+    await paso('Gerente: elige la categoría de un producto, lo elimina y no reaparece al recargar', async () => {
+      await recargarPos('Productos');
+      const fila = page.getByRole('row').filter({ hasText: 'Producto del gerente' });
+      await fila.getByRole('button', { name: 'Editar' }).click();
+      const dlg = page.getByRole('dialog');
+      if (await dlg.getByPlaceholder('Código del producto').count() || await dlg.getByPlaceholder('Descripción del producto').count()) throw new Error('siguen campos que no se guardan');
+      await dlg.getByLabel('Categoría del producto').selectOption({ label: 'Platillos' });
+      await dlg.getByRole('button', { name: 'Guardar' }).click();
+      await fila.getByRole('cell', { name: 'Platillos' }).waitFor({ timeout: 15000 });
+      await recargarPos('Productos');
+      await fila.getByRole('cell', { name: 'Platillos' }).waitFor({ timeout: 15000 });
+      await fila.getByRole('button', { name: 'Eliminar' }).click();
+      await confirmarEliminar();
+      await fila.waitFor({ state: 'detached', timeout: 15000 });
+      await recargarPos('Productos');
+      await page.getByRole('cell', { name: 'Platillo A' }).waitFor({ timeout: 15000 });
+      if (await fila.count()) throw new Error('el producto eliminado reapareció al recargar');
+      sinErrores(page);
+    });
+    await paso('Gerente: si el servidor rechaza, el motivo se muestra en español y no se cambia nada', async () => {
+      await recargarPos('Categorías');
+      await page.route('**/api/v1/pos/categories/*', (r) => r.fulfill({ status: 403, contentType: 'application/json', headers: { 'access-control-allow-origin': WEB, 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ message: 'Solo un administrador o gerente puede modificar el catálogo' }) }), { times: 2 });
+      await tarjeta('Platillos').getByRole('button', { name: 'Eliminar' }).click();
+      await confirmarEliminar();
+      await page.getByText('Solo un administrador o gerente puede modificar el catálogo').waitFor({ timeout: 10000 });
+      await page.unroute('**/api/v1/pos/categories/*');
+      await tarjeta('Platillos').waitFor({ timeout: 5000 });
+      page.errores.length = 0;
+    });
     await paso('Gerente: Configuración → Ticket cambia el mensaje (solo lectura en el POS)', async () => {
       await page.goto(`${WEB}/settings/ticket`);
       await page.getByText('Mensaje de la empresa').first().waitFor({ timeout: 20000 });
