@@ -596,6 +596,65 @@ async function main() {
         await page.getByText('En espera de aprobación').first().waitFor({ timeout: 15000 });
         await axe(page, `Portal solicitudes ${etiqueta}`);
       });
+      if (etiqueta === '1366x768') {
+        await paso('Portal: pedir vacaciones y un permiso quedan en espera', async () => {
+          await page.getByRole('button', { name: 'Vacaciones', exact: true }).click();
+          let f = page.getByRole('form');
+          await f.getByLabel('Del').fill('2031-04-07');
+          await f.getByLabel('Al').fill('2031-04-09');
+          await f.getByLabel(/Motivo/).fill('Viaje familiar');
+          await f.getByRole('button', { name: 'Enviar solicitud' }).click();
+          await page.getByText(/Solicitud enviada|En espera de aprobación/).first().waitFor({ timeout: 15000 });
+          await page.getByRole('button', { name: /Permiso/ }).first().click();
+          f = page.getByRole('form');
+          await f.getByLabel('Día').fill('2031-05-12');
+          await f.getByLabel(/Motivo/).fill('Cita médica');
+          await f.getByRole('button', { name: 'Enviar solicitud' }).click();
+          await page.getByText(/Solicitud enviada|En espera de aprobación/).first().waitFor({ timeout: 15000 });
+          sinErrores(page);
+        });
+        const rh = await nueva(browser, { width: 1366, height: 768 });
+        await paso('RH: rechazar exige motivo, aprueba, guarda el firmante y aprueba la carta', async () => {
+          // Por API y con otra IP: la batería ya entró muchas veces desde esta y el límite por minuto la frenaría.
+          const entro = await rh.context().request.post(`${API}/api/v1/auth/login`, { data: { email: 'admin@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': '10.77.0.9' } });
+          if (!entro.ok()) throw new Error('login de RH: ' + entro.status());
+          const sesion = (await entro.json()).user;
+          await rh.goto(`${WEB}/login`);
+          await rh.evaluate((u) => { localStorage.setItem('user', JSON.stringify(u)); localStorage.setItem('tenant_id', u.tenantId); }, sesion);
+          await rh.goto(`${WEB}/hr`);
+          await rh.getByRole('button', { name: 'Vacaciones' }).last().click();
+          await rh.getByRole('button', { name: 'Rechazar' }).first().waitFor({ timeout: 20000 });
+          await rh.getByRole('button', { name: 'Rechazar' }).first().click();
+          await rh.getByRole('button', { name: 'Confirmar rechazo' }).first().click();
+          await rh.getByText('Escribe el motivo del rechazo (al menos 3 letras).').waitFor({ timeout: 5000 });
+          await rh.getByLabel('Motivo del rechazo').first().fill('Temporada alta');
+          await rh.getByRole('button', { name: 'Confirmar rechazo' }).first().click();
+          await rh.getByRole('button', { name: 'Confirmar rechazo' }).waitFor({ state: 'detached', timeout: 10000 });
+          const bandeja = rh.getByRole('region', { name: 'Solicitudes del portal del empleado' });
+          await bandeja.getByLabel('Firmante de las cartas').fill('María Fernández');
+          await bandeja.getByLabel('Cargo').fill('Directora de RH');
+          await bandeja.getByRole('button', { name: 'Guardar firmante' }).click();
+          await bandeja.getByText('Firmante de las cartas guardado.').waitFor({ timeout: 10000 });
+          const carta = bandeja.locator('li', { hasText: 'Carta de trabajo' }).first();
+          await carta.getByRole('button', { name: 'Aprobar' }).click();
+          await bandeja.getByText('Solicitud aprobada.').waitFor({ timeout: 20000 });
+          await rh.screenshot({ path: 'test-resultados/rh-solicitudes.png' });
+          rh.errores.length = 0;
+        });
+        await rh.context().close();
+        await paso('Portal: la carta aprobada se descarga en PDF', async () => {
+          await page.reload();
+          await page.getByRole('button', { name: /Solicitudes/ }).first().click().catch(() => {});
+          const boton = page.getByRole('button', { name: 'Descargar' }).first();
+          await boton.waitFor({ timeout: 20000 });
+          const descarga = page.waitForEvent('download', { timeout: 20000 });
+          await boton.click();
+          const archivo = (await descarga).suggestedFilename();
+          if (!/\.pdf$/i.test(archivo)) throw new Error('la carta no se descarga como PDF: ' + archivo);
+          await page.screenshot({ path: 'test-resultados/portal-solicitudes.png' });
+          sinErrores(page);
+        });
+      }
       await paso(`Portal ${etiqueta}: sin desplazamiento horizontal y sin errores`, async () => {
         const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (ancho > 2) throw new Error(`La pantalla se desborda ${ancho}px a lo ancho`);

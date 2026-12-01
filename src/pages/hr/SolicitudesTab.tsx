@@ -68,27 +68,35 @@ export function SolicitudesTab({ headers, employees, onTotalPendientes }: {
   const grupos = useMemo(() => agruparPorEmpleado(data.vacaciones, data.permisos, employees), [data, employees]);
   const paginas = totalPaginas(data.totalVacaciones, data.totalPermisos, filtros.limit);
 
+  // El rechazo pide el motivo aquí mismo (obligatorio) y los rechazos del servidor se muestran tal cual.
+  const [rechazando, setRechazando] = useState<string | null>(null);
+  const [nota, setNota] = useState("");
   async function resolver(tipo: "vacation" | "permission", id: string, accion: "approve" | "reject") {
-    let body: Record<string, string> = {};
-    if (accion === "reject") {
-      const nota = prompt("Motivo del rechazo:");
-      if (nota === null) return;
-      body = { responseNote: nota };
-    }
+    if (accion === "reject" && nota.trim().length < 3) { setErrorAccion("Escribe el motivo del rechazo (al menos 3 letras)."); return; }
     try {
-      await api.put(`/hr/requests/${tipo}/${id}/${accion}`, body, { headers });
+      await api.put(`/hr/requests/${tipo}/${id}/${accion}`, accion === "reject" ? { responseNote: nota.trim() } : {}, { headers });
       setErrorAccion("");
+      setRechazando(null);
+      setNota("");
       setRecarga((n) => n + 1);
-    } catch { setErrorAccion("No se pudo actualizar la solicitud."); }
+    } catch (e: any) {
+      setErrorAccion(e?.response?.data?.message || "No se pudo actualizar la solicitud.");
+    }
   }
 
   const acciones = (tipo: "vacation" | "permission", s: SolicitudRH) => (
     s.status && s.status !== 'PENDIENTE'
       ? <span style={tenue}>{s.status === 'APROBADA' ? 'Aprobada' : 'Rechazada'}</span>
-      : <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => resolver(tipo, s.id, "approve")} style={btn(true)}>Aprobar</button>
-          <button onClick={() => resolver(tipo, s.id, "reject")} style={btn(false)}>Rechazar</button>
-        </div>
+      : rechazando === s.id
+        ? <form onSubmit={(e) => { e.preventDefault(); void resolver(tipo, s.id, "reject"); }} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <input autoFocus value={nota} onChange={(e) => setNota(e.target.value)} maxLength={300} aria-label="Motivo del rechazo" placeholder="Motivo del rechazo (obligatorio)" style={{ ...campo, minWidth: 200 }} />
+            <button type="submit" style={btn(false)}>Confirmar rechazo</button>
+            <button type="button" onClick={() => { setRechazando(null); setNota(""); setErrorAccion(""); }} style={btn(false)}>Volver</button>
+          </form>
+        : <div style={{ display: 'flex', gap: 8 }}>
+            <button onClick={() => resolver(tipo, s.id, "approve")} style={btn(true)}>Aprobar</button>
+            <button onClick={() => { setRechazando(s.id); setNota(""); setErrorAccion(""); }} style={btn(false)}>Rechazar</button>
+          </div>
   );
 
   return (
