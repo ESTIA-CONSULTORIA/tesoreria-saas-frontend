@@ -20,6 +20,19 @@ export default function ReportBuilderPanel() {
   const [nombre, setNombre] = useState("");
   const [msg, setMsg] = useState<{ t: string; ok: boolean } | null>(null);
   const [cargando, setCargando] = useState(false);
+  const [ia, setIa] = useState<{ activa: boolean; mensaje: string | null } | null>(null);
+  const [pregunta, setPregunta] = useState("");
+  const [preguntando, setPreguntando] = useState(false);
+  useEffect(() => { api.get("/reports/builder/ia").then((r) => setIa(r.data)).catch(() => setIa(null)); }, []);
+
+  // La IA solo elige del mismo catálogo: el resultado y los selectores quedan como si se hubieran elegido a mano.
+  async function preguntar(e: React.FormEvent) {
+    e.preventDefault();
+    setPreguntando(true); setMsg(null);
+    try { const r = await api.post("/reports/builder/ia", { pregunta }); setSpec(r.data.interpretacion); setRes(r.data.reporte); }
+    catch (err: any) { setRes(null); setMsg({ t: err?.response?.data?.message || "No se pudo responder la pregunta.", ok: false }); }
+    finally { setPreguntando(false); }
+  }
 
   const cargarPlantillas = useCallback(async () => {
     try { const r = await api.get("/reports/builder/plantillas"); setPlantillas(Array.isArray(r.data) ? r.data : []); } catch { setPlantillas([]); }
@@ -61,6 +74,14 @@ export default function ReportBuilderPanel() {
       <h3 style={{ fontSize: 18, fontWeight: 600, margin: "0 0 4px", color: "rgb(var(--text-1))" }}>Reportes a la medida</h3>
       <p style={{ fontSize: 12, color: "rgb(var(--text-3))", margin: "0 0 12px" }}>Elige qué analizar y cómo agruparlo. Los datos salen solo de tu negocio.</p>
       {msg && <div role={msg.ok ? "status" : "alert"} style={{ ...campo, display: "block", marginBottom: 10 }}>{msg.t}</div>}
+
+      {ia && !ia.activa && <p style={{ fontSize: 12, color: "rgb(var(--text-3))", margin: "0 0 10px" }}>{ia.mensaje}. Mientras tanto, arma tu reporte con las opciones de abajo.</p>}
+      {ia?.activa && (
+        <form onSubmit={preguntar} aria-label="Pregunta en lenguaje natural" style={{ display: "flex", gap: 8, marginBottom: 10 }}>
+          <input required minLength={5} maxLength={400} value={pregunta} onChange={(e) => setPregunta(e.target.value)} placeholder="Pregunta, por ejemplo: ¿cuánto vendí por sucursal este mes?" aria-label="Pregunta para el reporte" style={{ ...campo, flex: 1 }} />
+          <button type="submit" style={boton} disabled={preguntando}>{preguntando ? "Consultando…" : "Preguntar"}</button>
+        </form>
+      )}
 
       {cat && fuente && (
         <form onSubmit={(e) => { e.preventDefault(); ejecutar(); }} style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-end", marginBottom: 12 }}>
