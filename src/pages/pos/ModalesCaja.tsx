@@ -140,11 +140,10 @@ export function MovimientoEfectivoModal(p: {
         <div>
           {p.pedirPin ? (
             <>
-              <span id="mov-pin-etiqueta" className="mb-1 block text-sm !text-content-3">PIN del supervisor *</span>
-              <div role="img" aria-labelledby="mov-pin-etiqueta" aria-label={`PIN del supervisor: ${p.pin.length} dígitos`} data-testid="pin-supervisor"
-                className="mb-2 flex h-9 items-center justify-center gap-2 rounded !bg-nav">
-                {p.pin.length === 0 ? <span className="text-xs !text-content-3">PIN del supervisor</span> : Array.from({ length: p.pin.length }, (_, i) => <span key={i} aria-hidden="true" className="h-2.5 w-2.5 rounded-full !bg-btn" />)}
-              </div>
+              <label htmlFor="mov-pin" className="mb-1 block text-sm !text-content-3">PIN del supervisor *</label>
+              <input id="mov-pin" type="password" inputMode="numeric" autoComplete="off" data-testid="pin-supervisor" placeholder="PIN del supervisor"
+                value={p.pin} onChange={(e) => p.setPin(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                className="mb-2 h-9 w-full rounded !bg-nav text-center text-lg tracking-widest !text-content-1" />
               <TecladoNumerico tamano="normal" onTecla={alTeclear} />
               <ErrorCampo id="mov-pin" mensaje={p.errores?.pin} />
             </>

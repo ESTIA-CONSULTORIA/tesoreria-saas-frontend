@@ -44,7 +44,7 @@ export function mesasApi(c: AxiosInstance) {
     quitarItem: async (id: string, indice: number) => (await c.delete(`/pos/sales/${id}/items/${indice}`)).data,
     cobrar: async (id: string, body: { formaPago: FormaPago; monto?: number; itemIndexes?: number[]; montoRecibido?: number; cambio?: number; ultimos4Digitos?: string }) =>
       (await c.post(`/pos/sales/${id}/pagos`, body)).data,
-    cancelar: async (id: string, motivo: string) => (await c.put(`/pos/sales/${id}/cancel`, { motivo })).data,
+    cancelar: async (id: string, motivo: string, supervisorPin?: string) => (await c.put(`/pos/sales/${id}/cancel`, { motivo, ...(supervisorPin ? { supervisorPin } : {}) })).data,
     // Alta mínima de áreas y mesas
     crearArea: async (b: { name: string; branchId: string }) => (await c.post('/pos/areas', b)).data,
     editarArea: async (id: string, b: { name?: string; isActive?: boolean }) => (await c.put(`/pos/areas/${id}`, b)).data,

@@ -18,6 +18,8 @@ import {
 } from "../../core/offline/db";
 import { OFFLINE_SYNC_COMPLETED_EVENT } from "../../core/offline/syncEngine";
 import PosChatPanel from "./PosChatPanel";
+import { HistorialTurnos } from "./HistorialTurnos";
+import { ComprobanteCaja, type Comprobante } from "./ComprobanteCaja";
 import { SupervisorEnCaja } from "./cortes/SupervisorEnCaja";
 import { puedeAdministrarCatalogo } from "./permisoCatalogo";
 import TableLayout from "./TableLayout";
@@ -360,6 +362,10 @@ export default function POSPage() {
   const [errPrecorte, setErrPrecorte] = useState<string | null>(null);
   // Desde qué monto un retiro o depósito pide el PIN de un supervisor (lo configura el negocio; 0 = siempre).
   const [umbralPinCaja, setUmbralPinCaja] = useState<number>(0);
+  const [umbralPinOps, setUmbralPinOps] = useState<number>(0);
+  const [umbralOpsEdit, setUmbralOpsEdit] = useState<string>("0");
+  const [autorizadorPin, setAutorizadorPin] = useState<string>("");
+  const [comprobante, setComprobante] = useState<Comprobante | null>(null);
   // Configuración del umbral (solo ADMIN, GERENTE y SOPORTE lo ven y lo cambian; el servidor lo valida igual).
   const puedeConfigurarCaja = user?.roleCode === "ADMIN" || user?.roleCode === "GERENTE" || user?.roleCode === "SOPORTE";
   const [umbralEdit, setUmbralEdit] = useState<string>("0");
@@ -821,7 +827,7 @@ export default function POSPage() {
   }, [authChecked, user?.id, branchId, activeCompany?.id]);
   useEffect(() => {
     if (!shift?.id) return;
-    api.get("/pos/shifts/caja-config").then((r) => setUmbralPinCaja(Number(r.data?.umbralPinCaja) || 0)).catch(() => setUmbralPinCaja(0));
+    api.get("/pos/shifts/caja-config").then((r) => { setUmbralPinCaja(Number(r.data?.umbralPinCaja) || 0); setUmbralPinOps(Number(r.data?.umbralPinOperaciones) || 0); }).catch(() => setUmbralPinCaja(0));
   }, [shift?.id]);
   useEffect(() => { if (!showCloseShiftModal) setErrCierre(null); }, [showCloseShiftModal]);
 
@@ -1011,7 +1017,8 @@ export default function POSPage() {
       idOperacion: opRetiroRef.current,
     };
     try {
-      await api.post(`/pos/shifts/${shift.id}/withdrawal`, body);
+      const hecho = await api.post(`/pos/shifts/${shift.id}/withdrawal`, body);
+      if (hecho.data?.comprobante) setComprobante(hecho.data.comprobante);
       opRetiroRef.current = null;
       setShowWithdrawalModal(false);
       setWithdrawalAmount("");
@@ -1055,7 +1062,8 @@ export default function POSPage() {
       idOperacion: opDepositoRef.current,
     };
     try {
-      await api.post(`/pos/shifts/${shift.id}/deposit`, body);
+      const hecho = await api.post(`/pos/shifts/${shift.id}/deposit`, body);
+      if (hecho.data?.comprobante) setComprobante(hecho.data.comprobante);
       opDepositoRef.current = null;
       setShowDepositModal(false);
       setDepositAmount("");
@@ -1279,7 +1287,14 @@ export default function POSPage() {
     return calcularDescuentoPct(discountType, Number(customDiscountValue) || Number(discountPercent), objetivo);
   }
   const topeDescuentoRol = topeDescuento(user?.roleCode);
-  const descuentoRequiereAutorizacion = descuentoPedidoPct() > topeDescuentoRol;
+  // Además del límite del rol, el negocio fija desde qué monto un descuento de caja necesita al supervisor (0 = siempre).
+  const montoDescuentoPedido = () => {
+    const valor = Number(customDiscountValue) || Number(discountPercent) || 0;
+    const objetivo = selectAllProducts ? ticket : ticket.filter((t) => selectedProductIds.has(t.productoId));
+    return objetivo.reduce((sum, t) => sum + (discountType === "percentage" ? t.cantidad * Number(t.precioUnitario) * (valor / 100) : Math.min(valor, t.cantidad * Number(t.precioUnitario))), 0);
+  };
+  const descuentoPideSupervisor = Number.isFinite(topeDescuentoRol) && montoDescuentoPedido() > 0 && montoDescuentoPedido() >= umbralPinOps;
+  const descuentoRequiereAutorizacion = descuentoPedidoPct() > topeDescuentoRol || descuentoPideSupervisor;
 
   async function pedirAutorizacion(
     nuevoTicket: TicketItem[],
@@ -1288,8 +1303,8 @@ export default function POSPage() {
     mostrarError: (m: string) => void,
     idBase: "cortesia" | "descuento",
   ): Promise<boolean> {
-    if (!autorizadorId || !autorizadorClave) {
-      mostrarError("Elige quién autoriza y escribe su contraseña.");
+    if (!autorizadorPin && (!autorizadorId || !autorizadorClave)) {
+      mostrarError("Teclea el PIN del supervisor, o elige quién autoriza y escribe su contraseña.");
       return false;
     }
     setAutorizando(true);
@@ -1297,8 +1312,7 @@ export default function POSPage() {
       const r = await api.post("/pos/autorizaciones", {
         tipo,
         motivo,
-        autorizadorId,
-        contrasena: autorizadorClave,
+        ...(autorizadorPin ? { supervisorPin: autorizadorPin } : { autorizadorId, contrasena: autorizadorClave }),
         items: nuevoTicket.map((i) => ({ productoId: i.productoId, cantidad: i.cantidad, descuento: i.descuento })),
       });
       setAutorizacionPOS({
@@ -1318,6 +1332,7 @@ export default function POSPage() {
     } finally {
       setAutorizando(false);
       setAutorizadorClave("");
+      setAutorizadorPin("");
     }
   }
 
@@ -1600,6 +1615,7 @@ export default function POSPage() {
     try {
       const r = await api.get(`/tenant-settings/${tid}/caja-pin`);
       setUmbralEdit(String(Number(r.data?.umbralPinCaja) || 0));
+      setUmbralOpsEdit(String(Number(r.data?.umbralPinOperaciones) || 0));
     } catch { /* se queda en 0: siempre pedir PIN */ }
   }
 
@@ -1652,7 +1668,8 @@ export default function POSPage() {
     setGuardandoUmbral(true);
     setUmbralMsg(null);
     try {
-      const r = await api.put(`/tenant-settings/${tid}/caja-pin`, { umbralPinCaja: Number(umbralEdit) || 0 });
+      const r = await api.put(`/tenant-settings/${tid}/caja-pin`, { umbralPinCaja: Number(umbralEdit) || 0, umbralPinOperaciones: Number(umbralOpsEdit) || 0 });
+      setUmbralPinOps(Number(r.data?.umbralPinOperaciones) || 0);
       setUmbralEdit(String(Number(r.data?.umbralPinCaja) || 0));
       setUmbralPinCaja(Number(r.data?.umbralPinCaja) || 0);
       setUmbralMsg({ ok: true, texto: "Guardado." });
@@ -2510,47 +2527,7 @@ export default function POSPage() {
             </p>
           </div>
 
-          <div>
-            <h3 className="text-lg font-semibold mb-3">Historial de Turnos</h3>
-            <div className="rounded-xl border !border-line !bg-nav overflow-hidden">
-              <table className="w-full">
-                <thead className="!bg-surface-1">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-sm">Fecha</th>
-                    <th className="px-4 py-3 text-left text-sm">Cajero</th>
-                    <th className="px-4 py-3 text-right text-sm">Ventas</th>
-                    <th className="px-4 py-3 text-right text-sm">Total Cobrado</th>
-                    <th className="px-4 py-3 text-center text-sm">Estado</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-tono-slate-800">
-                  {salesHistory.length === 0 ? (
-                    <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center !text-content-3">
-                        No hay historial de turnos
-                      </td>
-                    </tr>
-                  ) : (
-                    salesHistory.slice(0, 10).map((sale) => (
-                      <tr key={sale.id} className="hover:bg-tono-slate-800/50">
-                        <td className="px-4 py-3 text-sm">{fechaDeVenta(sale)}</td>
-                        <td className="px-4 py-3 text-sm">{nombreCajero((sale as any).cajero || user?.id)}</td>
-                        <td className="px-4 py-3 text-sm text-right">{sale.items?.length || 0}</td>
-                        <td className="px-4 py-3 text-sm text-right">${Number(sale.total).toFixed(2)}</td>
-                        <td className="px-4 py-3 text-center">
-                          <span className={`px-2 py-1 rounded text-xs ${
-                            sale.status === "PAGADA" ? "bg-tono-ok-900/40 !text-ok" : "bg-tono-danger-900/40 !text-danger"
-                          }`}>
-                            {sale.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <HistorialTurnos supervisor={["ADMIN", "GERENTE", "SOPORTE"].includes(user?.roleCode ?? "")} turnoId={shift?.id} ventas={salesHistory as any} />
         </div>
       )}
 
@@ -2684,6 +2661,9 @@ export default function POSPage() {
                   Todo retiro o depósito de efectivo lo autoriza un gerente o administrador con su PIN. Aquí eliges desde qué monto se pide
                   (0 = siempre). Un monto menor queda en la bitácora sin autorizador.
                 </p>
+                <label htmlFor="umbral-pin-operaciones" className="block text-sm !text-content-3 mb-1">Cancelaciones, descuentos y cortesías de caja: pedir PIN desde ($)</label>
+                <input id="umbral-pin-operaciones" type="text" inputMode="decimal" value={umbralOpsEdit} onChange={(e) => setUmbralOpsEdit(e.target.value.replace(/[^0-9.]/g, ""))}
+                  className="mb-3 w-32 px-3 py-2 rounded !bg-surface-1 !text-content-1" />
                 <label htmlFor="umbral-pin-caja" className="block text-sm !text-content-3 mb-1">Pedir PIN de supervisor desde este monto ($)</label>
                 <div className="flex items-center gap-2">
                   <input
@@ -3077,6 +3057,8 @@ export default function POSPage() {
 
               {descuentoRequiereAutorizacion ? (
                 <AutorizacionGerente
+                  pin={autorizadorPin}
+                  onPin={setAutorizadorPin}
                   idBase="descuento"
                   autorizadores={autorizadores}
                   autorizadorId={autorizadorId}
@@ -3172,6 +3154,8 @@ export default function POSPage() {
                 <p className="text-sm !text-content-3">Autorizas con tu sesión{user?.email ? ` (${user.email})` : ""}. La cortesía queda en la bitácora con su motivo.</p>
               ) : (
                 <AutorizacionGerente
+                  pin={autorizadorPin}
+                  onPin={setAutorizadorPin}
                   idBase="cortesia"
                   autorizadores={autorizadores}
                   autorizadorId={autorizadorId}
@@ -3792,6 +3776,7 @@ export default function POSPage() {
         </ModalPOS>
       )}
 
+      {comprobante && <ComprobanteCaja c={comprobante} cajera={nombreCajero((shift as { cajero?: string } | null)?.cajero || user?.id)} onClose={() => setComprobante(null)} />}
       {corteSupervisor && (
         <SupervisorEnCaja turnoId={corteSupervisor.id} folio={corteSupervisor.folio} onClose={() => setCorteSupervisor(null)} />
       )}

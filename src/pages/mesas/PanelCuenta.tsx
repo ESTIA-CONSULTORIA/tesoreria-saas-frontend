@@ -57,6 +57,7 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
   const [sel, setSel] = useState<number[]>([]);
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState('');
+  const [pinCancelar, setPinCancelar] = useState('');
 
   const acc = accionesVisibles(politicas, cuenta ?? null);
   const visibles = useMemo(
@@ -355,8 +356,8 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
                 principal={
                   <Boton
                     variante="peligro"
-                    disabled={ocupado || !motivo.trim()}
-                    onClick={() => run(() => api.cancelar(cuenta.id, motivo.trim()), () => { setCancelando(false); onCerrar(); })}
+                    disabled={ocupado || motivo.trim().length < 3}
+                    onClick={() => run(() => api.cancelar(cuenta.id, motivo.trim(), pinCancelar), () => { setCancelando(false); setPinCancelar(''); onCerrar(); })}
                   >
                     Cancelar cuenta
                   </Boton>
@@ -374,7 +375,10 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
               onChange={(e) => setMotivo(e.target.value)}
               data-autofocus=""
             />
-            {!motivo.trim() ? <p className="mt-1 text-xs !text-content-3">Escribe el motivo para poder cancelar la cuenta.</p> : null}
+            {motivo.trim().length < 3 ? <p className="mt-1 text-xs !text-content-3">Escribe el motivo (al menos 3 letras) para poder cancelar la cuenta.</p> : null}
+            <label htmlFor="mesa-pin-cancelar" className="mb-1 mt-3 block text-sm !text-content-3">PIN del supervisor (lo pide la caja y el mesero)</label>
+            <input id="mesa-pin-cancelar" type="password" inputMode="numeric" autoComplete="off" value={pinCancelar} onChange={(e) => setPinCancelar(e.target.value.replace(/\D/g, '').slice(0, 12))}
+              className="w-full rounded-lg border !border-line !bg-bg px-3 py-3 text-base" />
           </Modal>
         )}
     </Modal>

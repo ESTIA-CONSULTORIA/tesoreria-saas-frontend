@@ -28,9 +28,12 @@ interface Props {
   rol?: string;
   onRevisar?: (accion: AccionRevision, motivo: string) => Promise<void>;
   chatSoloLectura?: boolean;
+  /** Reabrir el turno cerrado (solo ADMIN o SOPORTE), con motivo. */
+  onReabrir?: (motivo: string) => Promise<void>;
 }
 
-export function TiraCorte({ d, rol, onRevisar, chatSoloLectura = false }: Props) {
+export function TiraCorte({ d, rol, onRevisar, chatSoloLectura = false, onReabrir }: Props) {
+  const [motivoReabrir, setMotivoReabrir] = useState('');
   const [imprimir, setImprimir] = useState<FormatoImpresion | null>(null);
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState('');
@@ -145,6 +148,23 @@ export function TiraCorte({ d, rol, onRevisar, chatSoloLectura = false }: Props)
               </div>
             </div>
           ) : aprobado ? <p className="mt-1 text-xs text-content-3">Corte bloqueado: solo un administrador puede cambiarlo, indicando el motivo.</p> : null}
+          {error ? <div role="alert" className="mt-1 text-xs font-semibold text-danger">{error}</div> : null}
+        </Bloque>
+      ) : null}
+
+      {onReabrir && esAdmin && d.status === 'CERRADO' ? (
+        <Bloque titulo="Reabrir turno (solo administrador)">
+          <div className="flex flex-wrap gap-2">
+            <input value={motivoReabrir} onChange={(e) => setMotivoReabrir(e.target.value)} maxLength={500} aria-label="Motivo para reabrir el turno" placeholder="Motivo (obligatorio): la cajera tendrá que hacer precorte otra vez"
+              className="min-w-0 flex-1 rounded-md border border-line bg-surface-1 px-2 py-1.5 text-xs text-content-1" />
+            <Boton variante="peligro" tamano="sm" confirma={false} cargando={enviando} onClick={async () => {
+              if (motivoReabrir.trim().length < 3) { setError('Escribe el motivo (al menos 3 letras).'); return; }
+              setEnviando(true); setError('');
+              try { await onReabrir(motivoReabrir.trim()); setMotivoReabrir(''); }
+              catch (e: any) { setError(e?.response?.data?.message || 'No se pudo reabrir el turno.'); }
+              finally { setEnviando(false); }
+            }}>Reabrir turno</Boton>
+          </div>
           {error ? <div role="alert" className="mt-1 text-xs font-semibold text-danger">{error}</div> : null}
         </Bloque>
       ) : null}
