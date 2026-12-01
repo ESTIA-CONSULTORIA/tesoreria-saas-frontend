@@ -18,6 +18,7 @@ import {
 } from "../../core/offline/db";
 import { OFFLINE_SYNC_COMPLETED_EVENT } from "../../core/offline/syncEngine";
 import PosChatPanel from "./PosChatPanel";
+import { SupervisorEnCaja } from "./cortes/SupervisorEnCaja";
 import { puedeAdministrarCatalogo } from "./permisoCatalogo";
 import TableLayout from "./TableLayout";
 import { desgloseTicket, esTasaIva, etiquetaTasa, lineasDeIva, tasaEfectiva, TASAS_IVA, type IvaConfig, type TasaIva, etiquetaIvaUnica } from "../../core/utils/iva";
@@ -337,6 +338,10 @@ export default function POSPage() {
   }, []);
   const [shiftNotes, setShiftNotes] = useState<string>("");
   const [showChatPanel, setShowChatPanel] = useState(false);
+  // Corte en la caja: el turno recién cerrado (para que el supervisor vea la tira Z ahí mismo) y la ventana que pide su PIN.
+  const [turnoCerrado, setTurnoCerrado] = useState<{ id: string; folio?: string | null } | null>(null);
+  const [corteSupervisor, setCorteSupervisor] = useState<{ id: string; folio?: string | null } | null>(null);
+  const [chatCerrado, setChatCerrado] = useState(false);
   
   // Precorte/Corte modals
   const [showPrecutModal, setShowPrecutModal] = useState(false);
@@ -956,6 +961,7 @@ export default function POSPage() {
     const body = {};
     try {
       await api.put(`/pos/shifts/${shift.id}/close`, body);
+      setTurnoCerrado({ id: shift.id, folio: (shift as { folio?: string | null }).folio });
       setShift(null);
       setSelectedCashier('');
       setNipSessionActive(false);
@@ -2007,6 +2013,13 @@ export default function POSPage() {
                   >
                     {shift?.precorteGuardado ? '✓ Precorte realizado' : '📊 Precorte'}
                   </button>
+                  <button
+                    onClick={() => shift && setCorteSupervisor({ id: shift.id, folio: (shift as { folio?: string | null }).folio })}
+                    title="Corte X: avance del turno sin cerrarlo (pide el PIN de un supervisor)"
+                    className="px-3 py-2 rounded border !border-line !text-content-1 text-sm"
+                  >
+                    Corte X
+                  </button>
                   {shift?.precorteGuardado && (
                     <button
                       onClick={() => setShowChatPanel(true)}
@@ -2792,6 +2805,16 @@ export default function POSPage() {
               <h2 className="text-2xl font-bold">POS Sistema</h2>
               <p className="!text-content-3">Inicio de Cajero</p>
             </div>
+            {turnoCerrado ? (
+              <div role="status" data-testid="turno-cerrado" className="mb-4 rounded-lg border !border-line !bg-nav p-3 text-sm">
+                <p className="font-semibold !text-content-1">Turno {turnoCerrado.folio ?? ""} cerrado</p>
+                <p className="mb-2 text-xs !text-content-3">El corte Z (con las diferencias) lo revisa un supervisor: aquí con su PIN, o en el menú POS → Cortes de caja.</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" onClick={() => setCorteSupervisor(turnoCerrado)} className="rounded !bg-btn px-3 py-1.5 text-xs !text-on-solid">Ver tira Z (supervisor)</button>
+                  <button type="button" onClick={() => setChatCerrado(true)} className="rounded border !border-line px-3 py-1.5 text-xs !text-content-1">Chat del corte</button>
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-4">
               <div>
                 <label htmlFor="pos-login-cajero" className="block text-sm !text-content-3 mb-1">Seleccionar Cajero</label>
@@ -3767,6 +3790,13 @@ export default function POSPage() {
               </button>
             </div>
         </ModalPOS>
+      )}
+
+      {corteSupervisor && (
+        <SupervisorEnCaja turnoId={corteSupervisor.id} folio={corteSupervisor.folio} onClose={() => setCorteSupervisor(null)} />
+      )}
+      {chatCerrado && turnoCerrado && (
+        <PosChatPanel turnoId={turnoCerrado.id} folio={turnoCerrado.folio} onClose={() => setChatCerrado(false)} />
       )}
 
       {/* Chat de aprobación de corte */}
