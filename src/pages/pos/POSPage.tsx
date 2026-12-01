@@ -242,6 +242,9 @@ export default function POSPage() {
   const [cardValidationError, setCardValidationError] = useState("");
   const [showReturnSaleModal, setShowReturnSaleModal] = useState(false);
   const [returnSaleId, setReturnSaleId] = useState<string | null>(null);
+  const [returnPin, setReturnPin] = useState("");
+  // La caja devuelve con el PIN de un supervisor; gerente y administrador, con su sesión.
+  const [devuelveConPin, setDevuelveConPin] = useState(false);
   const [returnSaleReason, setReturnSaleReason] = useState("");
   const [returnSaleError, setReturnSaleError] = useState("");
   const [returningSale, setReturningSale] = useState(false);
@@ -1578,19 +1581,25 @@ export default function POSPage() {
     try {
       // turnoId: la devolución se atribuye al turno de ESTA caja (si el POS tiene uno abierto en
       // estado); sin él, el backend usa el turno abierto más reciente de la sucursal.
-      await api.post(`/pos/sales/${returnSaleId}/return`, {
+      // Sin conexión no se encola: la devolución necesita validarse en el servidor y el PIN no se guarda en el equipo.
+      const hecha = await api.post(`/pos/sales/${returnSaleId}/return`, {
         motivo: returnSaleReason.trim(),
         ...(shift?.id ? { turnoId: shift.id } : {}),
+        ...(returnPin ? { supervisorPin: returnPin } : {}),
       });
+      if (hecha.data?.comprobante) setComprobante(hecha.data.comprobante);
+      setReturnPin("");
       setShowReturnSaleModal(false);
       setReturnSaleId(null);
       setReturnSaleReason("");
       loadSalesHistory();
     } catch (error) {
       console.error("Error returning sale:", error);
+      setReturnPin("");
       const msg = (error as ApiErrorLike)?.response?.data?.message;
       setReturnSaleError(
-        (Array.isArray(msg) ? msg.join(". ") : msg) || "No se pudo procesar la devolución. Intenta de nuevo.",
+        isNetworkOrTimeoutError(error) ? "Sin conexión: una devolución necesita internet y no se puede registrar después."
+          : (Array.isArray(msg) ? msg.join(". ") : msg) || "No se pudo procesar la devolución. Intenta de nuevo.",
       );
     } finally {
       setReturningSale(false);
@@ -1603,7 +1612,8 @@ export default function POSPage() {
       .get("/pos/sales/politica-devoluciones")
       .then((res) => {
         setPoliticaDevoluciones(res.data?.politicaDevoluciones === "CAJERO_LIBRE" ? "CAJERO_LIBRE" : "SOLO_GERENTE");
-        setPuedeDevolver(res.data?.puedeDevolver === true);
+        setPuedeDevolver(res.data?.puedeDevolver === true || res.data?.puedeConPin === true);
+        setDevuelveConPin(res.data?.puedeConPin === true);
       })
       .catch(() => setPuedeDevolver(false)); // sin dato, el botón se oculta; el backend sigue decidiendo
   }
@@ -3646,10 +3656,19 @@ export default function POSPage() {
                   onChange={(e) => setReturnSaleReason(e.target.value)}
                   autoFocus
                   placeholder="Describe el motivo..."
+                  aria-label="Motivo de la devolución"
                   rows={3}
                   className="w-full rounded-lg border !border-line !bg-surface-1 p-3 !text-content-1 focus:outline-none focus:ring-2 focus:ring-st-danger"
                 />
               </div>
+              {devuelveConPin && (
+                <div>
+                  <label htmlFor="devolucion-pin" className="block text-sm !text-content-3 mb-2">PIN del supervisor</label>
+                  <input id="devolucion-pin" type="password" inputMode="numeric" autoComplete="off" value={returnPin}
+                    onChange={(e) => setReturnPin(e.target.value.replace(/\D/g, "").slice(0, 12))}
+                    className="w-full rounded-lg border !border-line !bg-surface-1 p-3 !text-content-1" />
+                </div>
+              )}
               {returnSaleError && (
                 <div className="rounded-lg border border-tono-danger-800 bg-tono-danger-900/30 px-3 py-2 text-sm !text-danger">
                   {returnSaleError}
@@ -3657,14 +3676,14 @@ export default function POSPage() {
               )}
               <div className="flex gap-3 justify-end">
                 <button
-                  onClick={() => { setShowReturnSaleModal(false); setReturnSaleId(null); setReturnSaleReason(""); setReturnSaleError(""); }}
+                  onClick={() => { setShowReturnSaleModal(false); setReturnSaleId(null); setReturnSaleReason(""); setReturnSaleError(""); setReturnPin(""); }}
                   className="px-4 py-2 rounded-lg !bg-surface-2 !text-content-1 font-medium hover:!bg-surface-2"
                 >
                   Cerrar
                 </button>
                 <button
                   onClick={confirmReturnSale}
-                  disabled={!returnSaleReason.trim() || returningSale}
+                  disabled={returnSaleReason.trim().length < 3 || returningSale}
                   className="px-4 py-2 rounded-lg !bg-danger-solid !text-on-solid font-medium hover:bg-tono-danger-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {returningSale ? "Devolviendo..." : "Confirmar Devolución"}

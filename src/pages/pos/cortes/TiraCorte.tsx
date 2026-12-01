@@ -116,7 +116,7 @@ export function TiraCorte({ d, rol, onRevisar, chatSoloLectura = false, onReabri
         {d.canceladas.length + d.devoluciones.length + d.descuentos.length + d.cortesias.length === 0 ? <p className="text-xs text-content-3">Ninguna.</p> : (
           <ul className="text-xs">
             {d.canceladas.map((c) => <Linea key={`x${c.folio}`} izquierda={`Cancelada ${c.folio}`} derecha={money(c.monto)} nota={`${c.motivo ?? 'sin motivo'}${c.canceladoPor ? ` · canceló ${c.canceladoPor}` : ''}${c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}`} />)}
-            {d.devoluciones.map((c) => <Linea key={`v${c.folio}`} izquierda={`Devolución ${c.folio}`} derecha={money(c.monto)} />)}
+            {d.devoluciones.map((c) => <Linea key={`v${c.folio}`} izquierda={`Devolución ${c.folio}`} derecha={money(c.monto)} nota={`${c.motivo ?? 'sin motivo registrado'}${c.devueltoPor ? ` · devolvió ${c.devueltoPor}` : ''}${c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}`} />)}
             {d.descuentos.map((c) => <Linea key={`d${c.folio}`} izquierda={`Descuento ${c.folio}`} derecha={money(c.monto)} nota={`${c.motivo ?? ''}${c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ' · dentro del tope de su rol'}`} />)}
             {d.cortesias.map((c, i) => <Linea key={`c${c.folio}${i}`} izquierda={`Cortesía ${c.folio}`} derecha={money(c.monto)} nota={`${c.motivo ?? ''}${c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}`} />)}
           </ul>

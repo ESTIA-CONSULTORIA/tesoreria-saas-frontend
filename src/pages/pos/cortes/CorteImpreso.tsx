@@ -35,7 +35,7 @@ export function CorteImpreso({ d }: { d: DetalleCorte }) {
       {d.canceladas.length > 0 && <Seccion titulo="Canceladas" />}
       {d.canceladas.map((c) => <div key={c.folio} className="imp-bloque"><Fila a={c.folio} b={money(c.monto)} /><div>{c.motivo ?? 'sin motivo'}{c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}</div></div>)}
       {d.devoluciones.length > 0 && <Seccion titulo="Devoluciones" />}
-      {d.devoluciones.map((c) => <Fila key={c.folio} a={c.folio} b={money(c.monto)} />)}
+      {d.devoluciones.map((c) => <div key={c.folio} className="imp-bloque"><Fila a={c.folio} b={money(c.monto)} /><div>{c.motivo ?? 'sin motivo registrado'}{c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}</div></div>)}
       {(d.descuentos.length > 0 || d.cortesias.length > 0) && <Seccion titulo="Descuentos y cortesías" />}
       {d.descuentos.map((c) => <div key={`d${c.folio}`} className="imp-bloque"><Fila a={`Descuento ${c.folio}`} b={money(c.monto)} />{c.autorizadoPor ? <div>autorizó {c.autorizadoPor}</div> : null}</div>)}
       {d.cortesias.map((c, i) => <div key={`c${c.folio}${i}`} className="imp-bloque"><Fila a={`Cortesía ${c.folio}`} b={money(c.monto)} /><div>{c.motivo ?? ''}{c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}</div></div>)}
