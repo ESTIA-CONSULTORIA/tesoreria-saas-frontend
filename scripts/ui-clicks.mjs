@@ -506,6 +506,29 @@ async function main() {
       await tira.getByLabel('Mensaje para el chat del turno').fill('Adjunta el comprobante, por favor');
       await tira.getByRole('button', { name: 'Enviar', exact: true }).click();
       await tira.getByText('Adjunta el comprobante, por favor').waitFor({ timeout: 10000 });
+      // Foto grande (más de 2 MB): se reduce sola antes de enviarse.
+      const grande = Buffer.from(await page.evaluate(async () => {
+        const c = document.createElement('canvas'); c.width = 2600; c.height = 1900;
+        const g = c.getContext('2d'); const d = g.createImageData(c.width, c.height);
+        for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.random() * 255; d.data[i + 1] = Math.random() * 255; d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; }
+        g.putImageData(d, 0, 0);
+        return c.toDataURL('image/png').split(',')[1];
+      }), 'base64');
+      if (grande.length <= 2 * 1024 * 1024) throw new Error('la foto de prueba no pasa de 2 MB: ' + grande.length);
+      await tira.getByLabel('Adjuntar foto o PDF (máximo 2 MB)').setInputFiles({ name: 'celular.png', mimeType: 'image/png', buffer: grande });
+      await tira.getByText(/Foto reducida de .* MB a .* MB/).waitFor({ timeout: 30000 });
+      await tira.getByLabel('Mensaje para el chat del turno').fill('Foto grande del ticket');
+      await tira.getByRole('button', { name: 'Enviar', exact: true }).click();
+      const ver = tira.getByRole('button', { name: 'Ver adjunto: celular.jpg' });
+      await ver.waitFor({ timeout: 30000 });
+      const [respuesta, ventana] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes('/adjunto') && r.request().method() === 'GET', { timeout: 20000 }),
+        page.context().waitForEvent('page', { timeout: 20000 }),
+        ver.click(),
+      ]);
+      const bytes = (await respuesta.body()).length;
+      if (respuesta.status() !== 200 || bytes > 2 * 1024 * 1024 || bytes < 1000) throw new Error('adjunto reducido inesperado: ' + respuesta.status() + ' ' + bytes);
+      await ventana.close();
       await page.screenshot({ path: 'test-resultados/cortes-tira-z-revision.png' });
       await tira.getByRole('button', { name: 'Aprobar corte' }).click();
       await tira.getByText('Aprobado', { exact: true }).first().waitFor({ timeout: 10000 });

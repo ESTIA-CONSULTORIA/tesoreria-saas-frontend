@@ -3,8 +3,8 @@ import { api } from '../../../core/api/api';
 import { formatoFechaHora } from '../../../core/utils/tiempo';
 import { Boton } from '../../../core/components/Boton';
 import type { MensajeCorte } from './tipos';
+import { MAX_ADJUNTO as MAX, reducirFoto } from './reducirFoto';
 
-const MAX = 2 * 1024 * 1024;
 const ROL: Record<string, string> = { CAJERO: 'Cajera', GERENTE: 'Gerente', ADMIN: 'Administrador', SOPORTE: 'Soporte', RECEPCION: 'Recepción', MESERO: 'Mesero', CAPITAN: 'Capitán' };
 const TIPO: Record<string, string> = { APPROVAL_REQUEST: 'Solicita aprobación', APPROVAL: 'Aprobado', REJECTION: 'Corrección solicitada' };
 const motivoDe = (e: any, porDefecto: string) => { const m = e?.response?.data?.message; return (Array.isArray(m) ? m.join('. ') : m) || porDefecto; };
@@ -30,10 +30,27 @@ export function ChatCorte({ turnoId, mensajes, soloLectura = false, alto = 260 }
   }, [turnoId, soloLectura, mensajes]);
   useEffect(() => { if (caja.current) caja.current.scrollTop = caja.current.scrollHeight; }, [lista.length]);
 
-  function elegir(e: ChangeEvent<HTMLInputElement>) {
+  const [aviso, setAviso] = useState('');
+  async function elegir(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0] ?? null;
-    setError(f && f.size > MAX ? 'El archivo supera 2 MB. Toma la foto con menor resolución.' : '');
-    setArchivo(f && f.size <= MAX ? f : null);
+    setError('');
+    setAviso('');
+    setArchivo(null);
+    if (!f) return;
+    if (f.size > MAX && /^image\//.test(f.type)) setAviso('Reduciendo la foto…');
+    try {
+      const listo = await reducirFoto(f);
+      if (listo.size > MAX) {
+        setAviso('');
+        setError(f.type === 'application/pdf' ? 'El PDF supera 2 MB. Adjunta una foto o un PDF más ligero.' : 'No se pudo reducir la foto a menos de 2 MB. Toma la foto con menor resolución.');
+        return;
+      }
+      setAviso(listo === f ? '' : `Foto reducida de ${(f.size / 1048576).toFixed(1)} MB a ${(listo.size / 1048576).toFixed(1)} MB.`);
+      setArchivo(listo);
+    } catch {
+      setAviso('');
+      setError('No se pudo leer esa imagen. Usa una foto JPG, PNG o WebP.');
+    }
   }
 
   async function enviar(tipo = 'TEXT', fijo?: string) {
@@ -44,7 +61,7 @@ export function ChatCorte({ turnoId, mensajes, soloLectura = false, alto = 260 }
     try {
       const adjunto = archivo && !fijo ? { nombre: archivo.name, base64: await aBase64(archivo) } : undefined;
       await api.post(`/pos-chat/${turnoId}/messages`, { message: msg, type: tipo, ...(adjunto ? { adjunto } : {}) });
-      if (!fijo) { setTexto(''); setArchivo(null); if (selector.current) selector.current.value = ''; }
+      if (!fijo) { setTexto(''); setArchivo(null); setAviso(''); if (selector.current) selector.current.value = ''; }
       await cargar();
     } catch (e) {
       setError(motivoDe(e, 'No se pudo enviar el mensaje. Revisa tu conexión.'));
@@ -76,11 +93,12 @@ export function ChatCorte({ turnoId, mensajes, soloLectura = false, alto = 260 }
         ))}
       </div>
       {error ? <div role="alert" className="text-xs text-danger">{error}</div> : null}
+      {aviso ? <div role="status" className="text-xs text-content-2">{aviso}</div> : null}
       {!soloLectura && (
         <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
           <input value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Mensaje para el chat del turno" placeholder="Escribe un mensaje…" maxLength={1000}
             className="min-w-0 flex-1 rounded-md border border-line bg-surface-1 px-2 py-1.5 text-xs text-content-1" />
-          <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={elegir} aria-label="Adjuntar foto o PDF (máximo 2 MB)" className="max-w-[190px] text-xs text-content-3" />
+          <input ref={selector} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => void elegir(e)} aria-label="Adjuntar foto o PDF (máximo 2 MB)" className="max-w-[190px] text-xs text-content-3" />
           <button type="submit" disabled={enviando || (!texto.trim() && !archivo)} className="rounded-md border border-line bg-surface-2 px-3 py-1.5 text-xs text-content-1 disabled:opacity-50">{enviando ? 'Enviando…' : 'Enviar'}</button>
         </form>
       )}
