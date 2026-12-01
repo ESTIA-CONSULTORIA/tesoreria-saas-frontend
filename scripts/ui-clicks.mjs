@@ -668,6 +668,42 @@ async function main() {
       await page.context().close();
     }
   } finally {
+    // ───────── Barrido visual de las pantallas principales: sin scroll de página, sin textos cortados, sin errores ─────────
+    const barrido = [];
+    for (const [ancho, alto] of [[1366, 768], [1920, 1080]]) {
+      const p = await nueva(browser, { width: ancho, height: alto });
+      const entro = await p.context().request.post(`${API}/api/v1/auth/login`, { data: { email: 'admin@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': `10.88.${ancho % 250}.7` } });
+      const sesion = (await entro.json()).user;
+      await p.goto(`${WEB}/login`);
+      await p.evaluate((u) => { localStorage.setItem('user', JSON.stringify(u)); localStorage.setItem('tenant_id', u.tenantId); }, sesion);
+      for (const ruta of ['/dashboard', '/pos', '/pos/cortes', '/mesas', '/users', '/roles', '/hr', '/treasury', '/banks', '/movements', '/transfers', '/purchases', '/suppliers', '/costs', '/reports', '/reconciliation', '/settings', '/settings/ticket', '/settings/fiscal', '/settings/appearance', '/settings/login-config', '/companies', '/branches', '/administration', '/logs']) {
+        p.errores.length = 0;
+        await p.goto(`${WEB}${ruta}`);
+        await p.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(400);
+        const m = await p.evaluate(() => {
+          const cortados = [...document.querySelectorAll('button, th, h1, h2, h3, label, a')].filter((e) => {
+            const s = getComputedStyle(e);
+            return e.offsetParent && e.scrollWidth > e.clientWidth + 2 && s.overflow !== 'visible' && !e.title && (e.textContent || '').trim();
+          }).map((e) => (e.textContent || '').trim().slice(0, 40));
+          // Botones sin ninguna acción conectada (ni clic, ni envío de formulario).
+          const fantasma = [...document.querySelectorAll('button')].filter((b) => {
+            if (b.disabled || !b.offsetParent) return false;
+            const k = Object.keys(b).find((x) => x.startsWith('__reactProps'));
+            const props = k ? b[k] : {};
+            if (props.onClick || props.onMouseDown || props.onPointerDown || props.onKeyDown) return false;
+            return !(b.type === 'submit' && b.closest('form'));
+          }).map((b) => (b.textContent || b.getAttribute('aria-label') || '?').trim().slice(0, 40));
+          return { fantasma: [...new Set(fantasma)].slice(0, 8), alto: document.documentElement.scrollHeight - window.innerHeight, ancho: document.documentElement.scrollWidth - window.innerWidth, cortados: cortados.slice(0, 6), vacia: (document.body.innerText || '').trim().length < 40, url: location.pathname };
+        });
+        barrido.push({ pantalla: ruta, tam: `${ancho}x${alto}`, ...m, errores: p.errores.slice(0, 3) });
+        if (ancho === 1366) { try { mkdirSync('test-resultados/barrido', { recursive: true }); await p.screenshot({ path: `test-resultados/barrido/${ruta.replace(/\//g, '_').slice(1)}.png` }); } catch { /* sin captura */ } }
+      }
+      await p.context().close();
+    }
+    writeFileSync('test-resultados/barrido.json', JSON.stringify(barrido, null, 1));
+    for (const b of barrido) if (b.fantasma.length) console.log(`  barrido botones sin accion ${b.pantalla}: ${JSON.stringify(b.fantasma)}`);
+    for (const b of barrido) if (b.alto > 4 || b.ancho > 2 || b.cortados.length || b.errores.length || b.vacia) console.log(`  barrido ${b.tam} ${b.pantalla}: alto+${b.alto} ancho+${b.ancho} cortados=${JSON.stringify(b.cortados)} errores=${JSON.stringify(b.errores)} vacia=${b.vacia} url=${b.url}`);
     await browser.close();
   }
 }

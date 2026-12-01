@@ -433,7 +433,7 @@ export default function EmployeeHome() {
                   <span style={{ fontSize: "0.75rem", color: "#c8cdd8" }}>Vacaciones</span>
                   {v.reason && <span style={{ fontSize: "0.75rem", color: "#9A9A9A", marginLeft: 6 }}>{v.reason}</span>}
                 </div>
-                <div style={{ fontSize: "0.75rem", color: "#6b7280" }}>
+                <div style={{ fontSize: "0.75rem", color: "#9ca3af" }}>
                   {formatShortDate(v.startDate)} – {formatShortDate(v.endDate)}
                 </div>
               </div>
@@ -447,7 +447,7 @@ export default function EmployeeHome() {
                   <span style={{ fontSize: "0.75rem", color: "#c8cdd8" }}>Permiso</span>
                   {p.type && <span style={{ fontSize: "0.75rem", color: "#9A9A9A", marginLeft: 6 }}>{p.type}</span>}
                 </div>
-                <div style={{ fontSize: "0.75rem", color: "#6b7280" }}>
+                <div style={{ fontSize: "0.75rem", color: "#9ca3af" }}>
                   {formatShortDate(p.date)} · {p.hours}h
                 </div>
               </div>
