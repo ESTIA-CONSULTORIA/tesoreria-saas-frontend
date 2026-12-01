@@ -54,3 +54,20 @@ describe('cuándo hace falta la autorización de un gerente', () => {
     expect(ticketRequiereAutorizacion({ puedeCortesia: false, hayFormaCortesia: true, items: items10, rol: 'CAJERO' })).toBe(true);
   });
 });
+
+describe('autorización por el monto que fija el negocio (1/dic: el token se omitía al cobrar)', () => {
+  const linea = (descuento: number) => [{ productoId: 'p', cantidad: 2, precioUnitario: 100, descuento }];
+  const base = { puedeCortesia: false, hayFormaCortesia: false, rol: 'CAJERO' };
+  it('con umbral 0, cualquier descuento de caja necesita autorización aunque esté dentro del límite del rol', () => {
+    expect(ticketRequiereAutorizacion({ ...base, items: linea(5), umbral: 0 })).toBe(true);
+    expect(ticketRequiereAutorizacion({ ...base, items: linea(0), umbral: 0 })).toBe(false);
+  });
+  it('subir el umbral permite descuentos pequeños sin PIN; al llegar al monto vuelve a pedirse', () => {
+    expect(ticketRequiereAutorizacion({ ...base, items: linea(5), umbral: 50 })).toBe(false); // $10 de descuento
+    expect(ticketRequiereAutorizacion({ ...base, items: linea(5), umbral: 10 })).toBe(true);
+    expect(ticketRequiereAutorizacion({ ...base, items: linea(25), umbral: 1000 })).toBe(true); // sobre el límite del rol
+  });
+  it('gerente y administrador no necesitan autorización', () => {
+    expect(ticketRequiereAutorizacion({ puedeCortesia: true, hayFormaCortesia: false, rol: 'GERENTE', items: linea(50), umbral: 0 })).toBe(false);
+  });
+});

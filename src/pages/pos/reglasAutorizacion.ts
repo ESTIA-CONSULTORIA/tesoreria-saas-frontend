@@ -26,9 +26,19 @@ export function descuentoPedidoPct(tipo: 'percentage' | 'fixed', valor: number, 
   return redondea2(Math.max(...objetivo.map((i) => (valor / (i.cantidad * Number(i.precioUnitario) || 1)) * 100)));
 }
 
-/** ¿Este ticket necesita el token de un gerente? Una cortesía de quien no es gerente/admin, o un descuento por encima de su límite. */
-export function ticketRequiereAutorizacion(p: { puedeCortesia: boolean; hayFormaCortesia: boolean; items: LineaTicket[]; rol?: string }): boolean {
+/** Pesos que descuenta el ticket (precio × cantidad × % de cada línea). */
+export function montoDescontado(items: LineaTicket[]): number {
+  return redondea2(items.reduce((s, i) => s + Number(i.cantidad) * Number(i.precioUnitario || 0) * (Number(i.descuento || 0) / 100), 0));
+}
+
+/**
+ * ¿Este ticket necesita la autorización de un supervisor? Una cortesía de quien no es gerente/admin, un descuento por encima del límite de
+ * su rol, o —para un rol con límite— un descuento desde el monto que fijó el negocio (POS → Parámetros; 0 = cualquier descuento).
+ */
+export function ticketRequiereAutorizacion(p: { puedeCortesia: boolean; hayFormaCortesia: boolean; items: LineaTicket[]; rol?: string; umbral?: number }): boolean {
   if (p.puedeCortesia) return false;
   const tope = topeDescuento(p.rol);
-  return p.hayFormaCortesia || p.items.some((i) => Number(i.descuento ?? 0) > tope);
+  const monto = montoDescontado(p.items);
+  const porUmbral = p.umbral !== undefined && Number.isFinite(tope) && monto > 0 && monto >= p.umbral;
+  return p.hayFormaCortesia || porUmbral || p.items.some((i) => Number(i.descuento ?? 0) > tope);
 }
