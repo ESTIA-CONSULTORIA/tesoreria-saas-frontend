@@ -25,8 +25,7 @@ export default function MainLayout({ children }: Props) {
   ]);
 
   return (
-    <div style={{
-      minHeight: '100vh',
+    <div className="layout-principal" style={{
       display: 'flex',
       flexDirection: 'column',
       position: 'relative',

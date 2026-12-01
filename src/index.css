@@ -293,6 +293,15 @@ html { height: 100%; }
 .hoja-impresion {
   display: none;
 }
+/* La página no se desplaza: la barra queda fija y solo se desplaza el contenido. Al imprimir una pantalla completa, crece lo necesario. */
+.layout-principal {
+  height: 100vh;
+  height: 100dvh;
+}
+@media print {
+  .layout-principal { height: auto; }
+  .layout-principal main { overflow: visible !important; }
+}
 @media print {
   .hoja-impresion {
     display: block;
