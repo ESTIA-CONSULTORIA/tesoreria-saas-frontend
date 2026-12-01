@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../core/api/api";
 
 // Bandeja de RH para lo que piden los empleados desde su portal: recibos, cartas de trabajo y correcciones de asistencia
@@ -28,16 +28,23 @@ export default function BandejaPortal({ headers }: { headers: Record<string, str
   const [incluirSueldo, setIncluirSueldo] = useState<Record<string, boolean>>({});
   const [cfg, setCfg] = useState({ firmanteNombre: "", firmanteCargo: "" });
 
+  // La pantalla que la contiene crea un objeto `headers` nuevo en cada dibujado: si se recargara por él, borraría lo que se está
+  // escribiendo. Se recarga solo cuando cambia su CONTENIDO, y lo ya tecleado en el firmante no se pisa.
+  const clave = JSON.stringify(headers);
+  const cabeceras = useRef(headers);
+  cabeceras.current = headers;
+  const editado = useRef(false);
   const cargar = useCallback(async () => {
+    const headers = cabeceras.current;
     try {
       const [b, c] = await Promise.all([api.get("/hr/requests/portal", { headers }), api.get("/hr/portal-config", { headers })]);
       setLista(b.data?.solicitudes ?? []);
-      setCfg({ firmanteNombre: c.data?.firmanteNombre ?? "", firmanteCargo: c.data?.firmanteCargo ?? "" });
+      if (!editado.current) setCfg({ firmanteNombre: c.data?.firmanteNombre ?? "", firmanteCargo: c.data?.firmanteCargo ?? "" });
     } catch (e: any) {
       setError(e?.response?.data?.message || "No se pudo cargar la bandeja del portal.");
     }
-  }, [headers]);
-  useEffect(() => { cargar(); }, [cargar]);
+  }, [clave]);
+  useEffect(() => { editado.current = false; cargar(); }, [cargar]);
 
   async function resolver(s: Solicitud, accion: "approve" | "reject") {
     setError(""); setOk("");
@@ -57,6 +64,7 @@ export default function BandejaPortal({ headers }: { headers: Record<string, str
     setError(""); setOk("");
     try {
       await api.put("/hr/portal-config", cfg, { headers });
+      editado.current = false;
       setOk("Firmante de las cartas guardado.");
     } catch (err: any) {
       setError(err?.response?.data?.message || "No se pudo guardar el firmante.");
@@ -71,10 +79,10 @@ export default function BandejaPortal({ headers }: { headers: Record<string, str
 
       <form onSubmit={guardarCfg} style={{ ...tarjeta, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-end", marginBottom: 12 }} aria-label="Quién firma las cartas de trabajo">
         <label style={{ fontSize: 12, color: "rgb(var(--text-3))" }}>Firmante de las cartas
-          <input required value={cfg.firmanteNombre} onChange={(e) => setCfg({ ...cfg, firmanteNombre: e.target.value })} placeholder="Nombre completo" style={{ ...campo, display: "block", marginTop: 3 }} />
+          <input required value={cfg.firmanteNombre} onChange={(e) => { editado.current = true; setCfg((v) => ({ ...v, firmanteNombre: e.target.value })); }} placeholder="Nombre completo" style={{ ...campo, display: "block", marginTop: 3 }} />
         </label>
         <label style={{ fontSize: 12, color: "rgb(var(--text-3))" }}>Cargo
-          <input required value={cfg.firmanteCargo} onChange={(e) => setCfg({ ...cfg, firmanteCargo: e.target.value })} placeholder="Ej. Directora de RH" style={{ ...campo, display: "block", marginTop: 3 }} />
+          <input required value={cfg.firmanteCargo} onChange={(e) => { editado.current = true; setCfg((v) => ({ ...v, firmanteCargo: e.target.value })); }} placeholder="Ej. Directora de RH" style={{ ...campo, display: "block", marginTop: 3 }} />
         </label>
         <button type="submit" style={boton}>Guardar firmante</button>
       </form>
