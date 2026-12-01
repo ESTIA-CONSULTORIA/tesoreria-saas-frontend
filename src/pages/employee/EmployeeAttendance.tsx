@@ -1,3 +1,4 @@
+import { fechaYmd } from '../../core/utils/tiempo';
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { C } from "./portalPaleta";
@@ -13,7 +14,7 @@ const dia = (v: string) => new Date(`${String(v).slice(0, 10)}T12:00:00`).toLoca
 
 export default function EmployeeAttendance() {
   const navigate = useNavigate();
-  const [mes, setMes] = useState(new Date().toISOString().slice(0, 7));
+  const [mes, setMes] = useState(fechaYmd().slice(0, 7));
   const [registros, setRegistros] = useState<Registro[]>([]);
   const [resumen, setResumen] = useState({ dias: 0, tardanzas: 0, sinSalida: 0, fueraDeZona: 0 });
   const [olvidos, setOlvidos] = useState<Olvido[]>([]);
