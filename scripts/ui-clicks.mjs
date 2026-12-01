@@ -321,6 +321,24 @@ async function main() {
       await page.getByRole('button', { name: 'Entendido' }).click().catch(() => {});
       sinErrores(page);
     });
+    await paso('Caja: tras el cierre, el supervisor ve la tira Z con su PIN (sin él, nada); un PIN malo no abre', async () => {
+      const aviso = page.getByTestId('turno-cerrado');
+      await aviso.waitFor({ timeout: 10000 });
+      if (/faltante|sobrante|esperado/i.test(await aviso.innerText())) throw new Error('el aviso de cierre revela diferencias');
+      await aviso.getByRole('button', { name: 'Ver tira Z (supervisor)' }).click();
+      const dlg = page.getByRole('dialog');
+      await dlg.getByLabel('PIN del supervisor').fill('111111');
+      await dlg.getByRole('button', { name: 'Ver corte' }).click();
+      await dlg.getByText(/PIN incorrecto o sin autorización/).waitFor({ timeout: 10000 });
+      await dlg.getByLabel('PIN del supervisor').fill('482915');
+      await dlg.getByRole('button', { name: 'Ver corte' }).click();
+      await dlg.getByText(/Corte Z — Sistema vs Declarado/).waitFor({ timeout: 15000 });
+      await dlg.getByRole('button', { name: 'Aprobar corte' }).waitFor();
+      await page.screenshot({ path: 'test-resultados/pos-corte-supervisor-caja.png' });
+      await dlg.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
+      await dlg.waitFor({ state: 'detached' });
+      page.errores.length = 0;
+    });
     await paso('Cajera: «Cortes de caja» le dice que no tiene permiso y no recibe totales', async () => {
       await page.goto(`${WEB}/pos/cortes`);
       await page.getByText(/Solo un administrador, un gerente o soporte/).waitFor({ timeout: 20000 });
@@ -386,6 +404,49 @@ async function main() {
       if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
       await axe(page, 'Cortes de caja');
       await page.screenshot({ path: 'test-resultados/pos-corte-z-gerente.png' });
+      sinErrores(page);
+    });
+    await paso('Gerente: tira Z del turno cerrado, imprime, pide corrección (con motivo), escribe en el chat y aprueba', async () => {
+      await page.goto(`${WEB}/pos/cortes`);
+      await page.getByLabel('Estado').selectOption('PENDIENTE');
+      await page.locator('tbody tr', { hasText: 'Pendiente de revisión' }).first().click();
+      const tira = page.getByTestId('tira-corte');
+      await tira.getByText(/Corte Z · Z-\d{4}/).waitFor({ timeout: 15000 });
+      await page.evaluate(() => { window.__impreso = []; window.print = () => { window.__impreso.push(document.getElementById('print-area')?.innerText ?? ''); }; });
+      await tira.getByRole('button', { name: 'Imprimir ticket 80 mm' }).click();
+      await page.waitForFunction(() => window.__impreso.length === 1, null, { timeout: 10000 });
+      const papel = await page.evaluate(() => window.__impreso[0]);
+      for (const k of [/CORTE Z · Z-/, /Cajera/, /Fondo inicial/, /Efectivo/, /Diferencia/i, /sin validez fiscal/]) if (!k.test(papel)) throw new Error('la tira impresa no trae ' + k);
+      await tira.getByRole('button', { name: 'Pedir corrección' }).click();
+      await tira.getByText('Escribe el motivo (al menos 3 letras).').waitFor({ timeout: 5000 });
+      await tira.getByLabel('Motivo o comentario de la revisión').fill('Revisar el conteo de billetes');
+      await tira.getByRole('button', { name: 'Pedir corrección' }).click();
+      await tira.getByText('Corrección solicitada', { exact: true }).first().waitFor({ timeout: 10000 });
+      await tira.getByLabel('Mensaje para el chat del turno').fill('Adjunta el comprobante, por favor');
+      await tira.getByRole('button', { name: 'Enviar', exact: true }).click();
+      await tira.getByText('Adjunta el comprobante, por favor').waitFor({ timeout: 10000 });
+      await page.screenshot({ path: 'test-resultados/cortes-tira-z-revision.png' });
+      await tira.getByRole('button', { name: 'Aprobar corte' }).click();
+      await tira.getByText('Aprobado', { exact: true }).first().waitFor({ timeout: 10000 });
+      await tira.getByText(/Corte bloqueado/).waitFor({ timeout: 5000 });
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await axe(page, 'Cortes de caja: tira Z');
+      await page.screenshot({ path: 'test-resultados/cortes-tira-z-aprobada.png' });
+      sinErrores(page);
+    });
+    await paso('Gerente: reportes de caja por producto, hora y cajera, con descarga de Excel', async () => {
+      await page.getByRole('tab', { name: 'Reportes de caja' }).click();
+      await page.getByRole('button', { name: 'Descargar Excel' }).waitFor({ timeout: 15000 });
+      for (const v of ['porProducto', 'porHora', 'porCajera', 'porDia']) { await page.getByLabel('Ver').selectOption(v); await page.locator('tbody tr').first().waitFor({ timeout: 10000 }); }
+      const descarga = page.waitForEvent('download', { timeout: 15000 });
+      await page.getByRole('button', { name: 'Descargar Excel' }).click();
+      const archivo = (await descarga).suggestedFilename();
+      if (!/reporte-caja-.*\.xlsx$/.test(archivo)) throw new Error('nombre de archivo inesperado: ' + archivo);
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await axe(page, 'Reportes de caja');
+      await page.screenshot({ path: 'test-resultados/cortes-reportes.png' });
       sinErrores(page);
     });
     await paso('Gerente: en el POS ve Productos y crea un producto', async () => {
