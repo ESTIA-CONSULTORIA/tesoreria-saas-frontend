@@ -1,3 +1,4 @@
+import { usePuede } from '../../core/hooks/usePuede';
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../../core/api/api";
 import {
@@ -70,6 +71,7 @@ export function SolicitudesTab({ headers, employees, onTotalPendientes }: {
 
   // El rechazo pide el motivo aquí mismo (obligatorio) y los rechazos del servidor se muestran tal cual.
   const [rechazando, setRechazando] = useState<string | null>(null);
+  const puedeResolver = usePuede('rh', 'editar');
   const [nota, setNota] = useState("");
   async function resolver(tipo: "vacation" | "permission", id: string, accion: "approve" | "reject") {
     if (accion === "reject" && nota.trim().length < 3) { setErrorAccion("Escribe el motivo del rechazo (al menos 3 letras)."); return; }
@@ -87,6 +89,8 @@ export function SolicitudesTab({ headers, employees, onTotalPendientes }: {
   const acciones = (tipo: "vacation" | "permission", s: SolicitudRH) => (
     s.status && s.status !== 'PENDIENTE'
       ? <span style={tenue}>{s.status === 'APROBADA' ? 'Aprobada' : 'Rechazada'}</span>
+      : !puedeResolver
+        ? <span style={tenue}>Pendiente</span>
       : rechazando === s.id
         ? <form onSubmit={(e) => { e.preventDefault(); void resolver(tipo, s.id, "reject"); }} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <input autoFocus value={nota} onChange={(e) => setNota(e.target.value)} maxLength={300} aria-label="Motivo del rechazo" placeholder="Motivo del rechazo (obligatorio)" style={{ ...campo, minWidth: 200 }} />

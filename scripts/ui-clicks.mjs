@@ -628,7 +628,7 @@ async function main() {
           await rh.evaluate((u) => { localStorage.setItem('user', JSON.stringify(u)); localStorage.setItem('tenant_id', u.tenantId); }, sesion);
           await rh.goto(`${WEB}/hr`);
           await rh.getByRole('button', { name: 'Vacaciones' }).last().click();
-          await rh.getByRole('button', { name: 'Rechazar' }).first().waitFor({ timeout: 20000 });
+          await rh.getByText(/permisos en total/).waitFor({ timeout: 20000 }); // primero la lista de vacaciones y permisos (la bandeja del portal también tiene «Rechazar»)
           await rh.getByRole('button', { name: 'Rechazar' }).first().click();
           await rh.getByRole('button', { name: 'Confirmar rechazo' }).first().click();
           await rh.getByText('Escribe el motivo del rechazo (al menos 3 letras).').waitFor({ timeout: 5000 });
@@ -668,6 +668,46 @@ async function main() {
       await page.context().close();
     }
   } finally {
+    // ───────── Contador: solo consulta. En ninguna pantalla ni pestaña de esos módulos hay botones para capturar o borrar ─────────
+    await paso('Contador: sin botones de escritura en RH, Costos, Compras, Tesorería y Bancos (1366x768)', async () => {
+      const p = await nueva(browser, { width: 1366, height: 768 });
+      const entro = await p.context().request.post(`${API}/api/v1/auth/login`, { data: { email: 'contador@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': '10.99.0.5' } });
+      if (!entro.ok()) throw new Error('login contador ' + entro.status());
+      const sesion = (await entro.json()).user;
+      await p.goto(`${WEB}/login`);
+      await p.evaluate((u) => { localStorage.setItem('user', JSON.stringify(u)); localStorage.setItem('tenant_id', u.tenantId); }, sesion);
+      const ESCRIBE = /^(\+|✎|🗑|✓|✗|×)|nuev[oa]|agregar|añadir|crear|editar|eliminar|borrar|guardar|aprobar|rechazar|importar|registrar|confirmar|pagar|programar|subir|conciliar|revertir|desactivar|activar|reemplazar|traspas|capturar|ajustar|dispersi|marcar|cancelar orden|solicitar|generar recibos|cerrar periodo|dar acceso|quitar/i;
+      const IGNORAR = /cuentas por pagar|exportar|descargar|imprimir|limpiar|filtr|ver |ver$|historial|anterior|siguiente|tema|salir|buscar|reporte|cfdi de nómina \(simulación|calcular|actualizar datos|recargar|desbloquear/i;
+      const hallazgos = [];
+      const mirar = async (donde) => {
+        await p.waitForTimeout(500);
+        const textos = await p.evaluate(() => [...document.querySelectorAll('main button, main a[role="button"]')].filter((b) => b.offsetParent && !b.disabled && b.getAttribute('role') !== 'tab').map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40)));
+        for (const t of new Set(textos)) if (t && ESCRIBE.test(t) && !IGNORAR.test(t)) hallazgos.push(`${donde}: ${t}`);
+      };
+      const rutas = {
+        '/hr': ['Empleados', 'Contratos', 'Nómina', 'Asistencias', 'Turnos', 'Vacaciones', 'Cumpleaños'],
+        '/costs': ['Insumos', 'Recetas', 'Inventario', 'Almacenes', 'Familias', 'Justificables', 'Conteo'],
+        '/purchases': ['Órdenes', 'Facturas'], '/suppliers': [], '/banks': [], '/movements': [], '/transfers': [], '/reconciliation': [],
+        '/treasury': ['Resumen', 'Posición Bancaria', 'Traslado de Fondos', 'CxP', 'Cobros', 'Alertas', 'Antigüedad', 'Depósitos'],
+      };
+      for (const [ruta, pestanas] of Object.entries(rutas)) {
+        await p.goto(`${WEB}${ruta}`);
+        await p.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
+        await mirar(ruta);
+        for (const nombre of pestanas) {
+          const boton = p.locator('main').getByRole('button', { name: nombre, exact: false }).first().or(p.locator('main').getByRole('tab', { name: nombre }).first());
+          if (await boton.count()) { await boton.first().click().catch(() => {}); await mirar(`${ruta} › ${nombre}`); }
+        }
+        // El detalle de la primera fila también puede tener acciones.
+        const fila = p.locator('main tbody tr').first();
+        if (await fila.count()) { await fila.click().catch(() => {}); await mirar(`${ruta} (detalle)`); await p.keyboard.press('Escape'); }
+      }
+      await p.screenshot({ path: 'test-resultados/contador-tesoreria.png' });
+      await p.context().close();
+      console.log('CONTADOR_BOTONES ' + JSON.stringify([...new Set(hallazgos)]));
+      if (hallazgos.length) throw new Error('botones de escritura visibles: ' + [...new Set(hallazgos)].slice(0, 6).join(' | '));
+    });
+
     // ───────── Barrido visual de las pantallas principales: sin scroll de página, sin textos cortados, sin errores ─────────
     const barrido = [];
     for (const [ancho, alto] of [[1366, 768], [1920, 1080]]) {

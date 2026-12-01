@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { usePuede } from "../../core/hooks/usePuede";
 import { rutaPagarFactura } from "../purchases/pagarFactura";
 import { api } from "../../core/api/api";
 import MainLayout from "../../core/layout/MainLayout";
@@ -25,6 +26,8 @@ export default function TreasuryPage() {
   const isAdminOrSoporte = authUser?.roleCode === "ADMIN" || authUser?.roleCode === "SOPORTE";
   const [activeTab, setActiveTab] = useState<TabType>("resumen");
   const [period, setPeriod] = useState<PeriodType>("month");
+  const puedeCrearTes = usePuede("tesoreria", "crear");
+  const puedeEditarTes = usePuede("tesoreria", "editar");
   const [executiveSummary, setExecutiveSummary] = useState<any>(null);
   const [cashFlow, setCashFlow] = useState<any>(null);
   const [bankPosition, setBankPosition] = useState<any>(null);
@@ -745,7 +748,7 @@ export default function TreasuryPage() {
                         />
                       </div>
                     )}
-                    <button
+                    {puedeCrearTes && (<button
                       type="submit"
                       style={{
                         width: '100%',
@@ -761,7 +764,7 @@ export default function TreasuryPage() {
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
                     >
                       Realizar Traslado
-                    </button>
+                    </button>)}
                   </form>
                 </div>
 
@@ -899,7 +902,7 @@ export default function TreasuryPage() {
                               </td>
                               <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                                 {/* "Programar pago" se quitó: no existe programación de pagos en el backend. */}
-                                <button 
+                                {puedeCrearTes && (<button 
                                   style={{
                                     padding: '4px 8px',
                                     borderRadius: '4px',
@@ -914,7 +917,7 @@ export default function TreasuryPage() {
                                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
                                 >
                                   Pagar ahora
-                                </button>
+                                </button>)}
                               </td>
                             </tr>
                           );
@@ -1051,7 +1054,7 @@ export default function TreasuryPage() {
                     />
                   </div>
                   <div className="flex items-end">
-                    <button 
+                    {puedeEditarTes && (<button 
                       type="submit"
                       style={{
                         width: '100%',
@@ -1067,7 +1070,7 @@ export default function TreasuryPage() {
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
                     >
                       Guardar Configuración
-                    </button>
+                    </button>)}
                   </div>
                 </form>
               </div>
@@ -1277,7 +1280,7 @@ export default function TreasuryPage() {
                       />
                     </div>
 
-                    <button
+                    {puedeCrearTes && (<button
                       disabled={!depositBankId || !depositAmount || confirmingDeposit}
                       onClick={async () => {
                         setConfirmingDeposit(true);
@@ -1308,7 +1311,7 @@ export default function TreasuryPage() {
                       }}
                     >
                       {confirmingDeposit ? "Confirmando..." : "Confirmar Ingreso a Banco"}
-                    </button>
+                    </button>)}
                   </div>
                 )}
               </div>
