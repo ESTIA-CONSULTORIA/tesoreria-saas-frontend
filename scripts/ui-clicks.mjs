@@ -210,6 +210,7 @@ async function main() {
     });
     await page.setViewportSize({ width: 1366, height: 768 });
     await abrir('/reports', /Reportes a la medida/, 'Reportes a la medida', async () => {
+      await page.getByText(/Activa la IA para usar lenguaje natural/).waitFor({ timeout: 10000 });
       await page.getByRole('button', { name: 'Generar reporte' }).click();
       await page.getByText(/Ventas cobradas: Total vendido/).first().waitFor({ timeout: 15000 });
     });
@@ -219,6 +220,24 @@ async function main() {
       await page.getByText(/Factura global de público en general/).click();
       await page.getByRole('button', { name: 'Calcular simulación' }).click();
       await page.getByTestId('global-resultado').waitFor({ timeout: 15000 });
+    });
+    await paso('Activar facturación real: dice qué falta, no activa sin requisitos y el modo sigue simulado', async () => {
+      await page.goto(`${WEB}/settings/fiscal`);
+      await page.getByRole('button', { name: 'Activar facturación real' }).click();
+      const ventana = page.getByRole('dialog', { name: 'Activar facturación real' });
+      await ventana.getByText('Modo actual: Simulada (sin validez fiscal)').waitFor({ timeout: 15000 });
+      await ventana.getByText(/Certificado de sello digital/).waitFor({ timeout: 5000 });
+      try { await page.screenshot({ path: 'test-resultados/activar-facturacion-1366x768.png' }); } catch { /* sin captura */ }
+      await ventana.getByRole('button', { name: 'Probar conexión' }).click();
+      await ventana.getByRole('alert').filter({ hasText: 'Todavía falta algo' }).waitFor({ timeout: 15000 });
+      await ventana.getByRole('button', { name: 'Activar', exact: true }).click();
+      await ventana.getByRole('alert').filter({ hasText: 'No se puede activar. Falta:' }).waitFor({ timeout: 15000 });
+      await ventana.getByLabel('Ambiente').selectOption('produccion');
+      if (await ventana.getByRole('button', { name: 'Activar', exact: true }).isEnabled()) throw new Error('producción se puede activar sin confirmar');
+      await axe(page, 'Activar facturación real');
+      await page.keyboard.press('Escape');
+      await ventana.waitFor({ state: 'hidden', timeout: 5000 });
+      page.errores.length = 0; // el rechazo 400 es el esperado
     });
     await abrir('/settings/login-config', /Login|Acceso|Configuración/i, 'Configuración de login');
     await abrir('/settings/appearance', /Apariencia|Tema|Skin/i, 'Apariencia');

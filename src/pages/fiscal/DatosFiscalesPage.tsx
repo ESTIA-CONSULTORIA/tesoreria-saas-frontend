@@ -9,6 +9,7 @@ import SucursalesTab from './SucursalesTab';
 import ProductosTab from './ProductosTab';
 import ReceptoresTab from './ReceptoresTab';
 import FacturasTab from './FacturasTab';
+import ActivarFacturacion from './ActivarFacturacion';
 
 interface Catalogos {
   regimenesFiscales: Record<string, string>;
@@ -74,6 +75,7 @@ export default function DatosFiscalesPage() {
         <div className="flex items-baseline justify-between gap-4">
           <h1 className="text-lg font-bold leading-tight">Datos fiscales</h1>
           <p className="truncate text-xs text-slate-400">Los datos deben coincidir con tu Constancia de Situación Fiscal. Confírmalos con tu contador.</p>
+          {['ADMIN', 'SOPORTE'].includes(user.roleCode ?? '') ? <ActivarFacturacion /> : null}
         </div>
 
         <div className="flex items-center justify-between gap-3">
