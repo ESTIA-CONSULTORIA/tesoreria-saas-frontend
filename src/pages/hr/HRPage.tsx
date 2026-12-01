@@ -15,6 +15,7 @@ import { IncidenceInput } from './IncidenceInput';
 import { PayrollPrint } from './PayrollPrint';
 import { ContractsTab } from './ContractsTab';
 import { SolicitudesTab } from './SolicitudesTab';
+import { CfdiNominaSimulado } from '../fiscal/SimulacionesFiscales';
 
 type Tab = "empleados" | "expedientes" | "nomina" | "asistencia" | "turnos" | "solicitudes" | "cumpleanos";
 
@@ -1216,6 +1217,7 @@ export default function HRPage() {
                     <button onClick={generateReceipts}
                       style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.08)', color: '#4ade80', fontSize: 12, cursor: 'pointer' }}
                     >Generar recibos (PDF por empleado, visibles en su Portal)</button>
+                    <CfdiNominaSimulado runId={selectedRun.id} />
                   </div>
                 </div>
 
