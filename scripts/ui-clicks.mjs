@@ -216,6 +216,9 @@ async function main() {
     await abrir('/settings/fiscal', /Datos fiscales/i, 'Datos fiscales y facturas (aviso sin validez fiscal)', async () => {
       await page.getByRole('tab', { name: /Facturas/ }).click();
       await page.getByText(/no tienen validez fiscal/i).first().waitFor({ timeout: 10000 });
+      await page.getByText(/Factura global de público en general/).click();
+      await page.getByRole('button', { name: 'Calcular simulación' }).click();
+      await page.getByTestId('global-resultado').waitFor({ timeout: 15000 });
     });
     await abrir('/settings/login-config', /Login|Acceso|Configuración/i, 'Configuración de login');
     await abrir('/settings/appearance', /Apariencia|Tema|Skin/i, 'Apariencia');

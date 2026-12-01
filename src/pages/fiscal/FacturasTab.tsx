@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../core/api/api';
 import { usePuede } from '../../core/hooks/usePuede';
 import { mensajeErrorApi } from './fiscalLogic';
+import { FacturaGlobalSimulada } from './SimulacionesFiscales';
 
 // Facturas del negocio y «Facturar una venta». Mientras no haya un PAC contratado el timbrado es SIMULADO: nada de esto es un CFDI real.
 interface Fila { id: string; tipo: string; estado: string; serie?: string | null; folio?: string | number | null; total: number; usoCfdi?: string; ventaId?: string | null; receptor?: string | null; errorMensaje?: string | null; creadaEl: string }
@@ -52,6 +53,8 @@ export default function FacturasTab({ usos }: { usos: Record<string, string> }) 
         Facturación en modo simulado: estas facturas <strong>no tienen validez fiscal</strong> (no están timbradas por un PAC) y no se pueden presentar al SAT ni entregar a clientes como CFDI.
       </p>
       {msg && <p role={msg.ok ? 'status' : 'alert'} className={`rounded px-2 py-1 text-xs ${msg.ok ? 'text-content-1' : 'text-content-1'}`}>{msg.t}</p>}
+
+      <FacturaGlobalSimulada />
 
       {puedeCrear && (
         <form onSubmit={facturar} aria-label="Facturar una venta" className="flex flex-wrap items-end gap-2">
