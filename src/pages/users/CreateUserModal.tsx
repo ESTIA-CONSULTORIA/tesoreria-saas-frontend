@@ -239,12 +239,12 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
         });
       }
 
-      onCreated(
-        !isExecRole ? undefined
-          : executivePin ? "PIN ejecutivo guardado."
-          : !user?.tienePinEjecutivo ? "Usuario guardado SIN PIN de supervisor: todavía no puede autorizar retiros ni depósitos."
-          : undefined,
-      );
+      // Siempre se dice qué quedó guardado, con la contraseña o NIP y el PIN por su nombre.
+      const hecho = [
+        password && user ? (isCajero ? "NIP de acceso guardado." : "Contraseña de acceso guardada.") : "",
+        isExecRole && executivePin ? "PIN ejecutivo guardado." : "",
+      ].filter(Boolean).join(" ") || (user ? "Cambios guardados." : "Usuario creado.");
+      onCreated(isExecRole && !executivePin && !user?.tienePinEjecutivo ? `${hecho} Este usuario sigue SIN PIN de supervisor: todavía no puede autorizar retiros ni depósitos.` : hecho);
       onClose();
 
       setFirstName("");

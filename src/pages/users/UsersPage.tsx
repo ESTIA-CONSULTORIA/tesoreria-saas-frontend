@@ -79,6 +79,20 @@ export default function UsersPage() {
   const puedeEditarUsuarios = usePuede('usuarios', 'editar');
   const { activeCompany } = useCompanyStore();
   const esSoporte = useAuthStore((s) => s.user?.roleCode) === "SOPORTE";
+  const puedeDesbloquearPin = useAuthStore((s) => ["ADMIN", "SOPORTE"].includes(s.user?.roleCode ?? ""));
+
+  // Quita el bloqueo por intentos fallidos de PIN o NIP del negocio (si no, se libera solo a los 15 minutos).
+  async function desbloquearPines() {
+    const tid = (esSoporte ? negocioSel : localStorage.getItem("tenant_id")) || "";
+    const avisar = (t: string) => { setAvisoPin(t); window.setTimeout(() => setAvisoPin(""), 8000); };
+    if (!tid) { avisar("Elige primero el negocio."); return; }
+    try {
+      const r = await api.post(`/tenant-settings/${tid}/desbloquear-pin`, {});
+      avisar(r.data?.mensaje || "Intentos de PIN restablecidos.");
+    } catch (e: any) {
+      avisar(e?.response?.data?.message || "No se pudo desbloquear.");
+    }
+  }
   // Solo SOPORTE elige negocio ("" = todos); el servidor ignora ?tenantId= para cualquier otro rol.
   const [negocios, setNegocios] = useState<Negocio[]>([]);
   // Arranca en el negocio activo global de SOPORTE (barra superior); aquí además existe «Todos» ("")
@@ -257,6 +271,10 @@ export default function UsersPage() {
               </select>
             </div>
           )}
+          {puedeDesbloquearPin && <button type="button" onClick={desbloquearPines} title="Quita el bloqueo por intentos fallidos de PIN o NIP"
+            className="rounded-md border border-line px-3 py-1 text-xs text-content-1">
+            Desbloquear intentos de PIN
+          </button>}
           <button onClick={() => setRoleModalOpen(true)}
             style={{ fontSize: 12, padding: '5px 12px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: TXT, cursor: 'pointer' }}>
             + Nuevo rol

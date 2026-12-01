@@ -201,6 +201,8 @@ async function main() {
       const cuerpo = (await envio).postData() || '';
       if (!/"executivePin":"482915"/.test(cuerpo)) throw new Error('la petición de guardado no lleva executivePin');
       await page.getByText('PIN ejecutivo guardado.').waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: 'Desbloquear intentos de PIN' }).click();
+      await page.getByText(/Intentos de PIN restablecidos/).waitFor({ timeout: 10000 });
       await page.locator('tbody tr').first().click();
       await page.getByText(/PIN ejecutivo .autoriza retiros.: asignado/).waitFor({ timeout: 10000 });
       try { await page.screenshot({ path: 'test-resultados/usuarios-pin-asignado.png' }); } catch { /* sin captura */ }
