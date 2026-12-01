@@ -1,3 +1,4 @@
+import { usePuede } from "../../core/hooks/usePuede";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../core/api/api";
 
@@ -21,6 +22,7 @@ function detalleTexto(s: Solicitud) {
 
 export default function BandejaPortal({ headers }: { headers: Record<string, string> }) {
   const [lista, setLista] = useState<Solicitud[]>([]);
+  const puedeResolver = usePuede("rh", "editar");
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
   const [rechazando, setRechazando] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export default function BandejaPortal({ headers }: { headers: Record<string, str
         <label style={{ fontSize: 12, color: "rgb(var(--text-3))" }}>Cargo
           <input required value={cfg.firmanteCargo} onChange={(e) => { editado.current = true; setCfg((v) => ({ ...v, firmanteCargo: e.target.value })); }} placeholder="Ej. Directora de RH" style={{ ...campo, display: "block", marginTop: 3 }} />
         </label>
-        <button type="submit" style={boton}>Guardar firmante</button>
+        {puedeResolver && (<button type="submit" style={boton}>Guardar firmante</button>)}
       </form>
 
       {lista.length === 0 ? <p style={{ fontSize: 12, color: "rgb(var(--text-3))" }}>No hay solicitudes del portal en espera.</p> : (
@@ -102,8 +104,8 @@ export default function BandejaPortal({ headers }: { headers: Record<string, str
                       <input type="checkbox" checked={!!incluirSueldo[s.id]} onChange={(e) => setIncluirSueldo({ ...incluirSueldo, [s.id]: e.target.checked })} /> Incluir sueldo
                     </label>
                   )}
-                  <button style={boton} onClick={() => resolver(s, "approve")}>Aprobar</button>
-                  <button style={boton} onClick={() => { setRechazando(rechazando === s.id ? null : s.id); setMotivo(""); }}>Rechazar</button>
+                  {puedeResolver && (<button style={boton} onClick={() => resolver(s, "approve")}>Aprobar</button>)}
+                  {puedeResolver && (<button style={boton} onClick={() => { setRechazando(rechazando === s.id ? null : s.id); setMotivo(""); }}>Rechazar</button>)}
                 </div>
               </div>
               {rechazando === s.id && (

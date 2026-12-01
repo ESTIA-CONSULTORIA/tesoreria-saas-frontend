@@ -52,6 +52,7 @@ interface Supplier {
 
 export default function PurchasesPage() {
   const puedeEditarCompras = usePuede('compras', 'editar');
+  const puedeCrearCompras = usePuede('compras', 'crear');
   const { activeBranch, activeCompany } = useCompanyStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const pagarId = searchParams.get(PARAM_PAGAR); // viene de Tesorería (CxP) → "Pagar ahora"
@@ -391,9 +392,9 @@ export default function PurchasesPage() {
               <div>
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold">Órdenes de Compra</h3>
-                  <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => setOrderModalOpen(true)}>
+                  {puedeCrearCompras && (<button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => setOrderModalOpen(true)}>
                     + Nueva OC
-                  </button>
+                  </button>)}
                 </div>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="min-w-full text-left text-sm">
@@ -558,9 +559,9 @@ export default function PurchasesPage() {
               <div>
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold">Facturas de Compra</h3>
-                  <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => setInvoiceModalOpen(true)}>
+                  {puedeCrearCompras && (<button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => setInvoiceModalOpen(true)}>
                     + Capturar Factura
-                  </button>
+                  </button>)}
                 </div>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="min-w-full text-left text-sm">

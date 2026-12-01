@@ -127,6 +127,7 @@ const INCIDENCE_KEYS = [
 export default function HRPage() {
   const puedeEliminarRh = usePuede('rh', 'eliminar');
   const puedeCrearRh = usePuede('rh', 'crear');
+  const puedeEditarRh = usePuede('rh', 'editar');
   const [searchParams] = useSearchParams();
 
   // Auditoría de producto (GoodsHabits, Fase 3 — Nómina): addons independientes, no
@@ -850,8 +851,8 @@ export default function HRPage() {
                         {/* Acciones */}
                         <td style={{ padding: '10px 14px' }}>
                           <div style={{ display: 'flex', gap: 6 }}>
-                            <button onClick={() => openEdit(emp)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.25)', color: '#8fafd4', cursor: 'pointer' }}>Editar</button>
-                            <button onClick={() => deleteEmployee(emp.id)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'rgba(252,165,165,0.8)', cursor: 'pointer' }}>Eliminar</button>
+                            {puedeEditarRh && ((puedeEditarRh ? <button onClick={() => openEdit(emp)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.25)', color: '#8fafd4', cursor: 'pointer' }}>Editar</button> : null))}
+                            {puedeEliminarRh && (<button onClick={() => deleteEmployee(emp.id)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'rgba(252,165,165,0.8)', cursor: 'pointer' }}>Eliminar</button>)}
                           </div>
                         </td>
                       </tr>
@@ -1003,7 +1004,7 @@ export default function HRPage() {
                           </td>
                           <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.62)', fontSize: 12 }}>{d.notas || "—"}</td>
                           <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.62)', fontSize: 12 }}>{new Date(d.uploadedAt).toLocaleDateString("es-MX")}</td>
-                          <td style={{ padding: '10px 14px' }}><button onClick={() => removeDoc(d.id)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'rgba(252,165,165,0.8)', cursor: 'pointer' }}>Eliminar</button></td>
+                          <td style={{ padding: '10px 14px' }}>{puedeEliminarRh && (<button onClick={() => removeDoc(d.id)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'rgba(252,165,165,0.8)', cursor: 'pointer' }}>Eliminar</button>)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1043,12 +1044,12 @@ export default function HRPage() {
                     fontSize: 13, cursor: t.disabled ? 'not-allowed' : 'pointer',
                   }}>{t.label}</button>
               ))}
-              <button onClick={() => setShowNewRunModal(true)}
+              {puedeCrearRh && (<button onClick={() => setShowNewRunModal(true)}
                 style={{
                   marginLeft: 'auto', padding: '6px 16px', borderRadius: 8,
                   border: '1px solid rgba(123,156,204,0.3)',
                   background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer',
-                }}>+ Nueva corrida</button>
+                }}>+ Nueva corrida</button>)}
             </div>
 
             {/* SUB-TAB: LISTA */}
@@ -1107,9 +1108,9 @@ export default function HRPage() {
                     <div style={{ fontSize: 20, fontWeight: 500, color: '#4ade80' }}>
                       Total: ${Number(selectedRun.totalAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </div>
-                    <button onClick={approveRun}
+                    {puedeEditarRh && (<button onClick={approveRun}
                       style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.1)', color: '#4ade80', fontSize: 13, cursor: 'pointer' }}
-                    >Aprobar prenómina →</button>
+                    >Aprobar prenómina →</button>)}
                   </div>
                 </div>
 
@@ -1171,7 +1172,7 @@ export default function HRPage() {
                     <div style={{ fontSize: 20, fontWeight: 500, color: '#4ade80' }}>
                       Total a pagar: ${Number(selectedRun.totalAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </div>
-                    <button onClick={confirmPayment}
+                    {puedeEditarRh && (<button onClick={confirmPayment}
                       disabled={!selectedCajaId || selectedRun.status === 'PAGADA'}
                       style={{
                         padding: '8px 20px', borderRadius: 8,
@@ -1180,7 +1181,7 @@ export default function HRPage() {
                         color: selectedCajaId && selectedRun.status !== 'PAGADA' ? '#4ade80' : 'rgba(255,255,255,0.2)',
                         fontSize: 13, cursor: selectedCajaId ? 'pointer' : 'not-allowed',
                       }}
-                    >{selectedRun.status === 'PAGADA' ? '✓ Nómina pagada' : 'Confirmar pago en efectivo'}</button>
+                    >{selectedRun.status === 'PAGADA' ? '✓ Nómina pagada' : 'Confirmar pago en efectivo'}</button>)}
                   </div>
                   <div style={{ marginTop: 8, fontSize: 12, color: 'rgba(255,255,255,0.62)' }}>
                     Al confirmar se registra un egreso interno "NOMINA" en la caja seleccionada.
@@ -1192,10 +1193,10 @@ export default function HRPage() {
                   {(hasDispersionBancaria || hasDispersionLayout) && (
                     <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.07)', display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                       {hasDispersionBancaria && (
-                        <button onClick={confirmPaymentPerEmployee}
+                        (puedeEditarRh ? <button onClick={confirmPaymentPerEmployee}
                           disabled={!selectedCajaId || selectedRun.status === 'PAGADA'}
                           style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(143,175,212,0.3)', background: 'rgba(143,175,212,0.08)', color: '#8fafd4', fontSize: 12, cursor: selectedCajaId ? 'pointer' : 'not-allowed' }}
-                        >Dispersar — un movimiento por empleado</button>
+                        >Dispersar — un movimiento por empleado</button> : null)
                       )}
                       {hasDispersionLayout && (
                         <>
@@ -1214,9 +1215,9 @@ export default function HRPage() {
                   )}
 
                   <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-                    <button onClick={generateReceipts}
+                    {puedeCrearRh && (<button onClick={generateReceipts}
                       style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.08)', color: '#4ade80', fontSize: 12, cursor: 'pointer' }}
-                    >Generar recibos (PDF por empleado, visibles en su Portal)</button>
+                    >Generar recibos (PDF por empleado, visibles en su Portal)</button>)}
                     <CfdiNominaSimulado runId={selectedRun.id} />
                   </div>
                 </div>
@@ -1284,14 +1285,14 @@ export default function HRPage() {
                           <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 99, background: 'rgba(123,156,204,0.1)', color: '#8fafd4' }}>ESTIA</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6 }}>
-                            <button
+                            {puedeEditarRh && (<button
                               onClick={() => { setEditingCatalogId(c.id); setCatalogForm({ name: c.name, type: c.type, defaultAmount: c.defaultAmount, category: c.category || 'OTRO' }); setShowCatalogModal(true); }}
                               style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' }}
-                            >Editar</button>
-                            <button
+                            >Editar</button>)}
+                            {puedeEliminarRh && (<button
                               onClick={async () => { await api.delete(`/payroll/catalog/${c.id}`); await loadCatalog(); }}
                               style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(252,165,165,0.2)', background: 'transparent', color: 'rgba(252,165,165,0.7)', fontSize: 12, cursor: 'pointer' }}
-                            >Eliminar</button>
+                            >Eliminar</button>)}
                           </div>
                         )}
                       </div>
@@ -1314,14 +1315,14 @@ export default function HRPage() {
                           <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 99, background: 'rgba(123,156,204,0.1)', color: '#8fafd4' }}>ESTIA</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6 }}>
-                            <button
+                            {puedeEditarRh && (<button
                               onClick={() => { setEditingCatalogId(c.id); setCatalogForm({ name: c.name, type: c.type, defaultAmount: c.defaultAmount, category: c.category || 'OTRO' }); setShowCatalogModal(true); }}
                               style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' }}
-                            >Editar</button>
-                            <button
+                            >Editar</button>)}
+                            {puedeEliminarRh && (<button
                               onClick={async () => { await api.delete(`/payroll/catalog/${c.id}`); await loadCatalog(); }}
                               style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(252,165,165,0.2)', background: 'transparent', color: 'rgba(252,165,165,0.7)', fontSize: 12, cursor: 'pointer' }}
-                            >Eliminar</button>
+                            >Eliminar</button>)}
                           </div>
                         )}
                       </div>
@@ -1674,7 +1675,7 @@ export default function HRPage() {
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
               <h2 style={{ fontSize: 14, fontWeight: 500, margin: 0, color: '#c8cdd8' }}>Turnos de trabajo</h2>
-              <button onClick={() => setShowShiftForm(true)} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>+ Nuevo Turno</button>
+              {puedeCrearRh && (<button onClick={() => setShowShiftForm(true)} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>+ Nuevo Turno</button>)}
             </div>
             {loadingShifts ? (
               <div style={{ color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Cargando...</div>
