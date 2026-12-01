@@ -182,6 +182,20 @@ async function main() {
       const campo = page.getByPlaceholder('••••••');
       await campo.waitFor({ timeout: 5000 });
       await campo.fill('482915');
+      // Si el servidor rechaza, el motivo se ve junto al botón sin tener que subir en la ventana.
+      await page.route('**/api/v1/users/*', (r) => (r.request().method() === 'PUT'
+        ? r.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': WEB, 'access-control-allow-credentials': 'true' }, body: JSON.stringify({ message: 'Ese PIN ya lo usa otro usuario del negocio. Elige uno distinto.' }) })
+        : r.fallback()));
+      const guardar = page.getByRole('button', { name: 'Actualizar usuario' });
+      await guardar.scrollIntoViewIfNeeded();
+      await guardar.click();
+      const rechazo = page.getByRole('alert').filter({ hasText: 'No se guardó: Ese PIN ya lo usa otro usuario' });
+      await rechazo.waitFor({ timeout: 5000 });
+      const visible = await rechazo.evaluate((e) => { const a = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2)); });
+      if (!visible) throw new Error('el mensaje de error queda fuera de la vista');
+      try { await page.screenshot({ path: 'test-resultados/usuarios-error-visible.png' }); } catch { /* sin captura */ }
+      await page.unroute('**/api/v1/users/*');
+      page.errores.length = 0;
       const envio = page.waitForRequest((r) => r.method() === 'PUT' && r.url().includes('/users/'));
       await page.getByRole('button', { name: 'Actualizar usuario' }).click();
       const cuerpo = (await envio).postData() || '';
@@ -269,7 +283,7 @@ async function main() {
       await dlg.getByText('El supervisor debe teclear su PIN').waitFor({ timeout: 5000 });
       await tecleaPin(dlg, '000000');
       await dlg.getByRole('button', { name: 'Retirar' }).click();
-      await dlg.getByText('Se requiere autorización de un supervisor').waitFor({ timeout: 10000 });
+      await dlg.getByText('PIN incorrecto o sin autorización de supervisor (te quedan 4 intentos).').waitFor({ timeout: 10000 });
       await page.screenshot({ path: 'test-resultados/pos-retiro-pin.png' });
       await tecleaPin(dlg, '482915');
       await dlg.getByRole('button', { name: 'Retirar' }).click();

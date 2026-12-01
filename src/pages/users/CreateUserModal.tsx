@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { usePilaEscape } from "../../core/components/usePilaEscape";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../core/api/api";
 import { useAuthStore } from "../../core/store/useAuthStore";
 import { leerNegocioActivo } from "../../core/api/negocioActivo";
@@ -69,6 +69,9 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
   const [negocioId, setNegocioId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // El mensaje sale junto al botón y se desplaza a la vista: arriba de la ventana quedaba oculto al estar abajo.
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (error) errorRef.current?.scrollIntoView?.({ block: "nearest" }); }, [error]);
 
   useEffect(() => {
     if (open) {
@@ -236,7 +239,12 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
         });
       }
 
-      onCreated(isExecRole && executivePin ? "PIN ejecutivo guardado." : undefined);
+      onCreated(
+        !isExecRole ? undefined
+          : executivePin ? "PIN ejecutivo guardado."
+          : !user?.tienePinEjecutivo ? "Usuario guardado SIN PIN de supervisor: todavía no puede autorizar retiros ni depósitos."
+          : undefined,
+      );
       onClose();
 
       setFirstName("");
@@ -250,7 +258,8 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
       setIsActive(true);
       setExecutivePin("");
     } catch (err: any) {
-      setError(err.response?.data?.message || "No fue posible guardar el usuario");
+      const motivo = err.response?.data?.message;
+      setError((Array.isArray(motivo) ? motivo.join(". ") : motivo) || (err.response ? "No fue posible guardar el usuario." : "No hubo respuesta del servidor. Revisa tu conexión e inténtalo de nuevo."));
     } finally {
       setLoading(false);
     }
@@ -286,12 +295,6 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
 
         {/* Body - flex-1 overflow-y-auto */}
         <div className="flex-1 overflow-y-auto p-6">
-          {error && (
-            <div className="mb-4 rounded-lg border border-red-700 bg-red-900/30 p-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSoporte && !user && (
               <div>
@@ -358,6 +361,7 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
               ) : (
                 <input
                   type="password"
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Contraseña"
@@ -387,6 +391,7 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
                   <label className="block text-xs text-slate-400 mb-1">Nueva contraseña de acceso (no es el PIN del supervisor; dejar vacío para no cambiar)</label>
                   <input
                     type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Dejar vacío para mantener el actual"
@@ -448,7 +453,8 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
                 <input
                   type="text"
                   inputMode="numeric"
-                  pattern="[0-9]{6,12}"
+                  autoComplete="off"
+                  aria-label="PIN Ejecutivo"
                   maxLength={12}
                   value={executivePin}
                   onChange={(e) => setExecutivePin(e.target.value.replace(/\D/g, "").slice(0, 12))}
@@ -469,6 +475,12 @@ export default function CreateUserModal({ open, onClose, onCreated, user, negoci
                 />
                 Activo
               </label>
+            )}
+
+            {error && (
+              <div ref={errorRef} role="alert" className="rounded-lg border border-red-700 bg-red-900/30 p-3 text-sm text-red-300">
+                No se guardó: {error}
+              </div>
             )}
 
             <button
