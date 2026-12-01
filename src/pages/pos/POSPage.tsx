@@ -1451,7 +1451,7 @@ export default function POSPage() {
       return;
     }
     formasPagoVenta = formasPagoVenta.map((pf) => (pf.forma === "CORTESIA" ? { ...pf, motivo: pf.motivo || motivoCortesia } : pf));
-    const necesitaToken = ticketRequiereAutorizacion({ puedeCortesia, hayFormaCortesia: formasPagoVenta.some((pf) => pf.forma === "CORTESIA"), items: ticket, rol: user?.roleCode });
+    const necesitaToken = ticketRequiereAutorizacion({ puedeCortesia, hayFormaCortesia: formasPagoVenta.some((pf) => pf.forma === "CORTESIA"), items: ticket, rol: user?.roleCode, umbral: umbralPinOps });
     if (necesitaToken) {
       const aut = autorizacionPOS;
       if (!aut?.token || aut.firma !== firmaTicket(ticket)) {
@@ -3082,7 +3082,7 @@ export default function POSPage() {
           footer={
             <ModalFooter
               secundario={<Boton variante="secundario" confirma={false} onClick={() => setShowCourtesyModal(false)}>Cancelar</Boton>}
-              principal={<Boton cargando={autorizando} disabled={!courtesyReason || (!puedeCortesia && (!autorizadorId || !autorizadorClave))} onClick={applyCourtesy}>Aplicar cortesía</Boton>}
+              principal={<Boton cargando={autorizando} disabled={!courtesyReason || (!puedeCortesia && !autorizadorPin && (!autorizadorId || !autorizadorClave))} onClick={applyCourtesy}>Aplicar cortesía</Boton>}
             />
           }
         >

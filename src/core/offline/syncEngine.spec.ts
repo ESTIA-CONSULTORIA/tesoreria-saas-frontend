@@ -166,3 +166,36 @@ describe('syncEngine — sucursal de la sesión', () => {
     expect(await estados()).toEqual([['F-S2', 'synced']]);
   });
 });
+
+describe('syncEngine — precorte sin conexión (1/dic: se encola y se envía una sola vez)', () => {
+  const precorte = { shiftId: 'turno-real', efectivoDenominaciones: { '100': 1 }, debitoDeclarado: 0 };
+  beforeEach(async () => {
+    post.mockReset();
+    put.mockReset();
+    await offlineDb.pendingOperations.clear();
+  });
+  const estadosOp = async () => (await offlineDb.pendingOperations.toArray()).map((o) => [o.type, o.status]);
+
+  it('sin red queda pendiente; al volver se envía una vez y ya no se reenvía', async () => {
+    await enqueueOperation('PRECUT', precorte, '2026-10-05T12:00:00.000Z');
+    post.mockRejectedValueOnce(Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' }));
+    await runSync();
+    expect(await estadosOp()).toEqual([['PRECUT', 'pending']]);
+    post.mockResolvedValue({ data: { id: 'turno-real', precorteGuardado: true } });
+    await runSync();
+    await runSync();
+    await Promise.all([runSync(), runSync()]); // dos disparos a la vez (evento «online» + intervalo)
+    expect(await estadosOp()).toEqual([['PRECUT', 'synced']]);
+    expect(post).toHaveBeenCalledTimes(2); // el intento sin red y el envío bueno
+    expect(post.mock.calls[1][0]).toBe('/pos/shifts/turno-real/precut');
+  });
+
+  it('si el servidor ya lo tenía (se perdió la respuesta) no se duplica ni se reintenta; queda anotado como rechazado', async () => {
+    await enqueueOperation('PRECUT', precorte, '2026-10-05T12:00:00.000Z');
+    post.mockRejectedValueOnce(rechazo(409, { message: 'El precorte ya fue guardado' }));
+    await runSync();
+    await runSync();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(await estadosOp()).toEqual([['PRECUT', 'failed']]);
+  });
+});

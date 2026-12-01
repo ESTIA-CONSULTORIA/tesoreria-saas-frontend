@@ -276,6 +276,51 @@ async function main() {
       await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
       sinErrores(page);
     });
+    const venderConDescuento = async (conPin) => {
+      await page.getByText('Platillo B').first().click();
+      await page.getByRole('button', { name: 'Descuento', exact: true }).click();
+      const d = page.getByRole('dialog');
+      await d.getByRole('button', { name: '5%', exact: true }).click();
+      await d.getByLabel('Motivo del descuento').selectOption('cliente_frecuente');
+      if (conPin) await d.getByLabel('PIN del supervisor').fill('482915');
+      else if (await d.getByLabel('PIN del supervisor').count()) throw new Error('pide PIN con el descuento bajo el umbral');
+      await d.getByRole('button', { name: 'Aplicar descuento' }).click();
+      await d.waitFor({ state: 'detached', timeout: 15000 });
+      await page.getByRole('button', { name: /^cobrar$/i }).click();
+      const cobro = page.getByRole('dialog');
+      await cobro.getByRole('button', { name: /Efectivo/ }).first().click();
+      await cobro.getByRole('button', { name: /Exacto/ }).click();
+      await cobro.getByRole('button', { name: /Agregar pago/ }).click();
+      await cobro.getByRole('button', { name: /CONFIRMAR COBRO/ }).click();
+      await page.getByText('Venta registrada').waitFor({ timeout: 20000 });
+      await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
+    };
+    const umbralDescuentos = async (valor) => {
+      const r = await page.context().browser().newContext();
+      const entro = await r.request.post(`${API}/api/v1/auth/login`, { data: { email: 'admin@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': `10.55.${valor % 250}.3` } });
+      const u = (await entro.json()).user;
+      const puesto = await r.request.put(`${API}/api/v1/tenant-settings/${u.tenantId}/caja-pin`, { data: { umbralPinOperaciones: valor } });
+      if (!puesto.ok()) throw new Error('umbral ' + puesto.status());
+      await r.close();
+    };
+    // Al recargar, la caja puede volver directo al turno o pedir el NIP otra vez.
+    const recargarCaja = async () => {
+      await page.reload();
+      const nip = page.getByPlaceholder('****');
+      const precorte = page.getByRole('button', { name: /Precorte/ });
+      await nip.or(precorte).first().waitFor({ timeout: 25000 });
+      if (await nip.count()) { await nip.fill('1234'); await page.getByRole('button', { name: 'Continuar' }).click(); }
+      await precorte.waitFor({ timeout: 20000 });
+    };
+    await paso('Cajera: descuento con el PIN del supervisor se cobra; con el umbral más alto se cobra sin PIN', async () => {
+      await venderConDescuento(true);
+      await umbralDescuentos(500);
+      await recargarCaja();
+      await venderConDescuento(false);
+      await umbralDescuentos(0);
+      await recargarCaja();
+      sinErrores(page);
+    });
     const tecleaPin = async (dlg, pin) => { const pad = dlg.getByTestId('pin-supervisor').locator('..'); for (const d of pin) await pad.getByRole('button', { name: d, exact: true }).click(); };
     await paso('Cajera: retiro pide PIN del supervisor, no muestra el esperado y rechaza un PIN falso', async () => {
       await page.getByRole('button', { name: /Retiro/ }).click();
@@ -629,7 +674,9 @@ async function main() {
           await rh.goto(`${WEB}/hr`);
           await rh.getByRole('button', { name: 'Vacaciones' }).last().click();
           await rh.getByText(/permisos en total/).waitFor({ timeout: 20000 }); // primero la lista de vacaciones y permisos (la bandeja del portal también tiene «Rechazar»)
-          await rh.getByRole('button', { name: 'Rechazar' }).first().click();
+          // El «Rechazar» de las vacaciones de Ana (la bandeja del portal, abajo, tiene otro botón igual).
+          const filaVac = rh.getByText('07/04/2031', { exact: false }).locator('xpath=ancestor::div[.//button][1]');
+          await filaVac.getByRole('button', { name: 'Rechazar' }).first().click();
           await rh.getByRole('button', { name: 'Confirmar rechazo' }).first().click();
           await rh.getByText('Escribe el motivo del rechazo (al menos 3 letras).').waitFor({ timeout: 5000 });
           await rh.getByLabel('Motivo del rechazo').first().fill('Temporada alta');
