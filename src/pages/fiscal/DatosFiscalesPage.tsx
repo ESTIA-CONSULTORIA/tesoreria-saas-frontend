@@ -118,7 +118,7 @@ export default function DatosFiscalesPage() {
                     {ICONO_PASO[p.estado]} {p.texto}
                   </button>
                 ) : (
-                  <span title="Llega en una fase posterior">{ICONO_PASO[p.estado]} {p.texto} (próx.)</span>
+                  <span title="Se revisa en «Activar facturación real»">{ICONO_PASO[p.estado]} {p.texto} (al activar)</span>
                 )}
               </li>
             ))}

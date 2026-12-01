@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../core/api/api';
 import { mensajeErrorApi } from './fiscalLogic';
+import CargarCertificado from './CargarCertificado';
 import { Modal } from '../../core/components/Modal';
 
 interface Requisito { clave: string; texto: string; cumple: boolean; ayuda?: string }
@@ -103,6 +104,7 @@ export default function ActivarFacturacion() {
                 </li>
               ))}
             </ul>
+            {empresa ? <CargarCertificado empresa={empresa} alCargar={() => { api.get<Estado>(`/facturacion/activacion/${empresa}`).then((r) => setRequisitos(r.data.requisitos)).catch(() => undefined); }} /> : null}
             {ambiente === 'produccion' ? (
               <label className="flex items-center gap-2"><input type="checkbox" checked={entiendo} onChange={(e) => setEntiendo(e.target.checked)} />Entiendo que a partir de activar, las facturas tendrán validez fiscal ante el SAT.</label>
             ) : null}

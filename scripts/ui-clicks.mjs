@@ -226,8 +226,16 @@ async function main() {
       await page.getByRole('button', { name: 'Activar facturación real' }).click();
       const ventana = page.getByRole('dialog', { name: 'Activar facturación real' });
       await ventana.getByText('Modo actual: Simulada (sin validez fiscal)').waitFor({ timeout: 15000 });
-      await ventana.getByText(/Certificado de sello digital/).waitFor({ timeout: 5000 });
+      await ventana.getByRole('list', { name: 'Requisitos' }).getByText(/Certificado de sello digital/).waitFor({ timeout: 5000 });
       try { await page.screenshot({ path: 'test-resultados/activar-facturacion-1366x768.png' }); } catch { /* sin captura */ }
+      const certificado = ventana.getByRole('group', { name: 'Certificado de sello digital' });
+      await certificado.getByText('Todavía no hay certificado cargado.').waitFor({ timeout: 10000 });
+      await certificado.getByLabel('Archivo .cer').setInputFiles({ name: 'x.cer', mimeType: 'application/octet-stream', buffer: Buffer.from('no es un certificado') });
+      await certificado.getByLabel('Archivo .key').setInputFiles({ name: 'x.key', mimeType: 'application/octet-stream', buffer: Buffer.from('no es una llave') });
+      await certificado.getByLabel('Contraseña de la llave').fill('prueba-falsa');
+      await certificado.getByRole('button', { name: 'Cargar certificado' }).click();
+      await certificado.getByRole('alert').waitFor({ timeout: 15000 });
+      try { await page.screenshot({ path: 'test-resultados/activar-facturacion-certificado-1366x768.png' }); } catch { /* sin captura */ }
       await ventana.getByRole('button', { name: 'Probar conexión' }).click();
       await ventana.getByRole('alert').filter({ hasText: 'Todavía falta algo' }).waitFor({ timeout: 15000 });
       await ventana.getByRole('button', { name: 'Activar', exact: true }).click();
