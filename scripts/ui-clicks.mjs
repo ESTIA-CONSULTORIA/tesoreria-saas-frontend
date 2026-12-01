@@ -321,6 +321,24 @@ async function main() {
       await recargarCaja();
       sinErrores(page);
     });
+    await paso('Cajera: devolver una venta exige motivo y PIN del supervisor, y da comprobante', async () => {
+      await page.getByRole('button', { name: 'Historial de Ventas' }).click();
+      await page.getByRole('button', { name: 'Devolver' }).first().click();
+      const confirmar = page.getByRole('button', { name: 'Confirmar Devolución' });
+      if (!(await confirmar.isDisabled())) throw new Error('permite devolver sin motivo');
+      await page.getByLabel('Motivo de la devolución').fill('Producto en mal estado');
+      await confirmar.click();
+      await page.getByText('La devolución necesita el PIN de un supervisor.').waitFor({ timeout: 10000 });
+      await page.getByLabel('PIN del supervisor').fill('482915');
+      await confirmar.click();
+      const aviso = page.getByTestId('comprobante-caja');
+      await aviso.getByText(/Devolución .*-DEV registrada/).waitFor({ timeout: 20000 });
+      await aviso.getByText(/Autorizó /).waitFor();
+      await page.screenshot({ path: 'test-resultados/pos-devolucion.png' });
+      await aviso.getByRole('button', { name: 'Cerrar aviso' }).click();
+      await page.getByRole('heading', { name: 'Historial de Ventas' }).locator('..').getByRole('button').click();
+      page.errores.length = 0;
+    });
     const tecleaPin = async (dlg, pin) => { const pad = dlg.getByTestId('pin-supervisor').locator('..'); for (const d of pin) await pad.getByRole('button', { name: d, exact: true }).click(); };
     await paso('Cajera: retiro pide PIN del supervisor, no muestra el esperado y rechaza un PIN falso', async () => {
       await page.getByRole('button', { name: /Retiro/ }).click();

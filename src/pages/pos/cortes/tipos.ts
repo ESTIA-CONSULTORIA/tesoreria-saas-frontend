@@ -17,7 +17,7 @@ export interface DetalleCorte {
   notas: string | null;
   fondoInicial: number;
   ventas: { total: number; tickets: number; abiertas: number; porForma: Array<{ clave: string; tickets: number; monto: number }> };
-  devoluciones: Array<{ folio: string; monto: number; referencia: string | null }>;
+  devoluciones: Array<{ folio: string; monto: number; referencia: string | null; motivo?: string | null; devueltoPor?: string | null; autorizadoPor?: string | null }>;
   canceladas: Array<{ folio: string; monto: number; cobrada: boolean; motivo: string | null; canceladoPor: string | null; autorizadoPor: string | null }>;
   descuentos: Array<{ folio: string; monto: number; motivo: string | null; autorizadoPor: string | null }>;
   cortesias: Array<{ folio: string; monto: number; motivo: string | null; autorizadoPor: string | null }>;

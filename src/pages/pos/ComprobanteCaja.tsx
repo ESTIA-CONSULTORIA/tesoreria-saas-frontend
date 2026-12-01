@@ -4,15 +4,15 @@ import { Impresion } from '../../core/components/Impresion';
 import { formatoFechaHora } from '../../core/utils/tiempo';
 import { money } from './cortes/tipos';
 
-export interface Comprobante { folio: string; tipo: 'RETIRO' | 'DEPOSITO'; monto: number; motivo: string; turno: string | null; cajera: string | null; autorizo: string | null; momento: string }
+export interface Comprobante { folio: string; tipo: 'RETIRO' | 'DEPOSITO' | 'DEVOLUCION'; monto: number; motivo: string; turno: string | null; cajera: string | null; autorizo: string | null; momento: string }
 
 /** Aviso tras un retiro o depósito, con su comprobante imprimible (ticket de 80 mm). No bloquea la caja. */
 export function ComprobanteCaja({ c, cajera, onClose }: { c: Comprobante; cajera: string; onClose: () => void }) {
   const [imprimir, setImprimir] = useState(false);
-  const nombre = c.tipo === 'RETIRO' ? 'Retiro' : 'Depósito';
+  const nombre = c.tipo === 'RETIRO' ? 'Retiro' : c.tipo === 'DEPOSITO' ? 'Depósito' : 'Devolución';
   return (
-    <div role="status" data-testid="comprobante-caja" className="fixed bottom-4 right-4 z-40 w-72 rounded-xl border !border-line !bg-surface-1 p-3 text-sm shadow-2xl">
-      <p className="font-semibold !text-content-1">{nombre} {c.folio} registrado</p>
+    <div role="status" data-testid="comprobante-caja" className="fixed bottom-4 right-4 z-[70] w-72 rounded-xl border !border-line !bg-surface-1 p-3 text-sm shadow-2xl">
+      <p className="font-semibold !text-content-1">{nombre} {c.folio} {c.tipo === 'DEVOLUCION' ? 'registrada' : 'registrado'}</p>
       <p className="!text-content-3 text-xs">{money(c.monto)} · {c.motivo}</p>
       <p className="!text-content-3 text-xs">{c.autorizo ? `Autorizó ${c.autorizo}` : 'Sin PIN (bajo el umbral)'}</p>
       <div className="mt-2 flex gap-2">
