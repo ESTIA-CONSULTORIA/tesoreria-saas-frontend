@@ -1,3 +1,4 @@
+import { fechaYmd } from '../../core/utils/tiempo';
 import { hoyYmd } from '../../core/utils/tiempo';
 import InventarioAlmacenPanel from "./InventarioAlmacenPanel";
 import { useEffect, useState } from "react";
@@ -123,7 +124,7 @@ export default function CostsPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [almacenes, setAlmacenes] = useState<Almacen[]>([]);
   const [familias, setFamilias] = useState<FamiliaInsumo[]>([]);
-  const [periodo, setPeriodo] = useState(new Date().toISOString().slice(0, 7));
+  const [periodo, setPeriodo] = useState(fechaYmd().slice(0, 7));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [insumoModalOpen, setInsumoModalOpen] = useState(false);
