@@ -72,6 +72,14 @@ export default function CortesCajaPage() {
     cargar();
   }
 
+  async function reabrir(motivo: string) {
+    if (!sel) return;
+    await api.post(`/pos/shifts/${sel}/reabrir`, { motivo });
+    const r = await api.get(`/pos/cortes/${sel}`);
+    setDetalle(r.data);
+    cargar();
+  }
+
   const campo = 'rounded-md border border-line bg-surface-2 px-2 py-1 text-xs text-content-1';
   const pon = (k: keyof typeof filtros, v: string) => { setSel(null); setDetalle(null); setFiltros((f) => ({ ...f, [k]: v })); };
 
@@ -175,7 +183,7 @@ export default function CortesCajaPage() {
                 ) : cargandoDetalle || !detalle ? (
                   <p className="text-sm text-content-2">{cargandoDetalle ? 'Cargando corte…' : 'No se pudo cargar el corte.'}</p>
                 ) : (
-                  <TiraCorte d={detalle} rol={rol} onRevisar={revisar} />
+                  <TiraCorte d={detalle} rol={rol} onRevisar={revisar} onReabrir={reabrir} />
                 )}
               </div>
             </div>

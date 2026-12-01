@@ -285,9 +285,22 @@ async function main() {
       await dlg.getByRole('button', { name: 'Retirar' }).click();
       await dlg.getByText('PIN incorrecto o sin autorización de supervisor (te quedan 4 intentos).').waitFor({ timeout: 10000 });
       await page.screenshot({ path: 'test-resultados/pos-retiro-pin.png' });
-      await tecleaPin(dlg, '482915');
+      // Con el teclado físico: el recuadro enmascara los dígitos.
+      const campoPin = dlg.getByTestId('pin-supervisor');
+      await campoPin.click();
+      await page.keyboard.type('482915');
+      if ((await campoPin.getAttribute('type')) !== 'password' || (await campoPin.inputValue()) !== '482915') throw new Error('el PIN no se captura con el teclado físico o no va enmascarado');
       await dlg.getByRole('button', { name: 'Retirar' }).click();
       await dlg.waitFor({ state: 'detached', timeout: 15000 });
+      const aviso = page.getByTestId('comprobante-caja');
+      await aviso.getByText(/Retiro R-\d{4}-\d{2} registrado/).waitFor({ timeout: 10000 });
+      await page.evaluate(() => { window.__impreso = []; window.print = () => { window.__impreso.push(document.getElementById('print-area')?.innerText ?? ''); }; });
+      await aviso.getByRole('button', { name: 'Imprimir comprobante' }).click();
+      await page.waitForFunction(() => window.__impreso.length === 1, null, { timeout: 10000 });
+      const papel = await page.evaluate(() => window.__impreso[0]);
+      for (const k of [/COMPROBANTE DE RETIRO/, /R-\d{4}-\d{2}/, /\$50\.00/, /Pago a proveedor/, /Autorizó/]) if (!k.test(papel)) throw new Error('el comprobante no trae ' + k);
+      await page.screenshot({ path: 'test-resultados/pos-comprobante-retiro.png' });
+      await aviso.getByRole('button', { name: 'Cerrar aviso' }).click();
       sinErrores(page);
     });
     await paso('Cajera: precorte a ciegas (sin esperado ni diferencias), declara por denominación y guarda', async () => {
