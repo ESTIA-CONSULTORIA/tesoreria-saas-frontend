@@ -65,7 +65,7 @@ export default function ReportesNegocioPage() {
       <div ref={refPagina} className="mx-auto flex w-full max-w-[1366px] flex-col gap-2 overflow-hidden px-4 py-2 text-content-1" style={{ height: alturaPagina ?? 'calc(100vh - 92px)' }}>
         <div className="no-imprimir flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-lg font-bold leading-tight">Reportes del negocio</h1>
-          <Link to="/reports" className="text-sm text-content-3 underline">Reportes financieros y «a la medida»</Link>
+          <span className="text-sm text-content-3"><Link to="/reports/generador" className="underline">Armar el mío</Link> · <Link to="/reports" className="underline">Reportes financieros y «a la medida»</Link></span>
         </div>
 
         <form className="no-imprimir flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void generar(); }} aria-label="Filtros del reporte">

@@ -120,6 +120,10 @@ export default function ReportsPage() {
         }}
       />
         <div className="p-6 space-y-6">
+        <Link to="/reports/generador" className="block rounded-xl border p-4 !border-line">
+          <span className="text-lg font-semibold">Generador de reportes →</span>
+          <span className="block text-sm !text-content-3">Arma tu propio reporte: elige los datos, columnas, filtros y gráfica; guárdalo, compártelo, prográmalo por correo o pídeselo a la IA.</span>
+        </Link>
         <Link to="/reports/negocio" className="block rounded-xl border p-4 !border-line">
           <span className="text-lg font-semibold">Reportes del negocio →</span>
           <span className="block text-sm !text-content-3">Ventas por hora, día, mesero y producto · formas de pago · descuentos y cancelaciones · propinas · utilidad e ingeniería de menú · consolidado de sucursales. Con Excel e impresión.</span>
