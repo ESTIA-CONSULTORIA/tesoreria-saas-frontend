@@ -10,6 +10,7 @@ const TABS = [
   { label: "Inicio", to: "/employee/home", icon: "⌂" },
   { label: "Asistencia", to: "/employee/attendance", icon: "◷" },
   { label: "Recibos", to: "/employee/receipts", icon: "▤" },
+  { label: "Propinas", to: "/employee/tips", icon: "$" },
   { label: "Solicitudes", to: "/employee/requests", icon: "◈" },
   { label: "Documentos", to: "/employee/documents", icon: "◻" },
   { label: "Perfil", to: "/employee/profile", icon: "◯" },
