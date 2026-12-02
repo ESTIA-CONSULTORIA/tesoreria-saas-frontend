@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import MainLayout from '../../core/layout/MainLayout';
+import LayoutAdaptable from '../../core/layout/LayoutAdaptable';
+import { useEsMovil } from '../../core/hooks/useEsMovil';
 import { useAlturaRestante } from '../../core/hooks/useAlturaRestante';
 import { api } from '../../core/api/api';
 import { useAuthStore } from '../../core/store/useAuthStore';
@@ -16,8 +17,8 @@ interface Salida { columnas: Array<{ clave: string; etiqueta: string; tipo: 'tex
 interface Persona { id: string; name?: string; email: string }
 interface Sucursal { id: string; name: string }
 
-const campo = 'rounded border border-line bg-surface-1 px-2 py-1 text-sm text-content-1';
-const boton = 'rounded border border-line bg-surface-1 px-3 py-1 text-sm font-semibold text-content-1 disabled:opacity-60';
+const campo = 'rounded border border-line bg-surface-1 px-2 py-1 text-sm text-content-1 max-md:min-h-[44px]';
+const boton = 'rounded border border-line bg-surface-1 px-3 py-1 text-sm font-semibold text-content-1 disabled:opacity-60 max-md:min-h-[44px]';
 const rotulo = 'mb-0.5 block text-xs text-content-3';
 const FORMAS = [['EFECTIVO', 'Efectivo'], ['DEBITO', 'Débito'], ['CREDITO', 'Crédito'], ['TRANSFERENCIA', 'Transferencia'], ['CORTESIA', 'Cortesía']];
 const mensaje = (e: unknown, d: string) => { const m = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message; return typeof m === 'string' && m ? m : d; };
@@ -50,6 +51,7 @@ export default function GeneradorPage() {
   const [panel, setPanel] = useState<'' | 'compartir' | 'programar'>('');
   const [prog, setProg] = useState({ frecuencia: 'diaria', hora: 8, diaSemana: 1, diaMes: 1, correos: '' });
   const [refPagina, alturaPagina] = useAlturaRestante<HTMLDivElement>();
+  const movil = useEsMovil();
 
   const f = useMemo(() => cat?.fuentes.find((x) => x.clave === fuente), [cat, fuente]);
   const dims = useMemo(() => (f?.campos ?? []).filter((c) => c.dim), [f]);
@@ -131,21 +133,21 @@ export default function GeneradorPage() {
     setPanel('programar');
   }
 
-  if (!cat) return <MainLayout><p className="p-6 text-content-3">{msg?.t ?? 'Cargando…'}</p></MainLayout>;
+  if (!cat) return <LayoutAdaptable titulo="Generador de reportes"><p className="p-6 text-content-3">{msg?.t ?? 'Cargando…'}</p></LayoutAdaptable>;
   const puedeCambiar = !!actual && (actual.esMio || ['ADMIN', 'SOPORTE'].includes(user?.roleCode ?? ''));
 
   return (
-    <MainLayout>
+    <LayoutAdaptable titulo="Generador de reportes">
       <style>{'@media print { body * { visibility: hidden } #reporte-generado, #reporte-generado * { visibility: visible } #reporte-generado { position: absolute; left: 0; top: 0; width: 100% } .no-imprimir { display: none } }'}</style>
-      <div ref={refPagina} className="mx-auto grid w-full max-w-[1366px] gap-3 overflow-hidden px-4 py-2 text-content-1 lg:grid-cols-[260px_1fr]" style={{ height: alturaPagina ?? 'calc(100vh - 92px)' }}>
-        <aside className="no-imprimir min-h-0 overflow-auto rounded border border-line p-2" aria-label="Mis reportes y plantillas">
-          <div className="mb-1 flex items-baseline justify-between"><h1 className="text-base font-bold">Generador</h1><Link to="/reports/negocio" className="text-xs text-content-3 underline">Reportes listos</Link></div>
+      <div ref={refPagina} className={`mx-auto grid w-full max-w-[1366px] gap-3 px-4 py-2 text-content-1 lg:grid-cols-[260px_1fr] ${movil ? '' : 'overflow-hidden'}`} style={movil ? undefined : { height: alturaPagina ?? 'calc(100vh - 92px)' }}>
+        <aside className={`no-imprimir min-h-0 rounded border border-line p-2 ${movil ? 'max-h-60 overflow-auto' : 'overflow-auto'}`} aria-label="Mis reportes y plantillas">
+          <div className="mb-1 flex items-baseline justify-between"><h1 className="text-base font-bold">Generador</h1><Link to="/reports/negocio" className="inline-flex items-center text-xs text-content-3 underline max-md:min-h-[44px]">Reportes listos</Link></div>
           <h2 className="mt-1 text-xs font-semibold text-content-3">Mis reportes</h2>
           {guardados.length === 0 ? <p className="text-xs text-content-3">Todavía no guardas ninguno.</p> : (
             <ul className="space-y-1">
               {guardados.map((g) => (
                 <li key={g.id} className={`rounded border px-2 py-1 text-sm ${g.id === idActual ? 'border-accent' : 'border-line'}`}>
-                  <button type="button" className="block w-full text-left font-semibold" onClick={() => { cargar(g.definicion, g.nombre, g.id); }}>{g.nombre}</button>
+                  <button type="button" className="block w-full text-left font-semibold max-md:min-h-[44px]" onClick={() => { cargar(g.definicion, g.nombre, g.id); }}>{g.nombre}</button>
                   <span className="text-xs text-content-3">{g.fijado ? 'En el dashboard · ' : ''}{g.compartidoCon.length ? `Compartido: ${g.compartidoCon.join(', ')}` : g.esMio ? 'Solo tuyo' : 'Compartido contigo'}{g.programacion ? ' · Programado' : ''}</span>
                 </li>
               ))}
@@ -153,11 +155,11 @@ export default function GeneradorPage() {
           )}
           <h2 className="mt-3 text-xs font-semibold text-content-3">Plantillas (se copian y se editan)</h2>
           <ul className="space-y-1">
-            {cat.plantillas.map((p) => <li key={p.clave}><button type="button" className="w-full rounded border border-line px-2 py-1 text-left text-sm" onClick={() => cargar(p.definicion, p.nombre, null)} title={p.descripcion}>{p.nombre}</button></li>)}
+            {cat.plantillas.map((p) => <li key={p.clave}><button type="button" className="w-full rounded border border-line px-2 py-1 text-left text-sm max-md:min-h-[44px]" onClick={() => cargar(p.definicion, p.nombre, null)} title={p.descripcion}>{p.nombre}</button></li>)}
           </ul>
         </aside>
 
-        <section className="flex min-h-0 flex-col gap-2 overflow-auto" aria-label="Constructor de reportes">
+        <section className={`flex min-h-0 flex-col gap-2 ${movil ? 'min-w-0' : 'overflow-auto'}`} aria-label="Constructor de reportes">
           <form className="no-imprimir grid gap-2 rounded border border-line p-2" onSubmit={(e) => { e.preventDefault(); void ejecutar(); }}>
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-[14rem] flex-1 text-xs text-content-3">Pídelo con tus palabras (IA)
@@ -210,7 +212,7 @@ export default function GeneradorPage() {
                       return (
                         <span key={c.campo} className="text-sm">
                           <label><input type="checkbox" checked={!!cal} onChange={() => alternarCalculo(c.campo)} /> {c.etiqueta}</label>
-                          {cal ? <select aria-label={`Cómo calcular ${c.etiqueta}`} className="ml-1 rounded border border-line bg-surface-1 text-xs" value={cal.agregacion} onChange={(e) => setCalcular(calcular.map((x) => (x.campo === c.campo ? { ...x, agregacion: e.target.value as Agregacion } : x)))}>{cat.agregaciones.map((a) => <option key={a} value={a}>{ETIQUETA_AGG[a]}</option>)}</select> : null}
+                          {cal ? <select aria-label={`Cómo calcular ${c.etiqueta}`} className="ml-1 rounded border border-line bg-surface-1 text-xs max-md:min-h-[44px]" value={cal.agregacion} onChange={(e) => setCalcular(calcular.map((x) => (x.campo === c.campo ? { ...x, agregacion: e.target.value as Agregacion } : x)))}>{cat.agregaciones.map((a) => <option key={a} value={a}>{ETIQUETA_AGG[a]}</option>)}</select> : null}
                         </span>
                       );
                     })}
@@ -297,6 +299,6 @@ export default function GeneradorPage() {
           </div>
         </section>
       </div>
-    </MainLayout>
+    </LayoutAdaptable>
   );
 }

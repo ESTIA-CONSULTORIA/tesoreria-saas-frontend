@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import MainLayout from '../../core/layout/MainLayout';
+import LayoutAdaptable from '../../core/layout/LayoutAdaptable';
+import { useEsMovil } from '../../core/hooks/useEsMovil';
 import { useAlturaRestante } from '../../core/hooks/useAlturaRestante';
 import { api } from '../../core/api/api';
 import { formatearCelda, hoyYmd, restarDias, type ColumnaReporte, type FilaReporte } from './reportesNegocioLogic';
@@ -9,8 +10,8 @@ interface Definicion { clave: string; grupo: string; titulo: string; descripcion
 interface Resultado { clave: string; titulo: string; descripcion: string; periodo: { desde: string; hasta: string }; columnas: ColumnaReporte[]; filas: FilaReporte[]; totales?: FilaReporte; nota?: string }
 interface Sucursal { id: string; name: string }
 
-const campo = 'rounded border border-line bg-surface-1 px-2 py-1 text-sm text-content-1';
-const boton = 'rounded border border-line bg-surface-1 px-3 py-1 text-sm font-semibold text-content-1 disabled:opacity-60';
+const campo = 'rounded border border-line bg-surface-1 px-2 py-1 text-sm text-content-1 max-md:min-h-[44px]';
+const boton = 'rounded border border-line bg-surface-1 px-3 py-1 text-sm font-semibold text-content-1 disabled:opacity-60 max-md:min-h-[44px]';
 const MENSAJE_ERROR = 'No se pudo generar el reporte.';
 
 // Reportes del negocio (restaurante, bar y comercio): ventas por hora/día/mesero/producto, formas de pago, descuentos y cancelaciones con
@@ -28,6 +29,7 @@ export default function ReportesNegocioPage() {
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [refPagina, alturaPagina] = useAlturaRestante<HTMLDivElement>();
+  const movil = useEsMovil();
 
   const def = useMemo(() => catalogo.find((c) => c.clave === clave), [catalogo, clave]);
   const grupos = useMemo(() => [...new Set(catalogo.map((c) => c.grupo))], [catalogo]);
@@ -60,12 +62,12 @@ export default function ReportesNegocioPage() {
   }
 
   return (
-    <MainLayout>
+    <LayoutAdaptable titulo="Reportes del negocio">
       <style>{'@media print { body * { visibility: hidden } #reporte-imprimible, #reporte-imprimible * { visibility: visible } #reporte-imprimible { position: absolute; left: 0; top: 0; width: 100% } .no-imprimir { display: none } }'}</style>
-      <div ref={refPagina} className="mx-auto flex w-full max-w-[1366px] flex-col gap-2 overflow-hidden px-4 py-2 text-content-1" style={{ height: alturaPagina ?? 'calc(100vh - 92px)' }}>
+      <div ref={refPagina} className={`mx-auto flex w-full max-w-[1366px] flex-col gap-2 px-4 py-2 text-content-1 ${movil ? '' : 'overflow-hidden'}`} style={movil ? undefined : { height: alturaPagina ?? 'calc(100vh - 92px)' }}>
         <div className="no-imprimir flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-lg font-bold leading-tight">Reportes del negocio</h1>
-          <span className="text-sm text-content-3"><Link to="/reports/generador" className="underline">Armar el mío</Link> · <Link to="/reports" className="underline">Reportes financieros y «a la medida»</Link></span>
+          <span className="flex flex-wrap gap-x-3 text-sm text-content-3"><Link to="/reports/generador" className="inline-flex items-center underline max-md:min-h-[44px]">Armar el mío</Link><Link to="/reports" className="inline-flex items-center underline max-md:min-h-[44px]">Reportes financieros y «a la medida»</Link></span>
         </div>
 
         <form className="no-imprimir flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); void generar(); }} aria-label="Filtros del reporte">
@@ -91,7 +93,7 @@ export default function ReportesNegocioPage() {
               </select>
             </label>
           ) : null}
-          {def?.comparable ? <label className="flex items-center gap-1 pb-1 text-sm"><input type="checkbox" checked={comparar} onChange={(e) => setComparar(e.target.checked)} />Comparar con el periodo anterior</label> : null}
+          {def?.comparable ? <label className="flex items-center gap-1 pb-1 text-sm max-md:min-h-[44px]"><input type="checkbox" checked={comparar} onChange={(e) => setComparar(e.target.checked)} />Comparar con el periodo anterior</label> : null}
           <button type="submit" className={boton} disabled={cargando}>{cargando ? 'Generando…' : 'Generar'}</button>
           <button type="button" className={boton} onClick={() => void excel()} disabled={!res}>Excel</button>
           <button type="button" className={boton} onClick={() => window.print()} disabled={!res}>Imprimir / PDF</button>
@@ -99,7 +101,7 @@ export default function ReportesNegocioPage() {
         {def ? <p className="no-imprimir text-xs text-content-3">{def.descripcion}</p> : null}
         {error ? <p role="alert" className="no-imprimir rounded px-2 py-1 text-sm !text-danger">{error}</p> : null}
 
-        <div id="reporte-imprimible" className="min-h-0 flex-1 overflow-auto" aria-live="polite">
+        <div id="reporte-imprimible" className={`min-h-0 flex-1 ${movil ? 'overflow-x-auto' : 'overflow-auto'}`} aria-live="polite">
           {res ? (
             <>
               <h2 className="text-base font-semibold">{res.titulo}</h2>
@@ -121,6 +123,6 @@ export default function ReportesNegocioPage() {
           ) : cargando ? <p className="text-sm text-content-3">Generando…</p> : null}
         </div>
       </div>
-    </MainLayout>
+    </LayoutAdaptable>
   );
 }

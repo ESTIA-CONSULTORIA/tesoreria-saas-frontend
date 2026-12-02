@@ -13,6 +13,8 @@ const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BACK = path.resolve('../backend');
 const API = 'http://127.0.0.1:3300';
 const WEB = 'http://127.0.0.1:5174';
+// El servidor de pruebas abre el celular (en producción es la variable EJECUTIVO_MOVIL_ACTIVO).
+process.env.EJECUTIVO_MOVIL_ACTIVO = 'si';
 const hijos = [];
 const resultados = [];
 
@@ -827,6 +829,130 @@ async function main() {
       sinErrores(page);
     });
     await page.context().close();
+
+    // ───────── Vista ejecutiva y reportes en el CELULAR (390x844) ─────────
+    {
+      const MOVIL = { width: 390, height: 844 };
+      const sinDesbordeLateral = async (nombre) => {
+        const d = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (d > 2) throw new Error(nombre + ': la página se desplaza a lo ancho (' + d + ' px)');
+        const v = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+        if (v > 2) throw new Error(nombre + ': la página tiene barra de scroll vertical (' + v + ' px)');
+      };
+      const botonesTactiles = async (nombre) => {
+        const chicos = await page.evaluate(() => [...document.querySelectorAll('button, a[href], select, input:not([type=hidden]):not([type=checkbox]):not([type=radio])')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 36 && !e.closest('table') && getComputedStyle(e).visibility !== 'hidden'; }).map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30)).slice(0, 5));
+        if (chicos.length) throw new Error(nombre + ': controles demasiado chicos para el dedo: ' + chicos.join(' | '));
+      };
+      page = await conSesion(browser, { width: 1366, height: 768 }, 'admin@demo.com', 'Admin123', '10.77.2.10');
+      await page.goto(`${WEB}/login`); // el navegador solo deja llamar a la API desde la dirección de la aplicación
+      await page.evaluate(async (api) => {
+        const me = await (await fetch(api + '/api/v1/auth/me', { credentials: 'include' })).json(); const u = me.user ?? me;
+        await fetch(api + '/api/v1/users/' + (u.id ?? u.sub), { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: u.name, roleCode: u.roleCode, isActive: true, executivePin: '135790' }) });
+      }, API);
+      await page.context().close();
+
+      page = await conSesion(browser, MOVIL, 'admin@demo.com', 'Admin123', '10.77.2.11');
+      console.log('Vista ejecutiva en el celular (390x844)');
+      await paso('Celular: pide el PIN ejecutivo (uno falso no entra) y abre la Vista Ejecutiva con las ventas de hoy y los comparativos', async () => {
+        await page.goto(`${WEB}/`);
+        await page.getByLabel('PIN ejecutivo').waitFor({ timeout: 20000 });
+        await page.getByLabel('PIN ejecutivo').fill('111111');
+        await page.getByRole('button', { name: 'Entrar' }).click();
+        await page.getByRole('alert').waitFor({ timeout: 10000 });
+        page.errores.length = 0;
+        await page.getByLabel('PIN ejecutivo').fill('135790');
+        await page.getByRole('button', { name: 'Entrar' }).click();
+        await page.getByText('Ventas netas').waitFor({ timeout: 20000 });
+        await page.getByRole('region', { name: 'Comparativos' }).waitFor({ timeout: 10000 });
+        await page.getByRole('region', { name: 'Turnos abiertos' }).waitFor({ timeout: 10000 });
+        await page.getByRole('region', { name: 'Cuentas abiertas' }).waitFor({ timeout: 10000 });
+        await sinDesbordeLateral('Hoy');
+        await botonesTactiles('Hoy');
+        await page.screenshot({ path: 'test-resultados/ejecutivo-movil-hoy.png' });
+        sinErrores(page);
+      });
+      await paso('Celular: sucursales con ranking, cortes por revisar, tickets con detalle y «Más» sin desbordes ni controles chicos', async () => {
+        await page.getByRole('button', { name: 'Sucursales' }).click();
+        await page.getByRole('list', { name: 'Ranking de sucursales' }).waitFor({ timeout: 10000 });
+        await sinDesbordeLateral('Sucursales');
+        await page.getByRole('button', { name: /^Cortes/ }).click();
+        await page.waitForTimeout(500);
+        const cortes = page.getByRole('button', { expanded: false }).filter({ hasText: /Z-|Corte/ });
+        if (await cortes.count()) {
+          await cortes.first().click();
+          await page.getByLabel('Chat del corte').waitFor({ timeout: 10000 });
+          await page.getByRole('button', { name: 'Pedir corrección' }).click();
+          await page.getByRole('button', { name: 'Enviar corrección' }).click();
+          await page.getByText('Escribe qué hay que corregir.').first().waitFor({ timeout: 5000 });
+          await page.getByLabel('Qué hay que corregir').fill('Falta el comprobante del retiro');
+          await page.getByRole('button', { name: 'Enviar corrección' }).click();
+          await page.getByText('Se pidió la corrección.').first().waitFor({ timeout: 10000 });
+          await page.getByLabel('Mensaje').fill('Gracias, lo reviso');
+          await page.getByRole('button', { name: 'Enviar', exact: true }).click();
+          await page.getByText('Gracias, lo reviso').first().waitFor({ timeout: 10000 });
+          await page.getByRole('button', { name: 'Aprobar' }).click();
+          await page.getByText('Corte aprobado.').first().waitFor({ timeout: 10000 });
+          await page.screenshot({ path: 'test-resultados/ejecutivo-movil-cortes.png' });
+        }
+        await sinDesbordeLateral('Cortes');
+        await page.getByRole('button', { name: 'Tickets' }).click();
+        await page.getByRole('group', { name: 'Tipo de ticket' }).waitFor({ timeout: 10000 });
+        await page.getByRole('button', { name: 'Todos' }).click();
+        const primero = page.locator('ul button').first();
+        if (await primero.count()) { await primero.click(); await page.getByText('Total').first().waitFor({ timeout: 10000 }); await page.getByRole('button', { name: /Volver a la lista/ }).click(); }
+        await sinDesbordeLateral('Tickets');
+        await botonesTactiles('Tickets');
+        await page.getByRole('button', { name: /^Más/ }).click();
+        await page.getByRole('region', { name: 'Alertas' }).waitFor({ timeout: 10000 });
+        await page.getByRole('region', { name: 'Inventario' }).waitFor();
+        await page.getByRole('region', { name: 'Facturación' }).getByText(/Simulada/).waitFor();
+        await sinDesbordeLateral('Más');
+        await botonesTactiles('Más');
+        await page.screenshot({ path: 'test-resultados/ejecutivo-movil-mas.png' });
+        sinErrores(page);
+      });
+      await paso('Celular: «Pregúntale a la IA» sin llave dice «Activa la IA…» y los reportes se abren completos (negocio, generador, fijados)', async () => {
+        await page.getByLabel('Pregunta').fill('cuánto vendí por sucursal este mes');
+        await page.getByRole('button', { name: 'Preguntar' }).click();
+        await page.getByRole('alert').filter({ hasText: 'Activa la IA' }).waitFor({ timeout: 15000 });
+        page.errores.length = 0; // el 503 sin llave es la respuesta esperada
+        await page.getByRole('link', { name: /Reportes del negocio/ }).click();
+        await page.getByRole('heading', { name: 'Reportes del negocio' }).waitFor({ timeout: 20000 });
+        await page.getByRole('table').first().waitFor({ timeout: 15000 });
+        await sinDesbordeLateral('Reportes del negocio');
+        await botonesTactiles('Reportes del negocio');
+        await page.screenshot({ path: 'test-resultados/reportes-negocio-movil.png' });
+        await page.getByRole('link', { name: 'Volver al inicio' }).click();
+        await page.getByText('Ventas netas').waitFor({ timeout: 15000 });
+        await page.goto(`${WEB}/reports/generador`);
+        await page.getByRole('heading', { name: 'Generador' }).waitFor({ timeout: 20000 });
+        await page.getByLabel('Pídelo con tus palabras (IA)').waitFor();
+        await sinDesbordeLateral('Generador');
+        await botonesTactiles('Generador');
+        await page.screenshot({ path: 'test-resultados/generador-movil.png' });
+        await page.goto(`${WEB}/dashboard/mis-reportes`);
+        await page.getByRole('heading', { name: 'Mis reportes fijados' }).waitFor({ timeout: 20000 });
+        await sinDesbordeLateral('Mis reportes fijados');
+        sinErrores(page);
+      });
+      await page.context().close();
+
+      for (const [correo, clave, ip] of [['cajero@demo.com', '1234', '10.77.2.12'], ['gerente@demo.com', 'Admin123', '10.77.2.13']]) {
+        page = await conSesion(browser, MOVIL, correo, clave, ip).catch(() => null);
+        if (!page) continue;
+        if (correo.startsWith('cajero')) {
+          await paso('Celular: el cajero NO ve lo ejecutivo ni los reportes (el resto del ERP sigue bloqueado)', async () => {
+            for (const ruta of ['/', '/reports/negocio', '/reports/generador', '/dashboard/mis-reportes', '/pos', '/treasury']) {
+              await page.goto(`${WEB}${ruta}`);
+              await page.getByText('Acceso restringido en móvil').waitFor({ timeout: 15000 });
+            }
+            const r = await page.evaluate(async (api) => (await fetch(api + '/api/v1/ejecutivo/resumen', { credentials: 'include' })).status, API);
+            if (r !== 403) throw new Error('el servidor le contestó ' + r + ' al cajero en /ejecutivo/resumen');
+          });
+        }
+        await page.context().close();
+      }
+    }
 
     // ───────── Portal del empleado a 1366x768 y en móvil ─────────
     for (const [etiqueta, vp] of [['1366x768', { width: 1366, height: 768 }], ['móvil 390x844', { width: 390, height: 844 }]]) {

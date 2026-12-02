@@ -23,7 +23,9 @@ import SuppliersPage from "./pages/suppliers/SuppliersPage";
 import PurchasesPage from "./pages/purchases/PurchasesPage";
 import CostsPage from "./pages/costs/CostsPage";
 import LogsPage from "./pages/administration/LogsPage";
-import ESTIAExecutiveAccess from "./pages/mobile-analytics/MobileAnalyticsApp";
+import PuertaPin from "./pages/ejecutivo/PuertaPin";
+import { puedeEnMovil } from "./pages/ejecutivo/ejecutivoLogic";
+const EjecutivoApp = lazy(() => import("./pages/ejecutivo/EjecutivoApp"));
 import POSPage from "./pages/pos/POSPage";
 import BackfillCortePage from "./pages/pos/BackfillCortePage";
 import CortesCajaPage from "./pages/pos/CortesCajaPage";
@@ -36,6 +38,7 @@ import EmployeeHome from "./pages/employee/EmployeeHome";
 import EmployeeSolicitudes from "./pages/employee/EmployeeSolicitudes";
 import EmployeeAttendance from "./pages/employee/EmployeeAttendance";
 import EmployeeReceipts from "./pages/employee/EmployeeReceipts";
+import EmployeePropinas from "./pages/employee/EmployeePropinas";
 import EmployeeDocuments from "./pages/employee/EmployeeDocuments";
 import EmployeeProfile from "./pages/employee/EmployeeProfile";
 import EmployeeSignContract from "./pages/employee/EmployeeSignContract";
@@ -89,6 +92,8 @@ function DashboardRouter() {
 
 function App() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  // Celular abierto o cerrado: lo decide el servidor (variable EJECUTIVO_MOVIL_ACTIVO), así se apaga sin volver a compilar.
+  const [movilActivo, setMovilActivo] = useState<boolean | null>(null);
   const [showWizard, setShowWizard] = useState(false);
   // Negocio con plan PRUEBA (prueba pública): se le muestra la guía de inicio de la prueba, no el asistente de alta.
   const [esPrueba, setEsPrueba] = useState(false);
@@ -96,6 +101,10 @@ function App() {
   const [showSplash, setShowSplash] = useState(false);
   const [showOutroSplash, setShowOutroSplash] = useState(false);
   const user = useAuthStore((state) => state.user);
+  useEffect(() => {
+    if (!isMobile || !user || !puedeEnMovil(user.roleCode)) return;
+    api.get("/ejecutivo/estado").then((r) => setMovilActivo(!!r.data?.movilActivo)).catch(() => setMovilActivo(false));
+  }, [isMobile, user]);
   const tenantId = useAuthStore((state) => state.tenantId);
   const logoutTrigger = useAuthStore((state) => state.logoutTrigger);
   const loadBranding = useBrandingStore((state) => state.load);
@@ -239,15 +248,25 @@ function App() {
     applyTheme();
   }, [tenantId]);
 
-// Si es móvil y el usuario tiene rol permitido, mostrar ESTIAExecutiveAccess
+// En el celular solo se abre la Vista Ejecutiva y los Reportes, y solo si el servidor lo permite (EJECUTIVO_MOVIL_ACTIVO=si) y el rol es de
+  // dirección (ADMIN, GERENTE, CONTADOR, SOPORTE). Todo lo demás del ERP sigue bloqueado en móvil. ADMIN y GERENTE teclean su PIN ejecutivo.
   if (isMobile && user) {
-    const allowedRoles = ['ADMIN', 'SOPORTE', 'GERENTE', 'SUPER_ADMIN'];
-    // Executive Access (pantalla móvil con PIN) está APAGADA: su PIN todavía es una simulación (acepta cualquier PIN de 4 dígitos).
-    // Para reactivarla: compilar el frontend con VITE_EXECUTIVE_ACCESS_ACTIVO=true (ver REPORTE.md: qué necesita un PIN real).
-    if (allowedRoles.includes(user.roleCode || '') && import.meta.env.VITE_EXECUTIVE_ACCESS_ACTIVO === 'true') {
-      return <ESTIAExecutiveAccess />;
+    if (puedeEnMovil(user.roleCode) && movilActivo === null) return <p style={{ padding: 24 }}>Cargando…</p>;
+    if (puedeEnMovil(user.roleCode) && movilActivo) {
+      return (
+        <PuertaPin>
+          <Suspense fallback={<p style={{ padding: 24 }}>Cargando…</p>}>
+            <Routes>
+              <Route path="/reports/negocio" element={<ReportesNegocioPage />} />
+              <Route path="/reports/generador" element={<GeneradorPage />} />
+              <Route path="/dashboard/mis-reportes" element={<MisReportesPage />} />
+              <Route path="*" element={<EjecutivoApp />} />
+            </Routes>
+          </Suspense>
+        </PuertaPin>
+      );
     }
-    // Si el rol no es permitido en móvil, mostrar mensaje
+    // Rol o celular no permitidos: mensaje
     return (
       <div className="min-h-screen !bg-bg flex items-center justify-center p-4">
         <div className="text-center">
@@ -696,6 +715,7 @@ function App() {
       <Route path="/employee/requests" element={<EmployeeSolicitudes />} />
       <Route path="/employee/attendance" element={<EmployeeAttendance />} />
       <Route path="/employee/receipts" element={<EmployeeReceipts />} />
+      <Route path="/employee/tips" element={<EmployeePropinas />} />
       <Route path="/employee/documents" element={<EmployeeDocuments />} />
       <Route path="/employee/profile" element={<EmployeeProfile />} />
       <Route path="/employee/sign/:contractId" element={<EmployeeSignContract />} />
