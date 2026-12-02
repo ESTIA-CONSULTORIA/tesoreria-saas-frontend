@@ -121,7 +121,7 @@ export function TiraCorte({ d, rol, onRevisar, chatSoloLectura = false, onReabri
             {d.cortesias.map((c, i) => <Linea key={`c${c.folio}${i}`} izquierda={`Cortesía ${c.folio}`} derecha={money(c.monto)} nota={`${c.motivo ?? ''}${c.autorizadoPor ? ` · autorizó ${c.autorizadoPor}` : ''}`} />)}
           </ul>
         )}
-        <p className="text-xs text-content-3">Propinas: el sistema no las registra.</p>
+        <p className="text-xs text-content-3">{d.propinas && d.propinas.total > 0 ? `Propinas cobradas: ${money(d.propinas.total)} (efectivo ${money(d.propinas.efectivo)}, tarjeta ${money(d.propinas.tarjeta)}). Ya están dentro de cada forma de pago.` : 'Propinas: ninguna en este turno.'}</p>
       </Bloque>
       {d.declarado && Object.keys(d.declarado.denominaciones).length > 0 ? (
         <Bloque titulo="Billetes y monedas declarados">

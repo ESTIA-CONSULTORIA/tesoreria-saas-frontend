@@ -35,6 +35,19 @@ async function paso(nombre, fn) {
 }
 
 let paginaActual = null;
+// Sesión por la API (con una IP propia para no chocar con el límite de intentos de login) y luego la pantalla ya con la sesión puesta.
+async function conSesion(browser, viewport, correo, clave, ip) {
+  const ctx = await browser.newContext({ viewport, locale: 'es-MX' });
+  const r = await ctx.request.post(`${API}/api/v1/auth/login`, { data: { email: correo, password: clave }, headers: { 'X-Forwarded-For': ip } });
+  if (!r.ok()) throw new Error('login por API: ' + r.status());
+  const page = await ctx.newPage();
+  const errores = [];
+  page.on('pageerror', (e) => errores.push('JS: ' + e.message));
+  page.on('response', (x) => { if (x.status() >= 500 && x.url().startsWith(API)) errores.push(`HTTP ${x.status()} ${x.url().replace(API, '')}`); });
+  page.errores = errores;
+  paginaActual = page;
+  return page;
+}
 const accesibilidad = [];
 async function axe(page, nombre) {
   await page.evaluate(axeSource);
@@ -672,6 +685,89 @@ async function main() {
       await page.getByText('Guardado.').first().waitFor({ timeout: 10000 });
       await axe(page, 'Configuración → Ticket');
       await page.screenshot({ path: 'test-resultados/config-ticket.png' });
+      sinErrores(page);
+    });
+    await page.context().close();
+
+    // ───────── Propina en el cobro, reportes del negocio y avisos al dueño ─────────
+    page = await conSesion(browser, { width: 1366, height: 768 }, 'cajero@demo.com', '1234', '10.77.1.10');
+    console.log('Propina, reportes del negocio y avisos (1366x768)');
+    await paso('Cajera: cobra con propina (se suma a lo que hay que cobrar, sale en el ticket y en el reporte de propinas)', async () => {
+      await page.goto(`${WEB}/pos`);
+      const apertura = page.getByRole('dialog');
+      await apertura.getByText('Apertura de Turno').waitFor({ timeout: 20000 });
+      await apertura.getByLabel('Fondo de Caja').fill('100');
+      await apertura.getByRole('button', { name: 'Abrir Turno' }).click();
+      await page.getByRole('button', { name: /Precorte/ }).waitFor({ timeout: 15000 });
+      await page.getByText('Platillo B').first().click();
+      await page.getByRole('button', { name: /^cobrar$/i }).click();
+      const cobro = page.getByRole('dialog');
+      await cobro.getByLabel('Propina (opcional)').fill('20');
+      await cobro.getByText('Incluye propina').waitFor({ timeout: 5000 });
+      await cobro.getByRole('button', { name: /Efectivo/ }).first().click();
+      await cobro.getByRole('button', { name: /Exacto/ }).click();
+      // El monto exacto ya trae la propina: $382.80 + $20.00
+      const monto = await cobro.getByLabel('Monto del pago').inputValue();
+      if (Number(monto) !== 402.8) throw new Error('el pago exacto no incluye la propina: ' + monto);
+      await cobro.getByRole('button', { name: /Agregar pago/ }).click();
+      await cobro.getByRole('button', { name: /CONFIRMAR COBRO/ }).click();
+      await page.getByText('Venta registrada').waitFor({ timeout: 20000 });
+      await page.screenshot({ path: 'test-resultados/pos-cobro-propina.png' });
+      sinErrores(page);
+    });
+    await page.context().close();
+
+    page = await conSesion(browser, { width: 1366, height: 768 }, 'admin@demo.com', 'Admin123', '10.77.1.11');
+    await paso('Reportes del negocio: cambia de reporte, filtra, baja a Excel, no hay scroll de página y la propina aparece', async () => {
+      await page.goto(`${WEB}/reports/negocio`);
+      await page.getByRole('heading', { name: 'Reportes del negocio' }).waitFor({ timeout: 20000 });
+      await page.getByRole('table').first().waitFor({ timeout: 15000 });
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await page.getByLabel('Reporte').selectOption({ label: 'Propinas' });
+      await page.getByRole('heading', { name: 'Propinas', exact: true }).waitFor({ timeout: 15000 });
+      await page.getByRole('cell', { name: '$20.00' }).first().waitFor({ timeout: 10000 });
+      await page.getByLabel('Reporte').selectOption({ label: 'Ingeniería de menú' });
+      await page.getByRole('heading', { name: 'Ingeniería de menú' }).waitFor({ timeout: 15000 });
+      await page.getByLabel('Reporte').selectOption({ label: 'Descuentos, cortesías, cancelaciones y devoluciones por usuario' });
+      await page.getByRole('heading', { name: /Descuentos, cortesías/ }).waitFor({ timeout: 15000 });
+      const descarga = page.waitForEvent('download', { timeout: 15000 });
+      await page.getByRole('button', { name: 'Excel' }).click();
+      if (!(await descarga).suggestedFilename().endsWith('.xlsx')) throw new Error('la descarga no es un .xlsx');
+      await page.getByLabel('Reporte').selectOption({ label: 'Ventas por día, semana o mes' });
+      await page.getByLabel('Comparar con el periodo anterior').check();
+      await page.getByRole('button', { name: 'Generar' }).click();
+      await page.getByText(/Periodo anterior/).waitFor({ timeout: 15000 });
+      await axe(page, 'Reportes del negocio');
+      await page.screenshot({ path: 'test-resultados/reportes-negocio-1366x768.png' });
+      sinErrores(page);
+    });
+    await paso('Reportes del negocio en el celular (390x844): se lee sin desplazar la página', async () => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${WEB}/reports/negocio`);
+      await page.getByRole('heading', { name: 'Reportes del negocio' }).waitFor({ timeout: 20000 });
+      await page.getByRole('table').first().waitFor({ timeout: 15000 });
+      const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (ancho > 4) throw new Error('la página se desplaza a lo ancho (' + ancho + ' px)');
+      await page.screenshot({ path: 'test-resultados/reportes-negocio-movil.png' });
+      sinErrores(page);
+      await page.setViewportSize({ width: 1366, height: 768 });
+    });
+    await paso('Avisos al dueño: se configura, manda el resumen en modo simulado y muestra las alertas', async () => {
+      await page.goto(`${WEB}/settings/avisos`);
+      await page.getByRole('heading', { name: 'Avisos al dueño' }).waitFor({ timeout: 20000 });
+      await page.getByLabel(/Correos/).fill('dueno@ejemplo.mx');
+      await page.getByLabel('Mandar el resumen del día').check();
+      await page.getByLabel('Mandar alertas cuando pase algo').check();
+      await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+      await page.getByText('Guardado.').waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: /Enviar el resumen de hoy ahora/ }).click();
+      await page.getByText(/Modo simulado/).waitFor({ timeout: 20000 });
+      await page.getByRole('region', { name: 'Alertas de ahora' }).waitFor({ timeout: 10000 });
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await axe(page, 'Avisos al dueño');
+      await page.screenshot({ path: 'test-resultados/avisos-1366x768.png' });
       sinErrores(page);
     });
     await page.context().close();

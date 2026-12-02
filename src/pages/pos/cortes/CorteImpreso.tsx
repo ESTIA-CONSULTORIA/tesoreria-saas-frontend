@@ -25,6 +25,7 @@ export function CorteImpreso({ d }: { d: DetalleCorte }) {
       {d.ventas.porForma.map((f) => <Fila key={f.clave} a={`${NOMBRE_FORMA[f.clave]} (${f.tickets})`} b={money(f.monto)} />)}
       <Fila a="Total vendido" b={money(d.ventas.total)} />
 
+      {d.propinas && d.propinas.total > 0 ? <Fila a="Propinas (incluidas arriba)" b={money(d.propinas.total)} /> : null}
       {d.movimientos.length > 0 && <Seccion titulo="Retiros y depósitos" />}
       {d.movimientos.map((m, i) => (
         <div key={i} className="imp-bloque">

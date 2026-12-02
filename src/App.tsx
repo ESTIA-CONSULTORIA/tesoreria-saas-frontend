@@ -9,6 +9,9 @@ import BanksPage from "./pages/banks/BanksPage";
 import MovementsPage from "./pages/movements/MovementsPage";
 import TransfersPage from "./pages/transfers/TransfersPage";
 import ReportsPage from "./pages/reports/ReportsPage";
+import ReportesNegocioPage from "./pages/reports/ReportesNegocioPage";
+import AvisosPage from "./pages/settings/AvisosPage";
+import ImportadorPage from "./pages/settings/ImportadorPage";
 import TreasuryPage from "./pages/treasury/TreasuryPage";
 import ReconciliationPage from "./pages/reconciliation/ReconciliationPage";
 import AdministrationPage from "./pages/administration/AdministrationPage";
@@ -375,6 +378,43 @@ function App() {
             <ModuloRoute modulo="reportes">
               <ReportsPage />
             </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/reports/negocio"
+        element={
+          <ProtectedRoute>
+            <ModuloRoute modulo="reportes">
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <ReportesNegocioPage />
+              </RoleRoute>
+            </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Migrador de catálogos (CSV): ADMIN, GERENTE y SOPORTE; el servidor valida igual. */}
+      <Route
+        path="/settings/importar"
+        element={
+          <ProtectedRoute>
+            <RoleRoute roles={['ADMIN', 'GERENTE', 'SOPORTE']}>
+              <ImportadorPage />
+            </RoleRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Avisos al dueño: alertas y resumen del día (el servidor exige ADMIN o SOPORTE para configurar). */}
+      <Route
+        path="/settings/avisos"
+        element={
+          <ProtectedRoute>
+            <RoleRoute roles={['ADMIN', 'SOPORTE']}>
+              <AvisosPage />
+            </RoleRoute>
           </ProtectedRoute>
         }
       />

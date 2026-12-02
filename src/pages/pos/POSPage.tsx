@@ -1,5 +1,6 @@
 import { COLOR_CATEGORIA_POR_DEFECTO } from "./coloresDatos";
 import { claveEnUso } from "./idOperacion";
+import { propinaValida, separarPropina } from "./propina";
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -396,6 +397,8 @@ export default function POSPage() {
   // Premium payment modal state
   const [selectedPaymentForm, setSelectedPaymentForm] = useState<"EFECTIVO" | "TARJETA" | "DEBITO" | "CREDITO" | "TRANSFERENCIA" | "CORTESIA" | null>("EFECTIVO");
   const [paymentAmount, setPaymentAmount] = useState<string>("");
+  // Propina de la cuenta (opcional): se suma a lo que hay que cobrar y se separa del pago al enviar la venta.
+  const [propina, setPropina] = useState<string>("");
   const [cardLast4, setCardLast4] = useState<string>("");
   const [cardBank, setCardBank] = useState<string>("");
   const [speiKey, setSpeiKey] = useState<string>("");
@@ -1238,13 +1241,15 @@ export default function POSPage() {
 
   const totalCoveredMemo = useMemo(() => paymentForms.reduce((sum, pf) => sum + pf.monto, 0), [paymentForms]);
 
-  const pendingMemo = useMemo(() => totalMemo - totalCoveredMemo, [totalMemo, totalCoveredMemo]);
+  const propinaNum = useMemo(() => propinaValida(propina), [propina]);
+  const totalConPropina = useMemo(() => Math.round((totalMemo + propinaNum) * 100) / 100, [totalMemo, propinaNum]);
+  const pendingMemo = useMemo(() => totalConPropina - totalCoveredMemo, [totalConPropina, totalCoveredMemo]);
 
   const changeMemo = useMemo(() => {
     const cashPayment = paymentForms.find(pf => pf.forma === "EFECTIVO");
     if (!cashPayment) return 0;
-    return cashPayment.monto - totalMemo;
-  }, [paymentForms, totalMemo]);
+    return cashPayment.monto - totalConPropina;
+  }, [paymentForms, totalConPropina]);
 
   function getSubtotal() { return subtotalMemo; }
   function getTotalDiscount() { return totalDiscountMemo; }
@@ -1259,6 +1264,7 @@ export default function POSPage() {
       setCardValidationError("");
       setShowPaymentModal(true);
       setPaymentForms([]);
+      setPropina("");
     }
   }
 
@@ -1473,7 +1479,7 @@ export default function POSPage() {
       descuento: getTotalDiscount(),
       impuestos: getTaxes(),
       total: getTotal(),
-      formasPago: formasPagoVenta,
+      formasPago: separarPropina(formasPagoVenta, propinaNum),
       cajero: selectedCashier || user?.id,
       turnoId: shift.id,
       sucursalId: user?.branchId || branchId,
@@ -1493,6 +1499,7 @@ export default function POSPage() {
       setShowPaymentModal(false);
       setTicket([]);
       setPaymentForms([]);
+      setPropina("");
       setSelectedTableForPOS(null);
       quitarSocioPOS();
       loadSalesHistory();
@@ -1542,6 +1549,7 @@ export default function POSPage() {
         setShowPaymentModal(false);
         setTicket([]);
         setPaymentForms([]);
+        setPropina("");
         setSelectedTableForPOS(null);
         quitarSocioPOS();
         return;
@@ -3182,7 +3190,9 @@ export default function POSPage() {
       {/* COBRO Y RECIBO: una sola ventana. Tras cobrar, esta misma ventana pasa a mostrar el recibo (id="print-area" es lo que se imprime). */}
       {(showPaymentModal || (showReceipt && currentSale)) && (
         <CobroPOS
-          total={getTotal()}
+          propina={propina}
+          setPropina={setPropina}
+          total={totalConPropina}
           pagado={getTotalCovered()}
           pendiente={getPending()}
           cambio={getChange()}

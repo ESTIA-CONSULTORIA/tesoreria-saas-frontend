@@ -358,6 +358,9 @@ export function CierreTurnoModal(p: {
 export type FormaPago = ClaveForma;
 
 export function CobroPOS(p: {
+  /** Propina opcional: el POS la suma al total a cobrar y la separa del pago al enviar. */
+  propina?: string;
+  setPropina?: (v: string) => void;
   total: number;
   pagado: number;
   pendiente: number;
@@ -445,6 +448,7 @@ export function CobroPOS(p: {
             }
           },
         },
+        ...(p.setPropina ? [{ id: 'propina', etiqueta: 'Propina (opcional)', valor: p.propina ?? '', onCambio: p.setPropina, placeholder: '0.00' }] : []),
       ]}
       accionesImporte={
         <div className="grid grid-cols-2 gap-2">
@@ -456,6 +460,7 @@ export function CobroPOS(p: {
       }
       onExacto={p.onExacto}
       lineas={[
+        ...(Number(p.propina) > 0 ? ([{ etiqueta: 'Incluye propina', valor: money(Number(p.propina)), tono: 'normal' }] as const) : []),
         { etiqueta: 'Pagado', valor: money(p.pagado), tono: 'ok' },
         { etiqueta: 'Pendiente', valor: money(p.pendiente), tono: p.pendiente > 0 ? 'peligro' : 'tenue' },
         { etiqueta: 'Cambio', valor: money(p.cambio), tono: p.cambio > 0 ? 'ok' : 'tenue' },

@@ -23,8 +23,9 @@ export interface DetalleCorte {
   cortesias: Array<{ folio: string; monto: number; motivo: string | null; autorizadoPor: string | null }>;
   movimientos: Array<{ folio: string | null; tipo: 'RETIRO' | 'DEPOSITO'; monto: number; motivo: string; solicitadoPor: string | null; autorizadoPor: string | null; momento: string }>;
   totalRetiros: number;
+  /** Propinas cobradas en el turno por forma de pago (incluidas ya en esa forma del corte). null en cortes viejos. */
+  propinas?: { efectivo: number; tarjeta: number; otras: number; total: number } | null;
   totalDepositos: number;
-  propinas: number | null;
   esperado: Totales3 & { efectivoEnCaja: number };
   declarado: (Totales3 & { debito: number; credito: number; vales: number; denominaciones: Record<string, number>; precorteEn: string | null; precorteHechoPor: string | null }) | null;
   diferencias: Totales3 | null;
