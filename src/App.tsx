@@ -1,6 +1,6 @@
 import { fijarZonaNegocio } from './core/utils/tiempo';
 import { Routes, Route } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import CompaniesPage from "./pages/companies/CompaniesPage";
 import BranchesPage from "./pages/branches/BranchesPage";
 import UsersPage from "./pages/users/UsersPage";
@@ -9,6 +9,12 @@ import BanksPage from "./pages/banks/BanksPage";
 import MovementsPage from "./pages/movements/MovementsPage";
 import TransfersPage from "./pages/transfers/TransfersPage";
 import ReportsPage from "./pages/reports/ReportsPage";
+// Pantallas nuevas con gráficas y formularios grandes: se descargan solo al abrirlas (el paquete principal ya está en el límite de la app instalable).
+const ReportesNegocioPage = lazy(() => import("./pages/reports/ReportesNegocioPage"));
+const GeneradorPage = lazy(() => import("./pages/reports/GeneradorPage"));
+const MisReportesPage = lazy(() => import("./pages/Dashboard/MisReportesPage"));
+const AvisosPage = lazy(() => import("./pages/settings/AvisosPage"));
+const ImportadorPage = lazy(() => import("./pages/settings/ImportadorPage"));
 import TreasuryPage from "./pages/treasury/TreasuryPage";
 import ReconciliationPage from "./pages/reconciliation/ReconciliationPage";
 import AdministrationPage from "./pages/administration/AdministrationPage";
@@ -266,6 +272,7 @@ function App() {
       <OnboardingWizard onComplete={() => setShowWizard(false)} />
     )}
     {esPrueba && user && tenantId && <PruebaWizard tenantId={tenantId} giro={giroPrueba} />}
+    <Suspense fallback={<p style={{ padding: 24 }}>Cargando…</p>}>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       {/* Prueba pública (PP2): apagada salvo que se compile con VITE_PRUEBA_PUBLICA_ACTIVA=true */}
@@ -375,6 +382,69 @@ function App() {
             <ModuloRoute modulo="reportes">
               <ReportsPage />
             </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/reports/negocio"
+        element={
+          <ProtectedRoute>
+            <ModuloRoute modulo="reportes">
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <ReportesNegocioPage />
+              </RoleRoute>
+            </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Migrador de catálogos (CSV): ADMIN, GERENTE y SOPORTE; el servidor valida igual. */}
+      <Route
+        path="/settings/importar"
+        element={
+          <ProtectedRoute>
+            <RoleRoute roles={['ADMIN', 'GERENTE', 'SOPORTE']}>
+              <ImportadorPage />
+            </RoleRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/reports/generador"
+        element={
+          <ProtectedRoute>
+            <ModuloRoute modulo="reportes">
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <GeneradorPage />
+              </RoleRoute>
+            </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/dashboard/mis-reportes"
+        element={
+          <ProtectedRoute>
+            <ModuloRoute modulo="reportes">
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <MisReportesPage />
+              </RoleRoute>
+            </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Avisos al dueño: alertas y resumen del día (el servidor exige ADMIN o SOPORTE para configurar). */}
+      <Route
+        path="/settings/avisos"
+        element={
+          <ProtectedRoute>
+            <RoleRoute roles={['ADMIN', 'SOPORTE']}>
+              <AvisosPage />
+            </RoleRoute>
           </ProtectedRoute>
         }
       />
@@ -707,6 +777,7 @@ function App() {
         }
       />
     </Routes>
+    </Suspense>
     </>
   );
 }

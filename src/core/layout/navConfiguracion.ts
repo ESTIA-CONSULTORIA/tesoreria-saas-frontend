@@ -19,8 +19,10 @@ export const SUBNAV_CONFIGURACION: ItemSubnav[] = [
   { label: 'Config. Login', path: '/settings/login-config' },
   { label: 'Apariencia', path: '/settings/appearance' },
   { label: 'Campos del Corte', path: '/settings/corte-fields' },
+  { label: 'Avisos', path: '/settings/avisos' },
   { label: 'Datos fiscales', path: PATH_DATOS_FISCALES, roles: ['ADMIN', 'GERENTE', 'SOPORTE'] },
   { label: 'Ticket', path: PATH_TICKET, roles: ['ADMIN', 'GERENTE', 'SOPORTE'] },
+  { label: 'Importar', path: '/settings/importar', roles: ['ADMIN', 'GERENTE', 'SOPORTE'] },
 ];
 
 const veItem = (rol: string | undefined, i: ItemSubnav) => !!rol && (i.roles ?? ADMIN_O_SOPORTE).includes(rol);

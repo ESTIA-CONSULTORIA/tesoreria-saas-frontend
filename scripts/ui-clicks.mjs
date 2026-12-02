@@ -35,6 +35,19 @@ async function paso(nombre, fn) {
 }
 
 let paginaActual = null;
+// Sesión por la API (con una IP propia para no chocar con el límite de intentos de login) y luego la pantalla ya con la sesión puesta.
+async function conSesion(browser, viewport, correo, clave, ip) {
+  const ctx = await browser.newContext({ viewport, locale: 'es-MX' });
+  const r = await ctx.request.post(`${API}/api/v1/auth/login`, { data: { email: correo, password: clave }, headers: { 'X-Forwarded-For': ip } });
+  if (!r.ok()) throw new Error('login por API: ' + r.status());
+  const page = await ctx.newPage();
+  const errores = [];
+  page.on('pageerror', (e) => errores.push('JS: ' + e.message));
+  page.on('response', (x) => { if (x.status() >= 500 && x.url().startsWith(API)) errores.push(`HTTP ${x.status()} ${x.url().replace(API, '')}`); });
+  page.errores = errores;
+  paginaActual = page;
+  return page;
+}
 const accesibilidad = [];
 async function axe(page, nombre) {
   await page.evaluate(axeSource);
@@ -672,6 +685,145 @@ async function main() {
       await page.getByText('Guardado.').first().waitFor({ timeout: 10000 });
       await axe(page, 'Configuración → Ticket');
       await page.screenshot({ path: 'test-resultados/config-ticket.png' });
+      sinErrores(page);
+    });
+    await page.context().close();
+
+    // ───────── Propina en el cobro, reportes del negocio y avisos al dueño ─────────
+    page = await conSesion(browser, { width: 1366, height: 768 }, 'cajero@demo.com', '1234', '10.77.1.10');
+    console.log('Propina, reportes del negocio y avisos (1366x768)');
+    await paso('Cajera: cobra con propina (se suma a lo que hay que cobrar, sale en el ticket y en el reporte de propinas)', async () => {
+      await page.goto(`${WEB}/pos`);
+      await page.evaluate(async (api) => {
+        const get = async (u) => (await fetch(api + '/api/v1' + u, { credentials: 'include' })).json();
+        const me = await get('/auth/me'); const yo = (me.user ?? me); const id = yo.id ?? yo.sub;
+        const turno = await get('/pos/shifts/open?cajero=' + id);
+        if (turno?.id) await fetch(api + '/api/v1/pos/shifts/' + turno.id + '/close', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      }, API);
+      await page.goto(`${WEB}/pos`);
+      const apertura = page.getByRole('dialog');
+      await apertura.getByText('Apertura de Turno').waitFor({ timeout: 20000 });
+      await apertura.getByLabel('Fondo de Caja').fill('100');
+      await apertura.getByRole('button', { name: 'Abrir Turno' }).click();
+      await page.getByRole('button', { name: /Precorte/ }).waitFor({ timeout: 15000 });
+      await page.getByText('Platillo B').first().click();
+      await page.getByRole('button', { name: /^cobrar$/i }).click();
+      const cobro = page.getByRole('dialog');
+      await cobro.getByLabel('Propina (opcional)').fill('20');
+      await cobro.getByText('Incluye propina').waitFor({ timeout: 5000 });
+      await cobro.getByRole('button', { name: /Efectivo/ }).first().click();
+      await cobro.getByRole('button', { name: /Exacto/ }).click();
+      // El monto exacto ya trae la propina: $382.80 + $20.00
+      const monto = await cobro.getByLabel('Monto del pago').inputValue();
+      if (Number(monto) !== 402.8) throw new Error('el pago exacto no incluye la propina: ' + monto);
+      await cobro.getByRole('button', { name: /Agregar pago/ }).click();
+      await cobro.getByRole('button', { name: /CONFIRMAR COBRO/ }).click();
+      await page.getByText('Venta registrada').waitFor({ timeout: 20000 });
+      await page.screenshot({ path: 'test-resultados/pos-cobro-propina.png' });
+      sinErrores(page);
+    });
+    await page.context().close();
+
+    page = await conSesion(browser, { width: 1366, height: 768 }, 'admin@demo.com', 'Admin123', '10.77.1.11');
+    await paso('Reportes del negocio: cambia de reporte, filtra, baja a Excel, no hay scroll de página y la propina aparece', async () => {
+      await page.goto(`${WEB}/reports/negocio`);
+      await page.getByRole('heading', { name: 'Reportes del negocio' }).waitFor({ timeout: 20000 });
+      await page.getByRole('table').first().waitFor({ timeout: 15000 });
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await page.locator('form[aria-label="Filtros del reporte"] select').first().selectOption('propinas');
+      await page.getByRole('heading', { name: 'Propinas', exact: true }).waitFor({ timeout: 15000 });
+      await page.getByRole('cell', { name: '$20.00' }).first().waitFor({ timeout: 10000 });
+      await page.locator('form[aria-label="Filtros del reporte"] select').first().selectOption('ingenieria-menu');
+      await page.getByRole('heading', { name: 'Ingeniería de menú' }).waitFor({ timeout: 15000 });
+      await page.locator('form[aria-label="Filtros del reporte"] select').first().selectOption('autorizaciones');
+      await page.getByRole('heading', { name: /Descuentos, cortesías/ }).waitFor({ timeout: 15000 });
+      const descarga = page.waitForEvent('download', { timeout: 15000 });
+      await page.getByRole('button', { name: 'Excel' }).click();
+      if (!(await descarga).suggestedFilename().endsWith('.xlsx')) throw new Error('la descarga no es un .xlsx');
+      await page.locator('form[aria-label="Filtros del reporte"] select').first().selectOption('ventas-periodo');
+      await page.getByLabel('Comparar con el periodo anterior').check();
+      await page.getByRole('button', { name: 'Generar' }).click();
+      await page.getByText(/Periodo anterior/).waitFor({ timeout: 15000 });
+      await axe(page, 'Reportes del negocio');
+      await page.screenshot({ path: 'test-resultados/reportes-negocio-1366x768.png' });
+      sinErrores(page);
+    });
+    await paso('Generador de reportes: arma uno con la IA apagada, lo genera, lo guarda, lo fija y lo ve en «Mis reportes fijados»', async () => {
+      await page.goto(`${WEB}/reports/generador`);
+      await page.getByRole('heading', { name: 'Generador' }).waitFor({ timeout: 20000 });
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await page.getByRole('button', { name: 'Ventas por mesero con propinas' }).click();
+      await page.getByRole('button', { name: 'Generar', exact: true }).click();
+      await page.getByRole('table').first().waitFor({ timeout: 15000 });
+      await page.getByLabel('Nombre').fill('Ventas por mesero (clics)');
+      await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+      await page.getByText('Reporte guardado.').waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: 'Fijar en el dashboard' }).click();
+      await page.getByText('Fijado en el dashboard.').waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: 'Compartir' }).click();
+      await page.getByLabel('Contadores').click();
+      await page.getByText('Compartido actualizado.').waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: 'Programar envío' }).click();
+      await page.getByLabel(/Correos/).fill('dueno@ejemplo.mx');
+      await page.getByRole('button', { name: 'Guardar envío' }).click();
+      await page.getByText('Envío programado.').waitFor({ timeout: 10000 });
+      await page.getByLabel('Pídelo con tus palabras (IA)').fill('ventas por mesero de la semana pasada con propinas');
+      await page.getByRole('button', { name: 'Proponer reporte' }).click();
+      await page.getByRole('alert').filter({ hasText: 'Activa la IA' }).waitFor({ timeout: 15000 });
+      page.errores.length = 0; // el 503 «Activa la IA» es la respuesta esperada sin llave
+      await page.getByRole('radio', { name: 'Detalle' }).check();
+      await page.getByLabel('Folio').check();
+      await page.getByRole('button', { name: 'Generar', exact: true }).click();
+      await page.getByRole('columnheader', { name: 'Folio' }).waitFor({ timeout: 15000 });
+      const descarga = page.waitForEvent('download', { timeout: 15000 });
+      await page.getByRole('button', { name: 'Excel' }).click();
+      if (!(await descarga).suggestedFilename().endsWith('.xlsx')) throw new Error('la descarga no es un .xlsx');
+      await axe(page, 'Generador de reportes');
+      await page.screenshot({ path: 'test-resultados/generador-1366x768.png' });
+      await page.goto(`${WEB}/dashboard/mis-reportes`);
+      await page.getByRole('region', { name: 'Mis reportes fijados' }).getByText('Ventas por mesero (clics)').waitFor({ timeout: 20000 });
+      await page.screenshot({ path: 'test-resultados/mis-reportes-fijados.png' });
+      sinErrores(page);
+    });
+    await paso('Importar catálogos: descarga la plantilla, revisa un CSV con errores, importa y revierte el lote', async () => {
+      await page.goto(`${WEB}/settings/importar`);
+      await page.getByRole('heading', { name: 'Importar catálogos' }).waitFor({ timeout: 20000 });
+      const sucursal = page.getByLabel('Sucursal destino');
+      if (await sucursal.count()) await sucursal.selectOption({ index: 1 });
+      const plantilla = page.waitForEvent('download', { timeout: 15000 });
+      await page.getByRole('button', { name: 'Descargar plantilla' }).click();
+      if (!(await plantilla).suggestedFilename().endsWith('.csv')) throw new Error('la plantilla no es .csv');
+      const csv = 'Descripción;Grupo;Precio Venta;Impresora\nTaco CLIC uno;Antojitos CLIC;25,50;Cocina\nCerveza CLIC;Bebidas CLIC;45;Barra\nMal precio;Antojitos CLIC;gratis;Cocina';
+      await page.locator('input[type=file]').setInputFiles({ name: 'menu.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
+      await page.getByRole('button', { name: 'Revisar' }).click();
+      await page.getByText(/2 se crearían/).waitFor({ timeout: 15000 });
+      await page.getByText(/Renglón 4/).waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: /^Importar 2/ }).click();
+      await page.getByText(/se crearon 2/).waitFor({ timeout: 20000 });
+      await page.getByRole('button', { name: 'Revertir' }).first().click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Revertir' }).click();
+      await page.getByText(/Lote revertido/).waitFor({ timeout: 20000 });
+      await axe(page, 'Importar catálogos');
+      await page.screenshot({ path: 'test-resultados/importar-1366x768.png' });
+      sinErrores(page);
+    });
+    await paso('Avisos al dueño: se configura, manda el resumen en modo simulado y muestra las alertas', async () => {
+      await page.goto(`${WEB}/settings/avisos`);
+      await page.getByRole('heading', { name: 'Avisos al dueño' }).waitFor({ timeout: 20000 });
+      await page.getByLabel(/Correos/).fill('dueno@ejemplo.mx');
+      await page.getByLabel('Mandar el resumen del día').check();
+      await page.getByLabel('Mandar alertas cuando pase algo').check();
+      await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+      await page.getByText('Guardado.').waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: /Enviar el resumen de hoy ahora/ }).click();
+      await page.getByText(/Modo simulado/).waitFor({ timeout: 20000 });
+      await page.getByRole('region', { name: 'Alertas de ahora' }).waitFor({ timeout: 10000 });
+      const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
+      await axe(page, 'Avisos al dueño');
+      await page.screenshot({ path: 'test-resultados/avisos-1366x768.png' });
       sinErrores(page);
     });
     await page.context().close();

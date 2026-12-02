@@ -47,12 +47,12 @@ describe('barra principal: lo que no cabe va a «Más»', () => {
 describe('Configuración: Datos fiscales para ADMIN y GERENTE con el mismo recorrido', () => {
   it('el ADMIN ve todo, con Datos fiscales dentro', () => {
     const labels = itemsConfiguracion('ADMIN').map((i) => i.label);
-    expect(labels).toEqual(['Usuarios', 'General', 'Config. Login', 'Apariencia', 'Campos del Corte', 'Datos fiscales', 'Ticket']);
+    expect(labels).toEqual(['Usuarios', 'General', 'Config. Login', 'Apariencia', 'Campos del Corte', 'Avisos', 'Datos fiscales', 'Ticket', 'Importar']);
     expect(rutaConfiguracion('ADMIN')).toBe('/settings');
   });
 
   it('el GERENTE ve Datos fiscales y Ticket, y el botón «Configuración» lo lleva a Datos fiscales', () => {
-    expect(itemsConfiguracion('GERENTE').map((i) => i.path)).toEqual([PATH_DATOS_FISCALES, PATH_TICKET]);
+    expect(itemsConfiguracion('GERENTE').map((i) => i.path)).toEqual([PATH_DATOS_FISCALES, PATH_TICKET, '/settings/importar']);
     expect(rutaConfiguracion('GERENTE')).toBe(PATH_DATOS_FISCALES);
     expect(veConfiguracion('GERENTE')).toBe(true);
   });

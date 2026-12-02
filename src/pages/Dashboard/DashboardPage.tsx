@@ -208,6 +208,7 @@ export default function DashboardPage() {
           <div>
             <h1 style={{ fontSize: '18px', fontWeight: 400, color: 'rgb(var(--text-1))', marginBottom: '2px', letterSpacing: '0.02em' }}>
               Dashboard Ejecutivo
+              <a href="/dashboard/mis-reportes" style={{ marginLeft: '14px', fontSize: '12px', color: 'rgb(var(--text-3))', textDecoration: 'underline' }}>Mis reportes fijados</a>
             </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
               <span style={{ fontSize: '12px', color: 'rgb(var(--text-3))', letterSpacing: '0.01em' }}>
