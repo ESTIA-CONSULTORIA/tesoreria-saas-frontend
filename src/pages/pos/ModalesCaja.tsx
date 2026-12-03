@@ -171,6 +171,11 @@ export function PrecorteModal(p: {
   setTransferencia: (v: string) => void;
   vales: string;
   setVales: (v: string) => void;
+  /** Solo si el negocio acepta dólares. */
+  dolares?: string;
+  setDolares?: (v: string) => void;
+  contadoConFondo?: boolean;
+  setContadoConFondo?: (v: boolean) => void;
   /** Error de la operación (servidor) que se muestra dentro de la ventana, en vez de un alert(). */
   error?: string | null;
   onCancel: () => void;
@@ -187,6 +192,7 @@ export function PrecorteModal(p: {
     ['Terminal crédito', p.credito, p.setCredito],
     ['Transferencias', p.transferencia, p.setTransferencia],
     ['Vales/Cupones', p.vales, p.setVales],
+    ...(p.setDolares ? ([['Dólares (US$)', p.dolares ?? '', p.setDolares]] as [string, string, (v: string) => void][]) : []),
   ];
   const cambiar = (clave: string) => (e: ChangeEvent<HTMLInputElement>) => {
     let val = e.target.value.replace(/[^0-9]/g, '');
@@ -243,6 +249,12 @@ export function PrecorteModal(p: {
             </div>
           </div>
           <div className="mt-3 pt-3 border-t !border-line font-semibold">TOTAL EFECTIVO: {money(declarado)}</div>
+          {p.setContadoConFondo ? (
+            <label className="mt-2 flex items-start gap-2 text-xs !text-content-2">
+              <input type="checkbox" className="mt-0.5" checked={!!p.contadoConFondo} onChange={(e) => p.setContadoConFondo!(e.target.checked)} />
+              <span>No alcanzó para apartar el fondo (se dio cambio de dólares): conté TODO el cajón, con el fondo incluido.</span>
+            </label>
+          ) : null}
         </div>
 
         <div className="!bg-nav rounded-lg p-4">
@@ -337,6 +349,7 @@ export function CierreTurnoModal(p: {
                 ['Tarjeta débito', money(declaracion.debitoDeclarado)],
                 ['Tarjeta crédito', money(declaracion.creditoDeclarado)],
                 ['Transferencias', money(declaracion.transferenciaDeclarada)],
+                ...(declaracion.dolaresDeclarados !== undefined ? [['Dólares', `US$${(Number(declaracion.dolaresDeclarados) || 0).toFixed(2)}`]] : []),
               ] as [string, string][]).map(([k, v]) => (
                 <div key={k} className="flex justify-between">
                   <dt className="!text-content-3">{k}</dt>
@@ -366,7 +379,9 @@ export function CobroPOS(p: {
   pendiente: number;
   cambio: number;
   puedeCortesia: boolean;
-  pagos: { id: string; forma: string; monto: number; ultimos4Digitos?: string }[];
+  pagos: { id: string; forma: string; monto: number; ultimos4Digitos?: string; usd?: number }[];
+  /** Pesos por dólar de hoy; sin él no se ofrece cobrar en dólares. */
+  tipoCambio?: number | null;
   formaActiva: FormaPago | null;
   onElegirForma: (f: FormaPago) => void;
   monto: string;
@@ -397,6 +412,7 @@ export function CobroPOS(p: {
     { clave: 'DEBITO', etiqueta: 'Tarjeta Débito' },
     { clave: 'CREDITO', etiqueta: 'Tarjeta Crédito' },
     { clave: 'TRANSFERENCIA', etiqueta: 'SPEI' },
+    ...(p.tipoCambio ? ([{ clave: 'DOLARES', etiqueta: 'Dólares' }] as OpcionForma[]) : []),
     ...(p.puedeCortesia ? ([{ clave: 'CORTESIA', etiqueta: 'Cortesía' }] as OpcionForma[]) : []),
   ];
   const campo = 'w-full px-3 py-2 rounded !bg-nav !text-content-1 border !border-line';
@@ -422,6 +438,7 @@ export function CobroPOS(p: {
                 <div className="flex items-center gap-2">
                   <span aria-hidden="true" className="text-lg">{ICONO_FORMA[pf.forma] ?? '✦'}</span>
                   <span className="text-sm">{money(pf.monto)}</span>
+                  {pf.usd ? <span className="text-xs !text-content-3">US${pf.usd.toFixed(2)}</span> : null}
                   {pf.ultimos4Digitos ? <span className="text-xs !text-content-3">****{pf.ultimos4Digitos}</span> : null}
                 </div>
                 <button type="button" aria-label={`Quitar pago de ${money(pf.monto)}`} onClick={() => p.onQuitar(pf.id)} className="text-lg !text-danger">×</button>
@@ -430,11 +447,11 @@ export function CobroPOS(p: {
           </div>
         </>
       }
-      cuerpoImporte={<p className="mb-2 text-sm !text-content-3">{p.formaActiva || 'Seleccionar forma de pago'}</p>}
+      cuerpoImporte={<p className="mb-2 text-sm !text-content-3">{p.formaActiva === 'DOLARES' && p.tipoCambio ? `Escribe los DÓLARES que entregó · $${p.tipoCambio} por dólar${Number(p.monto) > 0 ? ` = ${money(Number(p.monto) * p.tipoCambio)} · cambio ${money(Math.max(0, Number(p.monto) * p.tipoCambio - p.pendiente))}` : ''}` : p.formaActiva || 'Seleccionar forma de pago'}</p>}
       campos={[
         {
           id: 'monto',
-          etiqueta: 'Monto del pago',
+          etiqueta: p.formaActiva === 'DOLARES' ? 'Dólares recibidos (US$)' : 'Monto del pago',
           valor: p.monto,
           onCambio: p.setMonto,
           grande: true,

@@ -26,6 +26,9 @@ import { puedeAdministrarCatalogo } from "./permisoCatalogo";
 import TableLayout from "./TableLayout";
 import AgotadosModal from "./AgotadosModal";
 import { useAgotados } from "./useAgotados";
+import { useTipoCambio } from "./useTipoCambio";
+import TipoCambioModal from "./TipoCambioModal";
+import { convertir, dolaresPara, rolCobraDolares } from "./dolaresLogic";
 import { idsAgotados, puedeVerBotonAgotados } from "./agotadosLogic";
 import { desgloseTicket, esTasaIva, etiquetaTasa, lineasDeIva, tasaEfectiva, TASAS_IVA, type IvaConfig, type TasaIva, etiquetaIvaUnica } from "../../core/utils/iva";
 import { propsTextoLibre } from "../../core/utils/inputBusqueda";
@@ -122,8 +125,12 @@ interface Sale {
 
 interface PaymentForm {
   id: string;
-  forma: "EFECTIVO" | "TARJETA" | "DEBITO" | "CREDITO" | "TRANSFERENCIA" | "CORTESIA";
+  forma: "EFECTIVO" | "TARJETA" | "DEBITO" | "CREDITO" | "TRANSFERENCIA" | "CORTESIA" | "DOLARES";
   monto: number;
+  // Dólares: recibidos, pesos por dólar y cambio en pesos
+  usd?: number;
+  tipoCambio?: number;
+  cambio?: number;
   // Tarjeta
   tipoTarjeta?: "DEBITO" | "CREDITO";
   ultimos4Digitos?: string;
@@ -226,7 +233,11 @@ export default function POSPage() {
   // Productos agotados de la sucursal; se vuelve a pedir al cambiar de turno (ahí se reactivan los que así se marcaron).
   const agotados = useAgotados(tenantId, user?.branchId || branchId, shift?.id);
   const agotadosIds = idsAgotados(agotados.lista);
+  const tipoCambio = useTipoCambio(shift?.id);
   const [verAgotados, setVerAgotados] = useState(false);
+  const [verTipoCambio, setVerTipoCambio] = useState(false);
+  const [dolaresDeclarados, setDolaresDeclarados] = useState<string>("");
+  const [contadoConFondo, setContadoConFondo] = useState(false);
   const [showSalesHistory, setShowSalesHistory] = useState(false);
   const [showTema, setShowTema] = useState(false);
   const [salesHistory, setSalesHistory] = useState<Sale[]>([]);
@@ -402,7 +413,7 @@ export default function POSPage() {
   const [valesDeclarados, setValesDeclarados] = useState<string>("");
   
   // Premium payment modal state
-  const [selectedPaymentForm, setSelectedPaymentForm] = useState<"EFECTIVO" | "TARJETA" | "DEBITO" | "CREDITO" | "TRANSFERENCIA" | "CORTESIA" | null>("EFECTIVO");
+  const [selectedPaymentForm, setSelectedPaymentForm] = useState<"EFECTIVO" | "TARJETA" | "DEBITO" | "CREDITO" | "TRANSFERENCIA" | "CORTESIA" | "DOLARES" | null>("EFECTIVO");
   const [paymentAmount, setPaymentAmount] = useState<string>("");
   // Propina de la cuenta (opcional): se suma a lo que hay que cobrar y se separa del pago al enviar la venta.
   const [propina, setPropina] = useState<string>("");
@@ -1105,6 +1116,8 @@ export default function POSPage() {
       creditoDeclarado: Number(creditoDeclarado) || 0,
       transferenciaDeclarada: Number(transferenciaDeclarada) || 0,
       valesDeclarados: Number(valesDeclarados) || 0,
+      ...(tipoCambio.info.activo || dolaresDeclarados ? { dolaresDeclarados: Number(dolaresDeclarados) || 0 } : {}),
+      ...(contadoConFondo ? { contadoConFondo: true } : {}),
     };
     try {
       await api.post(`/pos/shifts/${shift.id}/precut`, body);
@@ -1120,6 +1133,8 @@ export default function POSPage() {
       setDebitoDeclarado("");
       setCreditoDeclarado("");
       setTransferenciaDeclarada("");
+      setDolaresDeclarados("");
+      setContadoConFondo(false);
       setValesDeclarados("");
       void avisar({ tipo: "ok", mensaje: "Precorte guardado correctamente" });
     } catch (error) {
@@ -1138,6 +1153,8 @@ export default function POSPage() {
       setDebitoDeclarado("");
       setCreditoDeclarado("");
       setTransferenciaDeclarada("");
+      setDolaresDeclarados("");
+      setContadoConFondo(false);
       setValesDeclarados("");
       void avisar({ tipo: "aviso", mensaje: "Precorte guardado (pendiente de sincronizar) — se completará cuando haya conexión." });
     }
@@ -1254,6 +1271,11 @@ export default function POSPage() {
   const pendingMemo = useMemo(() => totalConPropina - totalCoveredMemo, [totalConPropina, totalCoveredMemo]);
 
   const changeMemo = useMemo(() => {
+    // Con dólares el cambio es el de cada cobro en dólares (en pesos) más lo que sobre en efectivo.
+    if (paymentForms.some(pf => pf.forma === "DOLARES")) {
+      const sobra = Math.max(0, paymentForms.reduce((s, pf) => s + pf.monto, 0) - totalConPropina);
+      return Math.round((paymentForms.reduce((s, pf) => s + (pf.cambio ?? 0), 0) + sobra) * 100) / 100;
+    }
     const cashPayment = paymentForms.find(pf => pf.forma === "EFECTIVO");
     if (!cashPayment) return 0;
     return cashPayment.monto - totalConPropina;
@@ -1284,6 +1306,15 @@ export default function POSPage() {
       ...(esFormaTarjeta(forma) && ultimos4Digitos ? { ultimos4Digitos } : {}),
     };
     setPaymentForms([...paymentForms, newForm]);
+  }
+
+  // El importe capturado con «Dólares» son DÓLARES recibidos: abona lo pendiente y el resto es cambio en pesos.
+  function addDollarPayment(usd: number) {
+    const tc = tipoCambio.info.vigente;
+    if (!tc || !(usd > 0)) return;
+    const c = convertir(usd, tc, getPending());
+    if (!(c.abona > 0)) return;
+    setPaymentForms([...paymentForms, { id: Date.now().toString(), forma: "DOLARES", monto: c.abona, usd, tipoCambio: tc, cambio: c.cambio }]);
   }
 
   function updatePaymentForm(id: string, field: string, value: any) {
@@ -1524,6 +1555,12 @@ export default function POSPage() {
       // Una cortesía o un descuento autorizado necesita internet: el token vence en 2 minutos y no se puede encolar.
       if (saleData.autorizacion && isNetworkOrTimeoutError(error)) {
         setCardValidationError("Sin conexión: una cortesía o un descuento con autorización necesita internet. Reintenta cuando vuelva la conexión.");
+        return;
+      }
+
+      // Los dólares dependen del tipo de cambio del día: no se encolan.
+      if (saleData.formasPago.some((pf) => pf.forma === "DOLARES") && isNetworkOrTimeoutError(error)) {
+        setCardValidationError("Sin conexión: los pagos en dólares necesitan internet. Cobra en pesos o reintenta cuando vuelva la conexión.");
         return;
       }
 
@@ -2103,6 +2140,7 @@ export default function POSPage() {
           </header>
 
           {showTema && <ModalTema onClose={() => setShowTema(false)} />}
+          {verTipoCambio && <TipoCambioModal info={tipoCambio.info} onCambio={tipoCambio.recargar} onClose={() => setVerTipoCambio(false)} />}
           {verAgotados && (
             <AgotadosModal productos={products} agotados={agotados.lista} sucursalId={user?.branchId || branchId || ""} rol={user?.roleCode}
               onCambio={agotados.recargar} onClose={() => setVerAgotados(false)} />
@@ -2164,6 +2202,11 @@ export default function POSPage() {
                 {agotados.disponible && puedeVerBotonAgotados(user?.roleCode) && (
                   <button type="button" onClick={() => setVerAgotados(true)} className="rounded !bg-surface-2 px-3 py-1.5 text-xs !text-content-1">
                     Agotados{agotadosIds.size ? ` (${agotadosIds.size})` : ""}
+                  </button>
+                )}
+                {(tipoCambio.info.puedeCapturar || tipoCambio.info.vigente) && (
+                  <button type="button" disabled={!tipoCambio.info.puedeCapturar} onClick={() => setVerTipoCambio(true)} className="ml-2 rounded !bg-surface-2 px-3 py-1.5 text-xs !text-content-1">
+                    {tipoCambio.info.vigente ? `Dólar $${tipoCambio.info.vigente}` : "Dólar: sin capturar"}
                   </button>
                 )}
                 <p className="text-[12px] !text-content-3" aria-label="Atajos de teclado">
@@ -3227,7 +3270,14 @@ export default function POSPage() {
           monto={paymentAmount}
           setMonto={setPaymentAmount}
           inputRef={paymentInputRef}
+          tipoCambio={rolCobraDolares(user?.roleCode) ? tipoCambio.info.vigente : null}
           onAgregar={() => {
+            if (selectedPaymentForm === "DOLARES") {
+              addDollarPayment(Number(paymentAmount));
+              setPaymentAmount("");
+              setTimeout(() => paymentInputRef.current?.focus(), 0);
+              return;
+            }
             if (selectedPaymentForm && Number(paymentAmount) > 0) {
               if (esFormaTarjeta(selectedPaymentForm) && !ultimos4Validos(cardLast4)) return;
               addPaymentForm(selectedPaymentForm, Number(paymentAmount), cardLast4);
@@ -3238,7 +3288,7 @@ export default function POSPage() {
           }}
           onExacto={() => {
             if (!selectedPaymentForm) setSelectedPaymentForm("EFECTIVO");
-            setPaymentAmount(getPending().toFixed(2));
+            setPaymentAmount(selectedPaymentForm === "DOLARES" && tipoCambio.info.vigente ? dolaresPara(getPending(), tipoCambio.info.vigente).toFixed(2) : getPending().toFixed(2));
           }}
           onQuitar={removePaymentForm}
           cardLast4={cardLast4}
@@ -3319,7 +3369,7 @@ export default function POSPage() {
               <p className="text-sm font-semibold mb-2">Formas de Pago:</p>
               {Array.isArray(currentSale.formasPago) ? currentSale.formasPago.map((pf: any, idx: number) => (
                 <div key={idx} className="text-xs flex justify-between">
-                  <span>{pf.forma}{pf.ultimos4Digitos ? ` ****${pf.ultimos4Digitos}` : ''}</span>
+                  <span>{pf.forma}{pf.ultimos4Digitos ? ` ****${pf.ultimos4Digitos}` : ''}{pf.forma === 'DOLARES' ? ` US$${Number(pf.usd).toFixed(2)} a $${pf.tipoCambio} · cambio $${Number(pf.cambio ?? 0).toFixed(2)}` : ''}</span>
                   <span>${pf.monto.toFixed(2)}</span>
                 </div>
               )) : (
@@ -3574,6 +3624,7 @@ export default function POSPage() {
           setTransferencia={setTransferenciaDeclarada}
           vales={valesDeclarados}
           setVales={setValesDeclarados}
+          {...(tipoCambio.info.activo ? { dolares: dolaresDeclarados, setDolares: setDolaresDeclarados, contadoConFondo, setContadoConFondo } : {})}
           onCancel={() => setShowPrecutModal(false)}
           onSave={handlePrecut}
         />

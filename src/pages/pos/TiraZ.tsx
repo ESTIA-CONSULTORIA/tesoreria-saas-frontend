@@ -44,7 +44,7 @@ export function TiraZ(p: { totales?: Record<string, any>; declaracion?: Record<s
         <p className="text-sm !text-content-3">Este turno todavía no tiene precorte: no hay declaración que comparar.</p>
       )}
       <p className="mt-2 text-xs !text-content-3">
-        Efectivo esperado en caja <strong className="!text-content-1">{money(z.efectivoEnCaja)}</strong> = fondo {money(z.fondoInicial)} + ventas en efectivo + depósitos − retiros. La caja declara sin el fondo.
+        Efectivo esperado en caja <strong className="!text-content-1">{money(z.efectivoEnCaja)}</strong> = fondo {money(z.fondoInicial)} + ventas en efectivo + depósitos − retiros{p.totales?.dolares ? ` − cambio entregado a pagos en dólares (${money(p.totales.dolares.cambioEntregado)})` : ''}. La caja declara sin el fondo.
       </p>
       {movimientos.length > 0 && (
         <div className="mt-3">
