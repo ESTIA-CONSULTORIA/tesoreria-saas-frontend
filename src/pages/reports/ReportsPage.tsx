@@ -1,6 +1,8 @@
 import { hoyYmd, ymdDe } from '../../core/utils/tiempo';
-import { Link } from "react-router-dom";
-import ReportBuilderPanel from "./ReportBuilderPanel";
+import { useSearchParams } from "react-router-dom";
+import { EncabezadoReportes, useUsoReportes } from "./marcoReportes";
+import { anotarUso, FINANZAS } from "./centroLogic";
+import { useAlturaRestante } from "../../core/hooks/useAlturaRestante";
 import { useEffect, useState } from "react";
 import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
@@ -13,7 +15,12 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 
 export default function ReportsPage() {
   const { activeCompany } = useCompanyStore();
-  const [activeTab, setActiveTab] = useState("general");
+  const [params] = useSearchParams();
+  const pedida = FINANZAS.find((x) => x.clave === params.get("v"))?.clave ?? "general";
+  const [activeTab, setActiveTab] = useState(pedida);
+  const [, cambiarUso] = useUsoReportes();
+  const [refPagina, alturaPagina] = useAlturaRestante<HTMLDivElement>();
+  useEffect(() => { cambiarUso((u) => anotarUso(u, `finanzas:${pedida}`)); }, [pedida, cambiarUso]);
   const [period, setPeriod] = useState("mes");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -119,22 +126,8 @@ export default function ReportsPage() {
           setEndDate(end);
         }}
       />
-        <div className="p-6 space-y-6">
-        <Link to="/reports/generador" className="block rounded-xl border p-4 !border-line">
-          <span className="text-lg font-semibold">Generador de reportes →</span>
-          <span className="block text-sm !text-content-3">Arma tu propio reporte: elige los datos, columnas, filtros y gráfica; guárdalo, compártelo, prográmalo por correo o pídeselo a la IA.</span>
-        </Link>
-        <Link to="/reports/negocio" className="block rounded-xl border p-4 !border-line">
-          <span className="text-lg font-semibold">Reportes del negocio →</span>
-          <span className="block text-sm !text-content-3">Ventas por hora, día, mesero y producto · formas de pago · descuentos y cancelaciones · propinas · utilidad e ingeniería de menú · consolidado de sucursales. Con Excel e impresión.</span>
-        </Link>
-        <ReportBuilderPanel />
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-bold">Reportes</h2>
-            <p className="text-slate-400">Flujo de efectivo, balance y categorías</p>
-          </div>
-          <div className="flex gap-2">
+        <div ref={refPagina} className="sin-barra mx-auto w-full max-w-[1366px] space-y-3 overflow-y-auto px-4 py-2" style={{ height: alturaPagina ?? "calc(100vh - 92px)" }}>
+        <EncabezadoReportes titulo="Finanzas">
             <select
               value={period}
               aria-label="Periodo del reporte"
@@ -149,8 +142,7 @@ export default function ReportsPage() {
             <button onClick={() => setModalOpen(true)} className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
               Filtros personalizados
             </button>
-          </div>
-        </div>
+        </EncabezadoReportes>
 
         <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
           <button

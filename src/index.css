@@ -331,3 +331,7 @@ html { height: 100%; }
   .hoja-impresion th, .hoja-impresion td { border-bottom: 1px solid gray; padding: 2px 4px; }
   .hoja-impresion thead { position: static; }
 }
+
+/* Áreas que se desplazan por dentro sin dibujar barra (reportes): la rueda, el dedo y el teclado siguen funcionando. */
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }

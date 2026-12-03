@@ -19,11 +19,11 @@ export default function ReportesFijados() {
         const g = r?.definicion.grafica;
         return (
           <article key={f.id} className="rounded border border-line p-3 text-content-1">
-            <h3 className="mb-1 flex items-baseline justify-between gap-2 text-sm font-semibold"><span>{f.nombre}</span><Link to="/reports/generador" className="text-xs font-normal text-content-3 underline">Editar</Link></h3>
+            <h3 className="mb-1 flex items-baseline justify-between gap-2 text-sm font-semibold"><span>{f.nombre}</span><Link to={`/reports/generador?id=${f.id}`} className="inline-flex items-center text-xs font-normal text-content-2 underline max-md:min-h-[44px]">Editar</Link></h3>
             {f.error ? <p className="text-xs !text-danger">{f.error}</p> : r ? (
               g && g.tipo !== 'ninguna' ? <GraficaReporte grafica={g} filas={r.filas} totales={r.totales} etiquetaY={r.columnas.find((c) => c.clave === g.y)?.etiqueta} alto={170} /> : (
                 <table className="w-full text-left text-xs">
-                  <thead className="text-content-3"><tr>{r.columnas.slice(0, 4).map((c) => <th key={c.clave} scope="col" className="py-0.5">{c.etiqueta}</th>)}</tr></thead>
+                  <thead className="text-content-2"><tr>{r.columnas.slice(0, 4).map((c) => <th key={c.clave} scope="col" className="py-0.5">{c.etiqueta}</th>)}</tr></thead>
                   <tbody>{r.filas.slice(0, 5).map((fila, i) => <tr key={i} className="border-t border-line">{r.columnas.slice(0, 4).map((c) => <td key={c.clave} className="py-0.5">{formatearCelda(fila[c.clave], c.tipo === 'fecha' ? 'texto' : c.tipo)}</td>)}</tr>)}</tbody>
                 </table>
               )
