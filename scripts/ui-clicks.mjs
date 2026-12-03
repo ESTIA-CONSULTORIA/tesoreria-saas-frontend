@@ -394,6 +394,29 @@ async function main() {
       if (await nip.count()) { await nip.fill('1234'); await page.getByRole('button', { name: 'Continuar' }).click(); }
       await precorte.waitFor({ timeout: 20000 });
     };
+    await paso('Dólares: con el tipo de cambio del día la caja cobra en dólares y calcula el cambio en pesos', async () => {
+      const r = await page.context().browser().newContext();
+      await r.request.post(`${API}/api/v1/auth/login`, { data: { email: 'admin@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': '10.66.1.9' } });
+      const puesto = await r.request.put(`${API}/api/v1/pos/tipo-cambio`, { data: { valor: 18.5 } });
+      if (!puesto.ok()) throw new Error('tipo de cambio ' + puesto.status());
+      await r.close();
+      await recargarCaja();
+      await page.getByRole('button', { name: 'Dólar $18.5' }).waitFor({ timeout: 15000 });
+      await page.getByText('Platillo B').first().click();
+      await page.getByRole('button', { name: /^cobrar$/i }).click();
+      const cobro = page.getByRole('dialog');
+      await cobro.getByRole('button', { name: /Dólares/ }).first().click();
+      await cobro.getByLabel('Dólares recibidos (US$)').fill('50');
+      await cobro.getByText(/por dólar = \$925\.00/).waitFor({ timeout: 5000 });
+      await page.screenshot({ path: 'test-resultados/pos-cobro-dolares.png' });
+      await cobro.getByRole('button', { name: /Agregar pago/ }).click();
+      await cobro.getByRole('button', { name: /CONFIRMAR COBRO/ }).click();
+      await page.getByText('Venta registrada').waitFor({ timeout: 20000 });
+      const ticket = await page.locator('#print-area').innerText();
+      if (!/DOLARES US\$50\.00 a \$18\.5 · cambio \$/.test(ticket)) throw new Error('el ticket no trae los dólares: ' + ticket.slice(-300));
+      await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
+      sinErrores(page);
+    });
     await paso('Cajera: descuento con el PIN del supervisor se cobra; con el umbral más alto se cobra sin PIN', async () => {
       await venderConDescuento(true);
       await umbralDescuentos(500);
@@ -465,6 +488,7 @@ async function main() {
       await dlg.getByLabel('Cantidad de billetes de $500').fill('1');
       await dlg.getByLabel('Cantidad de monedas de $0.5').fill('3');
       await dlg.getByLabel('Terminal débito').fill('29');
+      await dlg.getByLabel('Dólares (US$)').fill('50');
       await dlg.getByText(/\$501\.50/).first().waitFor({ timeout: 5000 });
       await page.screenshot({ path: 'test-resultados/pos-precorte-1366x768.png' });
       await dlg.getByRole('button', { name: 'Guardar Precorte' }).click();
@@ -476,6 +500,7 @@ async function main() {
       await page.getByRole('button', { name: 'Cerrar Turno', exact: true }).click();
       const dlg = page.getByRole('dialog');
       await dlg.getByText('Lo que declaraste').waitFor({ timeout: 10000 });
+      await dlg.getByText('US$50.00').waitFor({ timeout: 5000 });
       const texto = await dlg.innerText();
       if (/esperado|diferencia|faltante|sobrante|Corte Z/i.test(texto)) throw new Error('la cajera ve el corte Z o diferencias');
       await page.screenshot({ path: 'test-resultados/pos-cierre-cajera.png' });
@@ -497,6 +522,7 @@ async function main() {
       await dlg.getByRole('button', { name: 'Ver corte' }).click();
       await dlg.getByText(/Corte Z — Sistema vs Declarado/).waitFor({ timeout: 15000 });
       await dlg.getByRole('button', { name: 'Aprobar corte' }).waitFor();
+      await dlg.getByTestId('corte-dolares').getByText(/US\$50\.00 esperados · US\$50\.00 declarados/).waitFor({ timeout: 5000 });
       await page.screenshot({ path: 'test-resultados/pos-corte-supervisor-caja.png' });
       await dlg.getByRole('button', { name: 'Cerrar', exact: true }).last().click();
       await dlg.waitFor({ state: 'detached' });

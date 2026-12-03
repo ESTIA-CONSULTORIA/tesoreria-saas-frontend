@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useBrandingStore } from '../../core/store/useBrandingStore';
 import { esFormaTarjeta, motivoFaltaTarjeta, soloUltimos4 } from '../../core/utils/tarjeta';
 import type { IvaConfig } from '../../core/utils/iva';
@@ -11,6 +11,7 @@ import { ModalFooter } from '../../core/components/ModalFooter';
 import { CobroModal } from '../../core/components/cobro/CobroModal';
 import type { ClaveForma } from '../../core/components/cobro/reglasCobro';
 import type { FormaPago, MesasApi, Producto } from './mesasApi';
+import { dolaresPara, rolCobraDolares } from '../pos/dolaresLogic';
 import MoverCuenta from './MoverCuenta';
 import { ROLES_MUEVEN } from './moverLogic';
 import {
@@ -63,6 +64,15 @@ export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, p
   const [motivo, setMotivo] = useState('');
   const [pinCancelar, setPinCancelar] = useState('');
   const [moviendo, setMoviendo] = useState(false);
+  const [usd, setUsd] = useState('');
+  const [tipoCambio, setTipoCambio] = useState<number | null>(null);
+  const cobraDolares = rolCobraDolares(politicas?.rol);
+  useEffect(() => {
+    if (!cobrando || !cobraDolares) return;
+    let vivo = true;
+    api.tipoCambio().then((v) => vivo && setTipoCambio(v)).catch(() => vivo && setTipoCambio(null));
+    return () => { vivo = false; };
+  }, [cobrando, cobraDolares, api]);
 
   const acc = accionesVisibles(politicas, cuenta ?? null);
   const visibles = useMemo(
@@ -118,6 +128,10 @@ export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, p
   const cobrar = () => {
     if (motivoTarjeta) return Promise.resolve();
     const body: Parameters<MesasApi['cobrar']>[1] = { formaPago: forma };
+    if (forma === 'DOLARES' && tipoCambio) {
+      body.usd = Number(usd);
+      body.tipoCambio = tipoCambio;
+    }
     if (modo === 'parcial') body.monto = montoNum;
     if (modo === 'items') body.itemIndexes = sel;
     if (esFormaTarjeta(forma)) body.ultimos4Digitos = ultimos4;
@@ -131,6 +145,7 @@ export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, p
         setCobrando(false);
         setMonto('');
         setRecibido('');
+        setUsd('');
         setUltimos4('');
         setSel([]);
       },
@@ -278,7 +293,7 @@ export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, p
             titulo={modo === 'completo' ? 'Cobrar cuenta' : 'Dividir cuenta'}
             etiquetaTotal="Saldo a cobrar"
             totalTexto={dinero(saldo)}
-            formas={FORMAS.map((f) => ({ clave: f.v as ClaveForma, etiqueta: f.l }))}
+            formas={[...FORMAS, ...(cobraDolares && tipoCambio ? [{ v: 'DOLARES' as FormaPago, l: 'Dólares' }] : [])].map((f) => ({ clave: f.v as ClaveForma, etiqueta: f.l }))}
             formaActiva={forma}
             onElegirForma={(f) => { setForma(f as FormaPago); setUltimos4(''); }}
             columnaFormas={
@@ -307,12 +322,15 @@ export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, p
                     </label>
                   ))}
                 </div>
+              ) : forma === 'DOLARES' && tipoCambio ? (
+                <p className="mb-3 text-sm !text-content-3">${tipoCambio} por dólar{Number(usd) > 0 ? ` · ${dinero(Number(usd) * tipoCambio)} recibidos${montoACobrar ? ` · cambio ${dinero(Math.max(0, Number(usd) * tipoCambio - montoACobrar))}` : ''}` : montoACobrar ? ` · hacen falta US$${dolaresPara(montoACobrar, tipoCambio).toFixed(2)}` : ''}</p>
               ) : modo === 'completo' && forma !== 'EFECTIVO' ? (
                 <p className="mb-3 text-sm !text-content-3">Se cobra el saldo completo de la cuenta.</p>
               ) : undefined
             }
             campos={[
               ...(modo === 'parcial' ? [{ id: 'monto', etiqueta: 'Monto a cobrar', valor: monto, onCambio: setMonto, grande: true }] : []),
+              ...(forma === 'DOLARES' ? [{ id: 'usd', etiqueta: 'Dólares recibidos (US$)', valor: usd, onCambio: setUsd, grande: modo !== 'parcial' }] : []),
               ...(forma === 'EFECTIVO' && modo !== 'items' ? [{ id: 'recibido', etiqueta: 'Recibido (opcional)', valor: recibido, onCambio: setRecibido, grande: modo !== 'parcial' }] : []),
             ]}
             onExacto={
@@ -352,7 +370,7 @@ export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, p
             textoConfirmar="Confirmar cobro"
             onConfirm={cobrar}
             procesando={ocupado}
-            motivoBloqueo={motivoTarjeta ?? (modo === 'parcial' && !(montoNum > 0) ? 'Escribe el monto a cobrar' : modo === 'items' && sel.length === 0 ? 'Elige al menos un ítem' : null)}
+            motivoBloqueo={motivoTarjeta ?? (modo === 'parcial' && !(montoNum > 0) ? 'Escribe el monto a cobrar' : modo === 'items' && sel.length === 0 ? 'Elige al menos un ítem' : forma === 'DOLARES' && !(Number(usd) > 0) ? 'Escribe los dólares recibidos' : null)}
           />
         )}
 

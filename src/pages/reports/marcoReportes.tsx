@@ -10,7 +10,7 @@ export const boton = 'rounded border border-line bg-surface-1 px-3 py-1 text-sm 
 export const botonPrincipal = 'rounded border border-accent bg-accent px-3 py-1 text-sm font-semibold text-on-accent disabled:opacity-60 max-md:min-h-[44px]';
 export const rotulo = 'block text-xs font-medium text-content-2';
 export const enlace = 'inline-flex items-center text-sm text-content-2 underline max-md:min-h-[44px]';
-export const FORMAS_PAGO = [['EFECTIVO', 'Efectivo'], ['DEBITO', 'Débito'], ['CREDITO', 'Crédito'], ['TRANSFERENCIA', 'Transferencia'], ['CORTESIA', 'Cortesía']];
+export const FORMAS_PAGO = [['EFECTIVO', 'Efectivo'], ['DEBITO', 'Débito'], ['CREDITO', 'Crédito'], ['TRANSFERENCIA', 'Transferencia'], ['CORTESIA', 'Cortesía'], ['DOLARES', 'Dólares']];
 
 /** Logo de ESTIA Systems, título, regreso al centro y, a la derecha, las acciones de la pantalla. En el celular el logo ya lo pone el marco. */
 export function EncabezadoReportes({ titulo, centro = true, children }: { titulo: string; centro?: boolean; children?: ReactNode }) {

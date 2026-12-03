@@ -1,13 +1,13 @@
 // Reglas puras del cobro único (con spec). No calculan dinero: totales, pagado, pendiente y cambio los entrega cada pantalla con su
 // propia lógica (POS, mesas, retail). Aquí solo vive lo que las cuatro pantallas comparten: las formas de pago y el teclado.
-export type ClaveForma = 'EFECTIVO' | 'TARJETA' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'CORTESIA';
+export type ClaveForma = 'EFECTIVO' | 'TARJETA' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'CORTESIA' | 'DOLARES';
 
 export interface OpcionForma {
   clave: ClaveForma;
   etiqueta: string;
 }
 
-export const ICONO_FORMA: Record<string, string> = { EFECTIVO: '◈', DEBITO: '▣', CREDITO: '◉', TRANSFERENCIA: '⇄', CORTESIA: '✦', TARJETA: '▣' };
+export const ICONO_FORMA: Record<string, string> = { EFECTIVO: '◈', DEBITO: '▣', CREDITO: '◉', TRANSFERENCIA: '⇄', CORTESIA: '✦', TARJETA: '▣', DOLARES: '$' };
 
 /** Teclas del cobro, iguales en toda pantalla que cobra. */
 export const TECLAS_COBRO = { efectivo: 'F2', tarjeta: 'F3', spei: 'F6', exacto: 'F8', cobrar: 'F4' } as const;

@@ -4,7 +4,7 @@ import { Impresion, type FormatoImpresion } from '../../../core/components/Impre
 import { formatoFechaHora } from '../../../core/utils/tiempo';
 import { ChatCorte } from './ChatCorte';
 import { CorteImpreso } from './CorteImpreso';
-import { colorDiferencia, conSigno, etiquetaDiferencia, ESTADOS_CORTE, money, NOMBRE_FORMA, nombreDenominacion, ordenDenominaciones, valorDenominacion, type DetalleCorte } from './tipos';
+import { colorDiferencia, conSigno, etiquetaDiferencia, ESTADOS_CORTE, money, NOMBRE_FORMA, nombreDenominacion, ordenDenominaciones, valorDenominacion, type DetalleCorte, textoDolares } from './tipos';
 
 export type AccionRevision = 'APROBAR' | 'CORRECCION' | 'REABRIR_REVISION';
 const ACCION: Record<string, string> = { APROBAR: 'Aprobó', CORRECCION: 'Pidió corrección', REABRIR_REVISION: 'Reabrió la revisión', REAPERTURA_TURNO: 'Reabrió el turno' };
@@ -93,15 +93,24 @@ export function TiraCorte({ d, rol, onRevisar, chatSoloLectura = false, onReabri
               <td className={`text-right font-semibold ${f.diferencia === null ? '' : colorDiferencia(f.diferencia)}`}>{f.diferencia === null ? '—' : `${conSigno(f.diferencia)} ${etiquetaDiferencia(f.diferencia)}`}</td>
             </tr>
           ))}
+          {d.dolares ? (
+            <tr className="border-b border-line">
+              <td className="py-1">{NOMBRE_FORMA.dolares}</td>
+              <td className="text-right">{money(d.dolares.esperadoPesos)}</td>
+              <td className="text-right">{d.dolares.diferenciaPesos === null ? '—' : money(d.dolares.esperadoPesos + d.dolares.diferenciaPesos)}</td>
+              <td className={`text-right font-semibold ${d.dolares.diferenciaPesos === null ? '' : colorDiferencia(d.dolares.diferenciaPesos)}`}>{d.dolares.diferenciaPesos === null ? '—' : `${conSigno(d.dolares.diferenciaPesos)} ${etiquetaDiferencia(d.dolares.diferenciaPesos)}`}</td>
+            </tr>
+          ) : null}
           <tr className="font-semibold">
             <td className="py-1">Total</td>
-            <td className="text-right">{money(d.esperado.total)}</td>
-            <td className="text-right">{d.declarado ? money(d.declarado.total) : '—'}</td>
+            <td className="text-right">{money(d.esperado.total + (d.dolares?.esperadoPesos ?? 0))}</td>
+            <td className="text-right">{d.declarado ? money(d.declarado.total + (d.dolares ? d.dolares.esperadoPesos + (d.dolares.diferenciaPesos ?? 0) : 0)) : '—'}</td>
             <td className={`text-right ${d.diferencias ? colorDiferencia(d.diferencias.total) : ''}`}>{d.diferencias ? `${conSigno(d.diferencias.total)} ${etiquetaDiferencia(d.diferencias.total)}` : '—'}</td>
           </tr>
         </tbody>
       </table>
-      <p className="mt-1 text-xs text-content-3">Efectivo que debe haber en caja <strong className="text-content-1">{money(d.esperado.efectivoEnCaja)}</strong> = fondo {money(d.fondoInicial)} + ventas en efectivo + depósitos {money(d.totalDepositos)} − retiros {money(d.totalRetiros)}. La caja declara sin el fondo.</p>
+      <p className="mt-1 text-xs text-content-3">Efectivo que debe haber en caja <strong className="text-content-1">{money(d.esperado.efectivoEnCaja)}</strong> = fondo {money(d.fondoInicial)} + ventas en efectivo + depósitos {money(d.totalDepositos)} − retiros {money(d.totalRetiros)}{d.dolares ? ` − cambio de dólares ${money(d.dolares.cambioEntregado)}` : ''}. La caja declara sin el fondo.</p>
+      {d.dolares ? <p className="mt-1 text-xs text-content-2" data-testid="corte-dolares">Dólares: {textoDolares(d.dolares)}</p> : null}
 
       <Bloque titulo={`Ventas por forma de pago · ${d.ventas.tickets} tickets · ${money(d.ventas.total)}`}>
         <ul className="text-xs">{d.ventas.porForma.map((f) => <Linea key={f.clave} izquierda={`${NOMBRE_FORMA[f.clave]} (${f.tickets})`} derecha={money(f.monto)} />)}</ul>

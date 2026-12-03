@@ -17,7 +17,7 @@ export const erpClient: AxiosInstance = api;
 
 export interface Producto { id: string; name: string; price: number | string; isActive?: boolean; categoryId?: string; tasaIva?: string | null; agotadoEn?: string[] }
 export interface Mesero { id: string; nombre: string; email: string; rol: string }
-export type FormaPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA';
+export type FormaPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'DOLARES';
 
 // Ninguna de estas llamadas pasa por la cola offline (enqueueOperation): una cuenta abierta necesita al backend.
 export function mesasApi(c: AxiosInstance) {
@@ -45,8 +45,9 @@ export function mesasApi(c: AxiosInstance) {
       (await c.post('/pos/sales', { items: p.items, subtotal: p.total, descuento: 0, impuestos: 0, total: p.total, cajero: p.cajero, sucursalId: p.sucursalId, tableId: p.tableId })).data,
     agregarItems: async (id: string, items: ItemCuenta[]) => (await c.post(`/pos/sales/${id}/items`, { items })).data,
     quitarItem: async (id: string, indice: number) => (await c.delete(`/pos/sales/${id}/items/${indice}`)).data,
-    cobrar: async (id: string, body: { formaPago: FormaPago; monto?: number; itemIndexes?: number[]; montoRecibido?: number; cambio?: number; ultimos4Digitos?: string }) =>
+    cobrar: async (id: string, body: { formaPago: FormaPago; monto?: number; itemIndexes?: number[]; montoRecibido?: number; cambio?: number; ultimos4Digitos?: string; usd?: number; tipoCambio?: number }) =>
       (await c.post(`/pos/sales/${id}/pagos`, body)).data,
+    tipoCambio: async (): Promise<number | null> => Number((await c.get('/pos/tipo-cambio')).data?.vigente) || null,
     cancelar: async (id: string, motivo: string, supervisorPin?: string) => (await c.put(`/pos/sales/${id}/cancel`, { motivo, ...(supervisorPin ? { supervisorPin } : {}) })).data,
     // Mover cuentas: ninguna cobra; el servidor pide el PIN cuando la venta cambia de dueño.
     meseros: async (sucursalId?: string): Promise<Mesero[]> => (await c.get('/pos/cuentas/meseros', { params: sucursalId ? { sucursalId } : undefined })).data,

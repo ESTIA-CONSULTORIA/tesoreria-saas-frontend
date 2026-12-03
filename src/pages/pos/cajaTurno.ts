@@ -24,7 +24,7 @@ export function totalContado(conteo: Record<number | string, number>): number {
 }
 
 export interface FilaCorteZ {
-  clave: 'efectivo' | 'tarjeta' | 'transferencia';
+  clave: 'efectivo' | 'tarjeta' | 'transferencia' | 'dolares';
   nombre: string;
   /** Lo que el sistema espera (efectivo: ventas + depósitos − retiros, sin el fondo inicial). */
   esperado: number;
@@ -64,6 +64,8 @@ export function corteZ(totals: Record<string, any> | undefined, declaracion: Rec
       fila('efectivo', 'Efectivo', esperadoEfectivo, declEfectivo),
       fila('tarjeta', 'Tarjeta (débito + crédito)', esperadoTarjeta, declTarjeta),
       fila('transferencia', 'Transferencia', esperadoTransf, declTransf),
+      // Dólares: en pesos al tipo de cambio con que entraron (solo si el turno los tuvo).
+      ...(totals.dolares ? [fila('dolares', `Dólares (US$${n(totals.dolares.esperadoUsd).toFixed(2)} esperados · US$${n(totals.dolares.declaradoUsd).toFixed(2)} declarados)`, n(totals.dolares.esperadoPesos), redondear(n(totals.dolares.esperadoPesos) + n(totals.dolares.diferenciaPesos)))] : []),
     ],
   };
 }

@@ -25,15 +25,19 @@ const COLUMNAS: Record<Vista, Columna[]> = {
   cancelaciones: [['Folio', (f) => f.folio], ['Fecha', (f) => formatoDiaYmd(f.fecha)], ['Turno', (f) => f.turno ?? '—'], ['Cajera', (f) => f.cajero], ['Total', (f) => money(f.total), true], ['Motivo', (f) => f.motivo || '—']],
 };
 
-function Tabla({ vista, filas }: { vista: Vista; filas: any[] }) {
+// La columna de dólares (en pesos) solo aparece si el periodo los tuvo.
+function Tabla({ vista, filas, conDolares }: { vista: Vista; filas: any[]; conDolares?: boolean }) {
+  const base = COLUMNAS[vista];
+  const i = base.findIndex(([t]) => t === 'Total');
+  const columnas: Columna[] = conDolares && DINERO.every((c) => base.includes(c)) ? [...base.slice(0, i), ['Dólares', (f) => money(f.dolares), true], ...base.slice(i)] : base;
   return (
     <table className="w-full text-xs">
       <thead className="sticky top-0 bg-surface-1 text-content-3">
-        <tr>{COLUMNAS[vista].map(([t, , derecha]) => <th key={t} scope="col" className={`px-2 py-1.5 font-medium ${derecha ? 'text-right' : 'text-left'}`}>{t}</th>)}</tr>
+        <tr>{columnas.map(([t, , derecha]) => <th key={t} scope="col" className={`px-2 py-1.5 font-medium ${derecha ? 'text-right' : 'text-left'}`}>{t}</th>)}</tr>
       </thead>
       <tbody>
         {filas.map((f, i) => (
-          <tr key={i} className="border-t border-line text-content-1">{COLUMNAS[vista].map(([t, valor, derecha]) => <td key={t} className={`px-2 py-1 ${derecha ? 'text-right' : ''}`}>{valor(f)}</td>)}</tr>
+          <tr key={i} className="border-t border-line text-content-1">{columnas.map(([t, valor, derecha]) => <td key={t} className={`px-2 py-1 ${derecha ? 'text-right' : ''}`}>{valor(f)}</td>)}</tr>
         ))}
       </tbody>
     </table>
@@ -93,20 +97,20 @@ export function ReportesCaja() {
       </div>
       {datos ? (
         <div className="grid grid-cols-6 gap-2 border-b border-line px-3 py-2 text-xs">
-          {([['Efectivo', money(datos.resumen.efectivo)], ['Débito', money(datos.resumen.debito)], ['Crédito', money(datos.resumen.credito)], ['Transferencia', money(datos.resumen.transferencia)], ['Total vendido', money(datos.resumen.total)], ['Tickets', datos.resumen.tickets]] as const).map(([t, v]) => (
+          {([['Efectivo', money(datos.resumen.efectivo)], ['Débito', money(datos.resumen.debito)], ['Crédito', money(datos.resumen.credito)], ['Transferencia', money(datos.resumen.transferencia)], ...(datos.resumen.dolares ? [['Dólares (en pesos)', money(datos.resumen.dolares)]] : []), ['Total vendido', money(datos.resumen.total)], ['Tickets', datos.resumen.tickets]] as Array<[string, ReactNode]>).map(([t, v]) => (
             <div key={t}><div className="text-content-3">{t}</div><div className="text-sm font-semibold text-content-1">{v}</div></div>
           ))}
         </div>
       ) : null}
       {error ? <div role="alert" className="m-2 rounded-lg border border-danger px-3 py-2 text-xs text-danger">{error}</div> : null}
       <div className="min-h-0 flex-1 overflow-auto">
-        {cargando ? <p className="p-4 text-xs text-content-2">Cargando…</p> : filas.length ? <Tabla vista={vista} filas={filas} /> : <p className="p-6 text-center text-xs text-content-2">Sin datos en el periodo.</p>}
+        {cargando ? <p className="p-4 text-xs text-content-2">Cargando…</p> : filas.length ? <Tabla vista={vista} filas={filas} conDolares={!!datos?.resumen?.dolares} /> : <p className="p-6 text-center text-xs text-content-2">Sin datos en el periodo.</p>}
       </div>
       {imprimir && datos ? (
         <Impresion formato="carta" onFin={() => setImprimir(false)}>
           <img src="/marca/logo-estia-systems.png" alt="ESTIA Systems" className="imp-logo" />
           <div className="imp-centro imp-negrita imp-titulo">Reporte de caja · {formatoDiaYmd(desde)} a {formatoDiaYmd(hasta)}</div>
-          {VISTAS.filter(([v]) => (datos[v] ?? []).length).map(([v, n]) => (<div key={v}><div className="imp-seccion">{n}</div><Tabla vista={v} filas={datos[v]} /></div>))}
+          {VISTAS.filter(([v]) => (datos[v] ?? []).length).map(([v, n]) => (<div key={v}><div className="imp-seccion">{n}</div><Tabla vista={v} filas={datos[v]} conDolares={!!datos.resumen?.dolares} /></div>))}
           <div className="imp-centro imp-pie">Documento interno sin validez fiscal</div>
         </Impresion>
       ) : null}

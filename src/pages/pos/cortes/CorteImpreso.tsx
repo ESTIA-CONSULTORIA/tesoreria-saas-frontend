@@ -49,8 +49,16 @@ export function CorteImpreso({ d }: { d: DetalleCorte }) {
           {d.declarado && d.diferencias ? <><Fila a="Declarado" b={money(d.declarado[k])} /><Fila a="Diferencia" b={`${conSigno(d.diferencias[k])} ${etiquetaDiferencia(d.diferencias[k])}`} /></> : null}
         </div>
       ))}
-      <Fila a="Total esperado" b={money(d.esperado.total)} />
-      {d.declarado && d.diferencias ? <><Fila a="Total declarado" b={money(d.declarado.total)} /><div className="imp-negrita"><Fila a="DIFERENCIA TOTAL" b={`${conSigno(d.diferencias.total)} ${etiquetaDiferencia(d.diferencias.total)}`} /></div></> : <div>Sin precorte declarado.</div>}
+      {d.dolares ? (
+        <div className="imp-bloque">
+          <div className="imp-negrita">Dólares</div>
+          <Fila a="Esperado" b={`US$${d.dolares.esperadoUsd.toFixed(2)} = ${money(d.dolares.esperadoPesos)}`} />
+          {d.dolares.declaradoUsd !== null ? <><Fila a="Declarado" b={`US$${d.dolares.declaradoUsd.toFixed(2)}`} /><Fila a="Diferencia" b={`${conSigno(d.dolares.diferenciaPesos!)} ${etiquetaDiferencia(d.dolares.diferenciaPesos!)}`} /></> : null}
+          <div>{`$${d.dolares.tipoCambio} por dólar · cambio en pesos ${money(d.dolares.cambioEntregado)}`}</div>
+        </div>
+      ) : null}
+      <Fila a="Total esperado" b={money(d.esperado.total + (d.dolares?.esperadoPesos ?? 0))} />
+      {d.declarado && d.diferencias ? <><Fila a="Total declarado" b={money(d.declarado.total + (d.dolares ? d.dolares.esperadoPesos + (d.dolares.diferenciaPesos ?? 0) : 0))} /><div className="imp-negrita"><Fila a="DIFERENCIA TOTAL" b={`${conSigno(d.diferencias.total)} ${etiquetaDiferencia(d.diferencias.total)}`} /></div></> : <div>Sin precorte declarado.</div>}
       <Fila a="Efectivo que debe haber en caja" b={money(d.esperado.efectivoEnCaja)} />
 
       {d.declarado && Object.keys(d.declarado.denominaciones).length > 0 && (
