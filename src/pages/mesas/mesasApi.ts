@@ -16,6 +16,7 @@ export const liteClient: AxiosInstance = axios.create({
 export const erpClient: AxiosInstance = api;
 
 export interface Producto { id: string; name: string; price: number | string; isActive?: boolean; categoryId?: string; tasaIva?: string | null; agotadoEn?: string[] }
+export interface Mesero { id: string; nombre: string; email: string; rol: string }
 export type FormaPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA';
 
 // Ninguna de estas llamadas pasa por la cola offline (enqueueOperation): una cuenta abierta necesita al backend.
@@ -47,6 +48,12 @@ export function mesasApi(c: AxiosInstance) {
     cobrar: async (id: string, body: { formaPago: FormaPago; monto?: number; itemIndexes?: number[]; montoRecibido?: number; cambio?: number; ultimos4Digitos?: string }) =>
       (await c.post(`/pos/sales/${id}/pagos`, body)).data,
     cancelar: async (id: string, motivo: string, supervisorPin?: string) => (await c.put(`/pos/sales/${id}/cancel`, { motivo, ...(supervisorPin ? { supervisorPin } : {}) })).data,
+    // Mover cuentas: ninguna cobra; el servidor pide el PIN cuando la venta cambia de dueño.
+    meseros: async (sucursalId?: string): Promise<Mesero[]> => (await c.get('/pos/cuentas/meseros', { params: sucursalId ? { sucursalId } : undefined })).data,
+    cambiarMesa: async (id: string, body: { tableId: string; supervisorPin?: string }) => (await c.post(`/pos/cuentas/${id}/mesa`, body)).data,
+    traspasar: async (id: string, body: { userId: string; supervisorPin?: string }) => (await c.post(`/pos/cuentas/${id}/mesero`, body)).data,
+    unir: async (id: string, body: { origenId: string; supervisorPin?: string }) => (await c.post(`/pos/cuentas/${id}/unir`, body)).data,
+    separar: async (id: string, body: { itemIndexes: number[]; tableId: string; supervisorPin?: string }) => (await c.post(`/pos/cuentas/${id}/separar`, body)).data,
     // Alta mínima de áreas y mesas
     crearArea: async (b: { name: string; branchId: string }) => (await c.post('/pos/areas', b)).data,
     editarArea: async (id: string, b: { name?: string; isActive?: boolean }) => (await c.put(`/pos/areas/${id}`, b)).data,

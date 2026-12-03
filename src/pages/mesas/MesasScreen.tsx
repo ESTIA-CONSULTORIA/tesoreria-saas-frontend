@@ -214,6 +214,8 @@ export default function MesasScreen({ client, tenantId, sucursalId, usuario, pue
           key={mesaActual.id + (cuentaDeMesa(cuentas, mesaActual.id)?.id ?? '')}
           mesa={mesaActual}
           cuenta={cuentaDeMesa(cuentas, mesaActual.id)}
+          areas={areas}
+          cuentas={cuentas}
           productos={productos}
           politicas={politicas}
           api={api}

@@ -729,6 +729,60 @@ async function main() {
       await page.screenshot({ path: 'test-resultados/config-ticket.png' });
       sinErrores(page);
     });
+    // ───────── Mesas: cambiar de mesa, separar y unir (gerente) ─────────
+    await paso('Mesas: cambiar de mesa, separar un renglón y volver a unir; el total no cambia', async () => {
+      const p = page;
+      const req = p.context().request;
+      const admin = await browser.newContext();
+      await admin.request.post(`${API}/api/v1/auth/login`, { data: { email: 'admin@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': '10.99.0.32' } });
+      const yo = (await (await admin.request.get(`${API}/api/v1/auth/me`)).json());
+      const tenant = (yo.user ?? yo).tenantId;
+      const g = await (await req.get(`${API}/api/v1/auth/me`)).json();
+      const yoG = g.user ?? g;
+      const sucursalId = yoG.branchId ?? await p.evaluate(() => localStorage.getItem('user_branch_id'));
+      if (!sucursalId) throw new Error('gerente sin sucursal: ' + JSON.stringify(yoG));
+      const ok = async (r, que) => { if (!r.ok()) throw new Error(que + ' ' + r.status() + ' ' + (await r.text()).slice(0, 200)); return r.json(); };
+      await ok(await admin.request.put(`${API}/api/v1/tenant-settings/${tenant}`, { data: { posCapabilities: { mesas_cuenta_abierta: true } } }), 'activar mesas');
+      const area = await ok(await admin.request.post(`${API}/api/v1/pos/areas`, { data: { name: 'Salón clics', branchId: sucursalId } }), 'área');
+      const mesas = [];
+      for (const number of [91, 92]) mesas.push(await ok(await admin.request.post(`${API}/api/v1/pos/tables`, { data: { number, capacity: 4, areaId: area.id, branchId: sucursalId } }), 'mesa'));
+      await req.post(`${API}/api/v1/pos/shifts`, { data: { sucursalId, fondoInicial: 100, cajero: yoG.id } });
+      const prods = await ok(await req.get(`${API}/api/v1/pos/products`), 'productos');
+      const lista = Array.isArray(prods) ? prods : prods.data;
+      const items = ['Platillo A', 'Bebida C'].map((n) => ({ productoId: lista.find((x) => x.name === n).id, cantidad: 1 }));
+      const cuenta = await ok(await req.post(`${API}/api/v1/pos/sales`, { data: { sucursalId, tableId: mesas[0].id, items, total: 0, cajero: 'g' } }), 'abrir cuenta');
+      await admin.close();
+      await p.goto(`${WEB}/mesas`);
+      const mesa = (n) => p.getByRole('button', { name: new RegExp('^' + n) });
+      const mover = async () => { await p.getByRole('button', { name: 'Mover / unir' }).click(); return p.getByRole('dialog').last(); };
+      const abiertas = async () => ok(await req.get(`${API}/api/v1/pos/sales/cuentas-abiertas?sucursalId=${sucursalId}`), 'cuentas');
+      await mesa(91).click();
+      let d = await mover();
+      await d.getByLabel('Mesa libre').selectOption(mesas[1].id);
+      await axe(p, 'Mover cuenta de mesa');
+      await p.screenshot({ path: 'test-resultados/mesas-mover.png' });
+      await d.getByRole('button', { name: 'Cambiar de mesa' }).click();
+      await d.waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+      await mesa(92).getByText('Ocupada').waitFor({ timeout: 15000 });
+      await mesa(92).click();
+      d = await mover();
+      await d.getByRole('button', { name: 'Separar', exact: true }).click();
+      await d.getByRole('checkbox').first().check();
+      await d.getByLabel('Mesa libre').selectOption(mesas[0].id);
+      await d.getByRole('button', { name: 'Separar cuenta' }).click();
+      await mesa(91).getByText('Ocupada').waitFor({ timeout: 15000 });
+      if ((await abiertas()).filter((c) => mesas.some((m) => m.id === c.tableId)).length !== 2) throw new Error('no quedaron dos cuentas');
+      await mesa(92).click();
+      d = await mover();
+      await d.getByRole('button', { name: 'Unir', exact: true }).click();
+      const otra = (await abiertas()).find((c) => c.tableId === mesas[0].id);
+      await d.getByLabel('Cuenta que se suma a esta').selectOption(otra.id);
+      await d.getByRole('button', { name: 'Unir cuentas' }).click();
+      await mesa(91).getByText('Libre').waitFor({ timeout: 15000 });
+      const fin = (await abiertas()).filter((c) => mesas.some((m) => m.id === c.tableId));
+      if (fin.length !== 1 || Number(fin[0].total) !== Number(cuenta.total)) throw new Error('total ' + JSON.stringify(fin.map((c) => c.total)) + ' vs ' + cuenta.total);
+      sinErrores(p);
+    });
     await page.context().close();
 
     // ───────── Propina en el cobro, reportes del negocio y avisos al dueño ─────────
@@ -1110,6 +1164,7 @@ async function main() {
       });
       await page.context().close();
     }
+
   } finally {
     // ───────── Contador: solo consulta. En ninguna pantalla ni pestaña de esos módulos hay botones para capturar o borrar ─────────
     await paso('Contador: sin botones de escritura en RH, Costos, Compras, Tesorería y Bancos (1366x768)', async () => {

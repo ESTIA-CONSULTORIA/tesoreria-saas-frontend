@@ -11,9 +11,11 @@ import { ModalFooter } from '../../core/components/ModalFooter';
 import { CobroModal } from '../../core/components/cobro/CobroModal';
 import type { ClaveForma } from '../../core/components/cobro/reglasCobro';
 import type { FormaPago, MesasApi, Producto } from './mesasApi';
+import MoverCuenta from './MoverCuenta';
+import { ROLES_MUEVEN } from './moverLogic';
 import {
   accionesVisibles, construirItem, desgloseIva, dinero, etiquetaIva, indicesPorCobrar, itemsVivos, mensajeError,
-  type Cuenta, type ItemCuenta, type Mesa, type PoliticasMesas,
+  type Cuenta, type ItemCuenta, type Mesa, type PoliticasMesas, type Area,
 } from './mesasLogic';
 
 // Panel de una mesa: abrir cuenta (mesa libre) o trabajar la cuenta abierta (agregar y quitar ítems, cobrar,
@@ -22,6 +24,8 @@ import {
 interface Props {
   mesa: Mesa;
   cuenta: Cuenta | undefined;
+  areas: Area[];
+  cuentas: Cuenta[];
   productos: Producto[];
   politicas: PoliticasMesas | null;
   api: MesasApi;
@@ -38,7 +42,7 @@ const FORMAS: Array<{ v: FormaPago; l: string }> = [
 ];
 type Modo = 'completo' | 'parcial' | 'items';
 
-export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, sucursalId, usuario, nombreMesero, onCambio, onCerrar }: Props) {
+export default function PanelCuenta({ mesa, cuenta, areas, cuentas, productos, politicas, api, sucursalId, usuario, nombreMesero, onCambio, onCerrar }: Props) {
   const [carrito, setCarrito] = useState<ItemCuenta[]>([]);
   // IVA del negocio: la tasa de cada producto (o la del negocio) y si los precios ya lo incluyen. Es solo la vista previa;
   // el servidor fija precio, IVA y total de la cuenta.
@@ -58,6 +62,7 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [pinCancelar, setPinCancelar] = useState('');
+  const [moviendo, setMoviendo] = useState(false);
 
   const acc = accionesVisibles(politicas, cuenta ?? null);
   const visibles = useMemo(
@@ -230,6 +235,11 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
                     Dividir
                   </Boton>
                 )}
+                {ROLES_MUEVEN.includes(politicas?.rol ?? '') && (
+                  <Boton variante="secundario" tamano="lg" confirma={false} disabled={ocupado} onClick={() => setMoviendo(true)}>
+                    Mover / unir
+                  </Boton>
+                )}
                 {acc.cancelar && (
                   <Boton variante="peligro" tamano="lg" confirma={false} disabled={ocupado} onClick={() => setCancelando(true)}>
                     Cancelar cuenta
@@ -344,6 +354,11 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
             procesando={ocupado}
             motivoBloqueo={motivoTarjeta ?? (modo === 'parcial' && !(montoNum > 0) ? 'Escribe el monto a cobrar' : modo === 'items' && sel.length === 0 ? 'Elige al menos un ítem' : null)}
           />
+        )}
+
+        {moviendo && cuenta && (
+          <MoverCuenta mesa={mesa} cuenta={cuenta} areas={areas} cuentas={cuentas} api={api} sucursalId={sucursalId} onCambio={onCambio}
+            onCerrar={() => setMoviendo(false)} onHecho={() => { setMoviendo(false); onCerrar(); }} />
         )}
 
         {cancelando && cuenta && (
