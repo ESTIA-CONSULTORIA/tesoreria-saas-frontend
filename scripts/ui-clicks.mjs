@@ -224,10 +224,28 @@ async function main() {
       sinErrores(page);
     });
     await page.setViewportSize({ width: 1366, height: 768 });
-    await abrir('/reports', /Reportes a la medida/, 'Reportes a la medida', async () => {
+    await abrir('/reports', /Favoritos y fijados/, 'Centro de reportes: tarjetas por categoría, buscador con Enter, favorito, Excel y sin scroll de página', async () => {
       await page.getByText(/Activa la IA para usar lenguaje natural/).waitFor({ timeout: 10000 });
-      await page.getByRole('button', { name: 'Generar reporte' }).click();
-      await page.getByText(/Ventas cobradas: Total vendido/).first().waitFor({ timeout: 15000 });
+      await page.getByRole('heading', { name: 'Ventas por hora' }).first().waitFor({ timeout: 15000 });
+      const alto = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      if (alto > 4) throw new Error('la página tiene scroll vertical (' + alto + ' px)');
+      for (const c of ['Caja', 'Propinas', 'Costos e inventario', 'Compras y gastos', 'Personal', 'Mis reportes', 'Finanzas', 'Ventas']) {
+        await page.getByRole('navigation', { name: 'Categorías' }).getByRole('button', { name: new RegExp('^' + c) }).click();
+        await page.getByRole('region', { name: c, exact: true }).waitFor({ timeout: 5000 });
+      }
+      await page.getByRole('button', { name: 'Fijar en favoritos: Ventas por mesero o cajera' }).click();
+      await page.getByRole('region', { name: 'Favoritos y fijados' }).getByRole('link', { name: /Ventas por mesero o cajera/ }).waitFor({ timeout: 5000 });
+      const descarga = page.waitForEvent('download', { timeout: 15000 });
+      await page.getByRole('button', { name: 'Excel de Ventas por mesero o cajera' }).first().click();
+      if (!(await descarga).suggestedFilename().endsWith('.xlsx')) throw new Error('la descarga no es un .xlsx');
+      await axe(page, 'Centro de reportes');
+      await page.screenshot({ path: 'test-resultados/reportes-centro-1366x768.png' });
+      await page.getByRole('searchbox', { name: 'Buscar un reporte' }).fill('propinas por mesero');
+      await page.keyboard.press('Enter');
+      await page.getByRole('heading', { name: 'Generador' }).waitFor({ timeout: 20000 });
+      await page.getByRole('columnheader', { name: /Propina/ }).waitFor({ timeout: 15000 });
+      await page.goto(`${WEB}/reports/finanzas?v=estado-resultados`);
+      await page.getByText('Estado de Resultados Integral').waitFor({ timeout: 20000 });
     });
     await abrir('/settings/fiscal', /Datos fiscales/i, 'Datos fiscales y facturas (aviso sin validez fiscal)', async () => {
       await page.getByRole('tab', { name: /Facturas/ }).click();
@@ -744,6 +762,8 @@ async function main() {
       await page.getByRole('button', { name: 'Excel' }).click();
       if (!(await descarga).suggestedFilename().endsWith('.xlsx')) throw new Error('la descarga no es un .xlsx');
       await page.locator('form[aria-label="Filtros del reporte"] select').first().selectOption('ventas-periodo');
+      await page.getByLabel('Mesero o cajera').waitFor({ timeout: 10000 });
+      await page.getByLabel('Forma de pago').selectOption('EFECTIVO');
       await page.getByLabel('Comparar con el periodo anterior').check();
       await page.getByRole('button', { name: 'Generar' }).click();
       await page.getByText(/Periodo anterior/).waitFor({ timeout: 15000 });
@@ -756,8 +776,7 @@ async function main() {
       await page.getByRole('heading', { name: 'Generador' }).waitFor({ timeout: 20000 });
       const desborde = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
       if (desborde > 4) throw new Error('la página tiene scroll vertical (' + desborde + ' px)');
-      await page.getByRole('button', { name: 'Ventas por mesero con propinas' }).click();
-      await page.getByRole('button', { name: 'Generar', exact: true }).click();
+      await page.getByRole('combobox', { name: 'Abrir' }).selectOption('p:ventas-mesero');
       await page.getByRole('table').first().waitFor({ timeout: 15000 });
       await page.getByLabel('Nombre').fill('Ventas por mesero (clics)');
       await page.getByRole('button', { name: 'Guardar', exact: true }).click();
@@ -771,6 +790,8 @@ async function main() {
       await page.getByLabel(/Correos/).fill('dueno@ejemplo.mx');
       await page.getByRole('button', { name: 'Guardar envío' }).click();
       await page.getByText('Envío programado.').waitFor({ timeout: 10000 });
+      await page.keyboard.press('Escape');
+      await page.getByRole('group', { name: 'Programar envío' }).waitFor({ state: 'hidden', timeout: 5000 });
       await page.getByLabel('Pídelo con tus palabras (IA)').fill('ventas por mesero de la semana pasada con propinas');
       await page.getByRole('button', { name: 'Proponer reporte' }).click();
       await page.getByRole('alert').filter({ hasText: 'Activa la IA' }).waitFor({ timeout: 15000 });
@@ -916,7 +937,14 @@ async function main() {
         await page.getByRole('button', { name: 'Preguntar' }).click();
         await page.getByRole('alert').filter({ hasText: 'Activa la IA' }).waitFor({ timeout: 15000 });
         page.errores.length = 0; // el 503 sin llave es la respuesta esperada
-        await page.getByRole('link', { name: /Reportes del negocio/ }).click();
+        await page.getByRole('link', { name: 'Centro de reportes' }).click();
+        await page.getByRole('region', { name: 'Favoritos y fijados' }).waitFor({ timeout: 20000 });
+        await page.getByRole('heading', { name: 'Ventas por hora' }).first().waitFor({ timeout: 15000 });
+        if (await page.getByRole('button', { name: /^Finanzas/ }).count()) throw new Error('las vistas financieras no deben ofrecerse en el celular');
+        await sinDesbordeLateral('Centro de reportes');
+        await botonesTactiles('Centro de reportes');
+        await page.screenshot({ path: 'test-resultados/reportes-centro-movil.png' });
+        await page.getByRole('link', { name: 'Abrir Ventas por día, semana o mes' }).click();
         await page.getByRole('heading', { name: 'Reportes del negocio' }).waitFor({ timeout: 20000 });
         await page.getByRole('table').first().waitFor({ timeout: 15000 });
         await sinDesbordeLateral('Reportes del negocio');
@@ -942,7 +970,7 @@ async function main() {
         if (!page) continue;
         if (correo.startsWith('cajero')) {
           await paso('Celular: el cajero NO ve lo ejecutivo ni los reportes (el resto del ERP sigue bloqueado)', async () => {
-            for (const ruta of ['/', '/reports/negocio', '/reports/generador', '/dashboard/mis-reportes', '/pos', '/treasury']) {
+            for (const ruta of ['/', '/reports', '/reports/finanzas', '/reports/guardado', '/reports/negocio', '/reports/generador', '/dashboard/mis-reportes', '/pos', '/treasury']) {
               await page.goto(`${WEB}${ruta}`);
               await page.getByText('Acceso restringido en móvil').waitFor({ timeout: 15000 });
             }

@@ -8,7 +8,9 @@ import RolesPage from "./pages/roles/RolesPage";
 import BanksPage from "./pages/banks/BanksPage";
 import MovementsPage from "./pages/movements/MovementsPage";
 import TransfersPage from "./pages/transfers/TransfersPage";
-import ReportsPage from "./pages/reports/ReportsPage";
+import CentroReportesPage from "./pages/reports/CentroReportesPage";
+const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
+const ReporteGuardadoPage = lazy(() => import("./pages/reports/ReporteGuardadoPage"));
 // Pantallas nuevas con gráficas y formularios grandes: se descargan solo al abrirlas (el paquete principal ya está en el límite de la app instalable).
 const ReportesNegocioPage = lazy(() => import("./pages/reports/ReportesNegocioPage"));
 const GeneradorPage = lazy(() => import("./pages/reports/GeneradorPage"));
@@ -257,6 +259,8 @@ function App() {
         <PuertaPin>
           <Suspense fallback={<p style={{ padding: 24 }}>Cargando…</p>}>
             <Routes>
+              <Route path="/reports" element={<CentroReportesPage />} />
+              <Route path="/reports/guardado" element={<ReporteGuardadoPage />} />
               <Route path="/reports/negocio" element={<ReportesNegocioPage />} />
               <Route path="/reports/generador" element={<GeneradorPage />} />
               <Route path="/dashboard/mis-reportes" element={<MisReportesPage />} />
@@ -399,7 +403,35 @@ function App() {
         element={
           <ProtectedRoute>
             <ModuloRoute modulo="reportes">
-              <ReportsPage />
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <CentroReportesPage />
+              </RoleRoute>
+            </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/reports/finanzas"
+        element={
+          <ProtectedRoute>
+            <ModuloRoute modulo="reportes">
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <ReportsPage />
+              </RoleRoute>
+            </ModuloRoute>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/reports/guardado"
+        element={
+          <ProtectedRoute>
+            <ModuloRoute modulo="reportes">
+              <RoleRoute roles={['ADMIN', 'GERENTE', 'CONTADOR', 'SOPORTE']}>
+                <ReporteGuardadoPage />
+              </RoleRoute>
             </ModuloRoute>
           </ProtectedRoute>
         }

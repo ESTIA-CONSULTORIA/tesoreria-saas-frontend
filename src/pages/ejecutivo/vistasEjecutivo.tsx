@@ -253,9 +253,8 @@ export function VistaMas({ r, notificaciones, alActivarAvisos }: { r: Resumen; n
       <section className={tarjeta} aria-label="Reportes">
         <h2 className="mb-1 text-sm font-semibold">Reportes</h2>
         <div className="grid gap-2">
-          <Link className={`${boton} flex items-center`} to="/reports/negocio">Reportes del negocio (20)</Link>
+          <Link className={`${boton} flex items-center`} to="/reports">Centro de reportes</Link>
           <Link className={`${boton} flex items-center`} to="/dashboard/mis-reportes">Mis reportes fijados</Link>
-          <Link className={`${boton} flex items-center`} to="/reports/generador">Generador de reportes</Link>
         </div>
       </section>
       <section className={tarjeta} aria-label="Pregúntale a la IA">
