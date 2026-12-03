@@ -252,9 +252,10 @@ export default function PanelCuenta({ mesa, cuenta, productos, politicas, api, s
             />
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
               {visibles.map((p) => (
-                <button key={p.id} className="min-h-[72px] rounded-lg border !border-line !bg-nav p-2 text-left active:bg-tono-slate-800" onClick={() => agregar(p)}>
+                <button key={p.id} disabled={!!p.agotadoEn?.includes(sucursalId ?? '')} className="min-h-[72px] rounded-lg border !border-line !bg-nav p-2 text-left active:bg-tono-slate-800 disabled:cursor-not-allowed disabled:opacity-50" onClick={() => agregar(p)}>
                   <div className="text-sm font-medium leading-tight">{p.name}</div>
                   <div className="text-xs !text-content-3">{dinero(p.price)}</div>
+                  {p.agotadoEn?.includes(sucursalId ?? '') ? <div className="text-xs font-semibold !text-danger">Agotado</div> : null}
                 </button>
               ))}
               {visibles.length === 0 && <p className="col-span-full text-sm !text-content-3">Sin productos.</p>}

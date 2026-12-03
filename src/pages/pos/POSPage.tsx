@@ -24,6 +24,9 @@ import { ComprobanteCaja, type Comprobante } from "./ComprobanteCaja";
 import { SupervisorEnCaja } from "./cortes/SupervisorEnCaja";
 import { puedeAdministrarCatalogo } from "./permisoCatalogo";
 import TableLayout from "./TableLayout";
+import AgotadosModal from "./AgotadosModal";
+import { useAgotados } from "./useAgotados";
+import { idsAgotados, puedeVerBotonAgotados } from "./agotadosLogic";
 import { desgloseTicket, esTasaIva, etiquetaTasa, lineasDeIva, tasaEfectiva, TASAS_IVA, type IvaConfig, type TasaIva, etiquetaIvaUnica } from "../../core/utils/iva";
 import { propsTextoLibre } from "../../core/utils/inputBusqueda";
 import { esFormaTarjeta, ultimos4Validos } from '../../core/utils/tarjeta';
@@ -220,6 +223,10 @@ export default function POSPage() {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [ticket, setTicket] = useState<TicketItem[]>([]);
   const [shift, setShift] = useState<Shift | null>(null);
+  // Productos agotados de la sucursal; se vuelve a pedir al cambiar de turno (ahí se reactivan los que así se marcaron).
+  const agotados = useAgotados(tenantId, user?.branchId || branchId, shift?.id);
+  const agotadosIds = idsAgotados(agotados.lista);
+  const [verAgotados, setVerAgotados] = useState(false);
   const [showSalesHistory, setShowSalesHistory] = useState(false);
   const [showTema, setShowTema] = useState(false);
   const [salesHistory, setSalesHistory] = useState<Sale[]>([]);
@@ -1152,6 +1159,7 @@ export default function POSPage() {
   }
 
   function addToTicket(product: Product) {
+    if (agotadosIds.has(product.id)) return;
     const existingItem = ticket.find((item) => item.productoId === product.id);
     if (existingItem) {
       updateQuantity(product.id, existingItem.cantidad + 1);
@@ -2095,6 +2103,10 @@ export default function POSPage() {
           </header>
 
           {showTema && <ModalTema onClose={() => setShowTema(false)} />}
+          {verAgotados && (
+            <AgotadosModal productos={products} agotados={agotados.lista} sucursalId={user?.branchId || branchId || ""} rol={user?.roleCode}
+              onCambio={agotados.recargar} onClose={() => setVerAgotados(false)} />
+          )}
 
           {/* RESTAURANT: tabla selector overlay */}
           {isRestaurant && shift && showTableSelect && (
@@ -2149,6 +2161,11 @@ export default function POSPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg border !border-line !bg-surface-1 !text-content-1"
                 />
+                {agotados.disponible && puedeVerBotonAgotados(user?.roleCode) && (
+                  <button type="button" onClick={() => setVerAgotados(true)} className="rounded !bg-surface-2 px-3 py-1.5 text-xs !text-content-1">
+                    Agotados{agotadosIds.size ? ` (${agotadosIds.size})` : ""}
+                  </button>
+                )}
                 <p className="text-[12px] !text-content-3" aria-label="Atajos de teclado">
                   <kbd className="font-sans">F2</kbd> Buscar producto · <kbd className="font-sans">F4</kbd> Cobrar · <kbd className="font-sans">Esc</kbd> Limpiar búsqueda
                 </p>
@@ -2195,7 +2212,8 @@ export default function POSPage() {
                     // puede tener insumos que ya quedaron en déficit de antes — deben
                     // seguir bloqueados, no solo los que están en exactamente 0.
                     const isOutOfStock = product.stock !== null && product.stock !== undefined && product.stock <= 0;
-                    const isBlocked = stockPolicy === 'BLOQUEAR' && isOutOfStock;
+                    const marcadoAgotado = agotadosIds.has(product.id);
+                    const isBlocked = marcadoAgotado || (stockPolicy === 'BLOQUEAR' && isOutOfStock);
                     return (
                     <button
                       key={product.id}
@@ -2216,7 +2234,8 @@ export default function POSPage() {
                       </div>
                       <p className="iso-hex-nombre font-medium text-xs line-clamp-2 h-8 overflow-hidden">{product.name}</p>
                       <p className="iso-numero !text-ok font-bold text-sm">${product.price.toFixed(2)}</p>
-                      {product.stock !== null && product.stock !== undefined && (
+                      {marcadoAgotado && <span className="absolute top-1 left-1 rounded !bg-danger-solid px-1.5 py-0.5 text-[12px] font-bold !text-on-solid">AGOTADO</span>}
+                      {!marcadoAgotado && product.stock !== null && product.stock !== undefined && (
                         <div className={`iso-stock absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[12px] font-bold ${
                           product.stock <= 0
                             ? '!bg-danger-solid !text-on-solid'

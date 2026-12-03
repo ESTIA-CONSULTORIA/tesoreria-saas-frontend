@@ -336,6 +336,28 @@ async function main() {
       await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
       sinErrores(page);
     });
+    await paso('Cajera: marca un producto agotado con el PIN del supervisor, queda bloqueado y se reactiva', async () => {
+      await page.getByRole('button', { name: /^Agotados/ }).click();
+      const d = page.getByRole('dialog');
+      await d.getByRole('button', { name: 'Marcar agotado Platillo B' }).click();
+      await d.getByText('El supervisor debe teclear su PIN.').waitFor({ timeout: 10000 });
+      await d.getByLabel('PIN del supervisor').fill('482915');
+      await d.getByRole('button', { name: 'Marcar agotado Platillo B' }).click();
+      await d.getByRole('button', { name: 'Reactivar Platillo B' }).waitFor({ timeout: 10000 });
+      await axe(page, 'Productos agotados');
+      await d.getByRole('button', { name: 'Cerrar', exact: true }).click();
+      const boton = page.locator('button', { hasText: 'Platillo B' }).first();
+      await boton.getByText('AGOTADO').waitFor({ timeout: 10000 });
+      if (!(await boton.isDisabled())) throw new Error('el producto agotado se puede tocar');
+      await page.screenshot({ path: 'test-resultados/pos-agotado.png' });
+      await page.getByRole('button', { name: 'Agotados (1)', exact: true }).click();
+      await d.getByLabel('PIN del supervisor').fill('482915');
+      await d.getByRole('button', { name: 'Reactivar Platillo B' }).click();
+      await d.getByRole('button', { name: 'Marcar agotado Platillo B' }).waitFor({ timeout: 10000 });
+      await d.getByRole('button', { name: 'Cerrar', exact: true }).click();
+      if (await boton.isDisabled()) throw new Error('no volvió a la venta');
+      sinErrores(page);
+    });
     const venderConDescuento = async (conPin) => {
       await page.getByText('Platillo B').first().click();
       await page.getByRole('button', { name: 'Descuento', exact: true }).click();

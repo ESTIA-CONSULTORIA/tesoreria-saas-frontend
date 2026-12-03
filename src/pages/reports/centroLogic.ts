@@ -13,7 +13,7 @@ export interface Tarjeta {
 
 const CATEGORIA_NEGOCIO: Record<string, Categoria> = {
   autorizaciones: 'Caja', 'caja-movimientos': 'Caja', 'cortes-periodo': 'Caja', propinas: 'Propinas', 'pagos-propinas': 'Propinas',
-  utilidad: 'Costos e inventario', 'food-cost': 'Costos e inventario', 'insumos-consumidos': 'Costos e inventario', 'variacion-costos': 'Costos e inventario',
+  utilidad: 'Costos e inventario', 'productos-agotados': 'Costos e inventario', 'food-cost': 'Costos e inventario', 'insumos-consumidos': 'Costos e inventario', 'variacion-costos': 'Costos e inventario',
   balance: 'Compras y gastos', 'tiempos-cocina': 'Personal', asistencia: 'Personal',
 };
 const CATEGORIA_PLANTILLA: Record<string, Categoria> = {
