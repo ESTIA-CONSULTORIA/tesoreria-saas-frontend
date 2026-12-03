@@ -15,7 +15,7 @@ export const liteClient: AxiosInstance = axios.create({
 });
 export const erpClient: AxiosInstance = api;
 
-export interface Producto { id: string; name: string; price: number | string; isActive?: boolean; categoryId?: string; tasaIva?: string | null }
+export interface Producto { id: string; name: string; price: number | string; isActive?: boolean; categoryId?: string; tasaIva?: string | null; agotadoEn?: string[] }
 export type FormaPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA';
 
 // Ninguna de estas llamadas pasa por la cola offline (enqueueOperation): una cuenta abierta necesita al backend.
@@ -35,8 +35,10 @@ export function mesasApi(c: AxiosInstance) {
       return Array.isArray(r.data) ? r.data : [];
     },
     productos: async (): Promise<Producto[]> => {
-      const r = await c.get('/pos/products');
-      return (Array.isArray(r.data) ? r.data : []).filter((p: Producto) => p.isActive !== false);
+      const [r, a] = await Promise.all([c.get('/pos/products'), c.get('/pos/agotados').catch(() => ({ data: null }))]);
+      const agotados = new Set<string>((Array.isArray(a.data?.agotados) ? a.data.agotados : []).map((x: { productoId: string; sucursalId: string }) => `${x.sucursalId}:${x.productoId}`));
+      return (Array.isArray(r.data) ? r.data : []).filter((p: Producto) => p.isActive !== false)
+        .map((p: Producto) => ({ ...p, agotadoEn: [...agotados].filter((k) => k.endsWith(`:${p.id}`)).map((k) => k.split(':')[0]) }));
     },
     abrirCuenta: async (p: { tableId: string; sucursalId: string; items: ItemCuenta[]; total: number; cajero: string }): Promise<Cuenta> =>
       (await c.post('/pos/sales', { items: p.items, subtotal: p.total, descuento: 0, impuestos: 0, total: p.total, cajero: p.cajero, sucursalId: p.sucursalId, tableId: p.tableId })).data,
