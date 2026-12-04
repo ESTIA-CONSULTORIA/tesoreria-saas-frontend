@@ -241,13 +241,20 @@ export default function GestionClientes() {
     setLoadingModules(false);
   };
 
+  // Si el servidor rechaza el cambio se dice por qué: antes el botón se quedaba sin hacer nada.
+  const [errorModulo, setErrorModulo] = useState('');
   const toggleModule = async (tenantId: string, moduleCode: string, isActive: boolean) => {
-    if (isActive) {
-      await api.delete(`/modules/tenant/${tenantId}/${moduleCode}`);
-      setTenantModules(prev => prev.filter(m => m !== moduleCode));
-    } else {
-      await api.post(`/modules/tenant/${tenantId}/activate`, { moduleCode, source: 'manual_support' });
-      setTenantModules(prev => [...prev, moduleCode]);
+    setErrorModulo('');
+    try {
+      if (isActive) {
+        await api.delete(`/modules/tenant/${tenantId}/${moduleCode}`);
+        setTenantModules(prev => prev.filter(m => m !== moduleCode));
+      } else {
+        await api.post(`/modules/tenant/${tenantId}/activate`, { moduleCode, source: 'manual_support' });
+        setTenantModules(prev => [...prev, moduleCode]);
+      }
+    } catch (err: any) {
+      setErrorModulo(err.response?.data?.message || 'No se pudo cambiar el módulo.');
     }
   };
 
@@ -564,6 +571,7 @@ export default function GestionClientes() {
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>Cargando...</div>
                   ) : (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {errorModulo && <p role="alert" style={{ width: '100%', fontSize: 12, color: 'rgb(var(--danger))' }}>{errorModulo}</p>}
                       {allModules.map(m => {
                         const isActive = tenantModules.includes(m.code);
                         return (
@@ -971,6 +979,7 @@ export default function GestionClientes() {
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>Cargando...</div>
                   ) : (
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {errorModulo && <p role="alert" style={{ width: '100%', fontSize: 12, color: 'rgb(var(--danger))' }}>{errorModulo}</p>}
                       {allModules.map(m => {
                         const isActive = tenantModules.includes(m.code);
                         return (

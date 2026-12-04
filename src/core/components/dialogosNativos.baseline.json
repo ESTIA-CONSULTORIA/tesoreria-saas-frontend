@@ -1,6 +1,5 @@
 {
  "core/pwa/UpdatePrompt.tsx": 1,
- "pages/administration/ActiveSessionsPage.tsx": 2,
  "pages/hr/HRPage.tsx": 7,
  "pages/integrations/IntegrationsPage.tsx": 3,
  "pages/ocr/OCRPage.tsx": 1,
