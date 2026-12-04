@@ -812,13 +812,6 @@ export default function TreasuryPage() {
           {activeTab === "cxp" && (
             <div className="space-y-6">
               <div className="flex gap-4 border-b" style={{ borderColor: '#2D2D2D' }}>
-                <button className="px-4 py-2 font-medium transition-colors text-sm" style={{
-                  color: '#C0C0C0',
-                  borderBottom: '2px solid #C0C0C0',
-                  backgroundColor: 'transparent',
-                }}>
-                  Facturas pendientes de pago
-                </button>
                 <button 
                   onClick={() => setShowScheduledPayments(!showScheduledPayments)}
                   className="px-4 py-2 font-medium transition-colors text-sm"

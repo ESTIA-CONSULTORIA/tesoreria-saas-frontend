@@ -11,6 +11,7 @@ import SelectorNegocio from "./SelectorNegocio";
 import EtiquetaCampo from "./EtiquetaCampo";
 import { agruparEmpresas, type NegocioLista } from "./empresasPorNegocio";
 import { etiquetaContexto } from "./etiquetaContexto";
+import { agruparNav, claveActivaLateral, esDisenoNuevo, pestanasLaterales } from "./navLateral";
 import { leerNegocioActivo } from "../api/negocioActivo";
 
 // Espacio entre módulos de la barra principal (compacto, para que quepan más a 1366 px).
@@ -384,6 +385,19 @@ export default function TopBar() {
   const visibleNav = esCajero
     ? [NAV.find(m => m.key === 'pos')!, { label: 'Portal del empleado', key: 'rh' as ModKey, path: '/employee', modulo: 'rh' }]
     : NAV.filter(m => modAccess[m.key]);
+  // ── Marco nuevo: barra lateral fija. Mismos permisos; solo cambia la presentación (ver navLateral.ts para volver atrás). ──
+  const lateral = esDisenoNuevo(import.meta.env.VITE_DISENO_ANTERIOR, localStorage.getItem('ui_diseno_anterior'));
+  const aEmp = useModuloVisible('empresas');
+  const aSuc = useModuloVisible('sucursales');
+  const aUsu = useModuloVisible('usuarios');
+  const [plegada, setPlegada] = useState(() => localStorage.getItem('ui_lateral_plegada') === '1');
+  useLayoutEffect(() => {
+    if (!lateral) return;
+    document.documentElement.setAttribute('data-nav', plegada ? 'plegada' : 'abierta');
+    return () => document.documentElement.removeAttribute('data-nav');
+  }, [lateral, plegada]);
+  const alternarLateral = () => { setPlegada((v) => { localStorage.setItem('ui_lateral_plegada', v ? '0' : '1'); return !v; }); };
+
   const operationalModules: ModKey[] = ['rh', 'tesoreria', 'pos', 'compras', 'reportes', 'integraciones', 'corte_retroactivo', 'costos', 'membresias'];
 
   const dashboardSubItems = (modulosActivos?.includes('empresas') || modulosActivos?.includes('sucursales') || modulosActivos?.includes('usuarios'))
@@ -410,6 +424,18 @@ export default function TopBar() {
     : activeKey === 'pos' ? posSubItems
     : activeKey === 'auditoria' ? itemsConfiguracion(user?.roleCode).filter((i) => i.path !== PATH_DATOS_FISCALES || aSat)
     : activeKey ? (SUBNAV[activeKey] || []) : [];
+
+  const navLateral: { key: string; label: string; path: string }[] = esCajero
+    ? visibleNav
+    : [
+        ...visibleNav,
+        ...(aEmp ? [{ key: 'empresas', label: 'Empresas', path: '/companies' }] : []),
+        ...(aSuc ? [{ key: 'sucursales', label: 'Sucursales', path: '/branches' }] : []),
+        ...(aUsu ? [{ key: 'usuarios', label: 'Usuarios', path: '/users' }] : []),
+      ];
+  const claveLateral = claveActivaLateral(loc.pathname, activeKey);
+  const pestanasModulo = lateral ? pestanasLaterales(claveLateral, subItems) : subItems;
+  const tituloPantalla = navLateral.find((m) => m.key === claveLateral)?.label ?? '';
 
   // ── Barra de módulos: lo que no cabe va al menú «Más» ──
   const navRef = useRef<HTMLElement>(null);
@@ -540,16 +566,52 @@ export default function TopBar() {
   const hoverOn  = (el: HTMLElement, col: string) => { el.style.color = col; };
   const hoverOff = (el: HTMLElement, col: string) => { el.style.color = col; };
 
+  const iconos: Record<string, React.ReactNode> = { ...IC, empresas: IC.centro_soluciones, sucursales: IC.pos, usuarios: IC.rh };
+
   return (
     <>
+      {lateral && (
+        <aside className="lateral" aria-label="Navegación principal">
+          <div className="lateral-marca">
+            <span>ESTIA ERP</span>
+            <button type="button" className="boton-plano" onClick={alternarLateral} aria-label={plegada ? 'Mostrar nombres del menú' : 'Contraer el menú'} aria-expanded={!plegada}>{plegada ? '»' : '«'}</button>
+          </div>
+          <nav aria-label="Módulos" className="lateral-lista">
+            {agruparNav(navLateral).map((g) => (
+              <div key={g.titulo || 'inicio'}>
+                {g.titulo && <div className="lateral-grupo">{g.titulo}</div>}
+                {g.items.map((m) => {
+                  const contenido = <>{iconos[m.key]}<span className="lateral-texto">{m.label}</span></>;
+                  if (!activeCompany && operationalModules.includes(m.key as ModKey)) {
+                    return <span key={m.key} className="lateral-item" aria-disabled="true" title={`${m.label}: elige una empresa para usar este módulo`}>{contenido}</span>;
+                  }
+                  return <Link key={m.key} className="lateral-item" title={m.label} aria-current={claveLateral === m.key ? 'page' : undefined} to={m.key === 'auditoria' ? rutaConfiguracion(user?.roleCode) : m.path}>{contenido}</Link>;
+                })}
+              </div>
+            ))}
+          </nav>
+        </aside>
+      )}
+
       {/* ── Main topbar ── */}
-      <div style={{
+      <div className={lateral ? 'cabecera' : undefined} style={lateral ? undefined : {
         height: 52, background: 'rgb(var(--panel))',
         borderBottom: '1px solid rgb(var(--veil) / 0.06)',
         display: 'flex', alignItems: 'center',
         padding: '0 20px', flexShrink: 0,
         position: 'relative', zIndex: 100,
       }}>
+        {lateral ? (
+          <>
+            <span className="cabecera-titulo">{tituloPantalla}</span>
+            {!esCajero && (
+              <button type="button" className="cabecera-buscar" onClick={() => window.dispatchEvent(new Event('estia:buscar'))}>
+                <span>Buscar</span><span className="largo">pantalla o dato</span><kbd>Ctrl K</kbd>
+              </button>
+            )}
+          </>
+        ) : (
+        <>
         {/* Logo */}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 1, marginRight: 28, flexShrink: 0 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: 'rgb(var(--text-soft))', letterSpacing: '0.1em' }}>ESTIA</span>
@@ -605,6 +667,8 @@ export default function TopBar() {
             <span style={estiloItem(false)}>Más<svg width="9" height="9" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
           </div>
         </nav>
+        </>
+        )}
 
         {/* Right section */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, marginLeft: 12 }}>
@@ -754,7 +818,12 @@ export default function TopBar() {
       </div>
 
       {/* ── Subnav ── */}
-      {subItems.length > 0 && (
+      {lateral && pestanasModulo.length > 0 && (
+        <nav aria-label="Secciones del módulo" className="pestanas">
+          {pestanasModulo.map((item) => <Link key={item.path} to={item.path} aria-current={isSubActive(item, loc) ? 'page' : undefined}>{item.label}</Link>)}
+        </nav>
+      )}
+      {!lateral && subItems.length > 0 && (
         <div style={{
           height: 40, background: 'rgb(var(--panel))',
           borderBottom: '1px solid rgb(var(--veil) / 0.05)',

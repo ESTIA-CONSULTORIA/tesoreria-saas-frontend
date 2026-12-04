@@ -6,6 +6,8 @@
 @import './core/theme/compatSolidos.css';
 /* Identidad de la skin ESTIA Isotipo (biseles, rejilla, teclas hexagonales); sin efecto en las demás skins */
 @import './core/theme/isotipo.css';
+/* Marco nuevo (barra lateral) y piezas base */
+@import './core/layout/diseno.css';
 
 @tailwind base;
 @tailwind components;

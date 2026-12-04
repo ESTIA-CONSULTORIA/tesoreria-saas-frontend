@@ -1,0 +1,40 @@
+/* Marco nuevo (barra lateral) y piezas base. Solo tokens de las skins: sin colores fijos. */
+:root { --lateral: 208px; }
+html[data-nav] #root { padding-left: var(--lateral); }
+html[data-nav='plegada'] { --lateral: 60px; }
+html[data-nav] * { font-family: 'Montserrat', 'Inter', system-ui, sans-serif; }
+
+.lateral { position: fixed; inset: 0 auto 0 0; width: var(--lateral); z-index: 40; display: flex; flex-direction: column; background: rgb(var(--panel)) !important; border-right: 1px solid rgb(var(--border)); }
+.lateral-marca { height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px; font-weight: 700; letter-spacing: .1em; font-size: 14px; color: rgb(var(--text-1)); }
+.lateral-lista { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 8px 12px; background: transparent !important; }
+.lateral-lista::-webkit-scrollbar { display: none; }
+.lateral-grupo { padding: 10px 8px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: rgb(var(--text-3)); }
+.lateral-item { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border-radius: 6px; border-left: 3px solid transparent; font-size: 13px; font-weight: 500; text-decoration: none; color: rgb(var(--text-2)); white-space: nowrap; overflow: hidden; }
+.lateral-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.lateral-item:hover { background: rgb(var(--veil) / .06); color: rgb(var(--text-1)); }
+.lateral-item[aria-current='page'] { background: rgb(var(--veil) / .1); border-left-color: rgb(var(--accent)); color: rgb(var(--text-1)); font-weight: 700; }
+.lateral-item[aria-disabled='true'] { opacity: .45; cursor: not-allowed; }
+.lateral-item:focus-visible, .boton-plano:focus-visible, .pestanas a:focus-visible, .pestanas button:focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: -2px; }
+.boton-plano { background: transparent; border: 0; border-radius: 6px; padding: 6px 8px; font-size: 12px; cursor: pointer; color: rgb(var(--text-2)); }
+.boton-plano:hover { background: rgb(var(--veil) / .08); color: rgb(var(--text-1)); }
+html[data-nav='plegada'] .lateral-marca { justify-content: center; padding: 0; }
+html[data-nav='plegada'] .lateral-marca > span, html[data-nav='plegada'] .lateral-texto, html[data-nav='plegada'] .lateral-grupo { display: none; }
+html[data-nav='plegada'] .lateral-item { justify-content: center; padding: 0; }
+
+.cabecera { height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 20px; position: relative; z-index: 30; background: rgb(var(--panel)); border-bottom: 1px solid rgb(var(--border)); }
+.cabecera-titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; color: rgb(var(--text-1)); }
+.cabecera-buscar { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid rgb(var(--border-field)); background: rgb(var(--field)); font-size: 12px; color: rgb(var(--text-2)); cursor: pointer; }
+@media (max-width: 1450px) { .cabecera-buscar .largo { display: none; } }
+
+.pestanas { display: flex; gap: 2px; height: 40px; flex-shrink: 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgb(var(--border)); background: rgb(var(--panel)); }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestanas a, .pestanas button { display: flex; align-items: center; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; color: rgb(var(--text-2)); }
+.pestanas [aria-current='page'], .pestanas [aria-selected='true'] { border-bottom-color: rgb(var(--accent)); color: rgb(var(--text-1)); font-weight: 700; }
+
+/* Tabla con encabezado fijo dentro de su propio panel (la página no se desplaza). */
+.tabla-fija { min-height: 0; overflow: auto; scrollbar-width: none; }
+.tabla-fija::-webkit-scrollbar { display: none; }
+.tabla-fija table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tabla-fija th { position: sticky; top: 0; text-align: left; padding: 8px 12px; }
+.tabla-fija td { padding: 8px 12px; border-top: 1px solid rgb(var(--border)); }
+@media print { .lateral, .cabecera, .pestanas { display: none !important; } html[data-nav] #root { padding-left: 0; } }

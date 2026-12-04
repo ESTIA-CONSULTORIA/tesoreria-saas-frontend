@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TopBar from "./TopBar";
 import { useBrandingStore } from "../store/useBrandingStore";
 import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts";
@@ -14,6 +14,13 @@ export default function MainLayout({ children }: Props) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const { backgroundImage } = useBrandingStore();
+
+  // El botón «Buscar» de la cabecera abre el mismo buscador que Ctrl+K
+  useEffect(() => {
+    const abrir = () => setSearchOpen(true);
+    window.addEventListener('estia:buscar', abrir);
+    return () => window.removeEventListener('estia:buscar', abrir);
+  }, []);
 
   useKeyboardShortcuts([
     { key: "k", ctrl: true, action: () => setSearchOpen(true) },
