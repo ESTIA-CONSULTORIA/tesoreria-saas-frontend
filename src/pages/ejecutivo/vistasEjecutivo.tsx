@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../core/api/api';
-import { dinero, duracion, entero, nombreForma, NOMBRE_ESTADO_TICKET, textoVariacion, type AlertaVista } from './ejecutivoLogic';
+import { dinero, duracion, entero, fechaCorta, nombreForma, NOMBRE_ESTADO_TICKET, textoVariacion, type AlertaVista } from './ejecutivoLogic';
 
 // ── tipos del resumen (los datos salen del servidor, del negocio de la sesión) ──
 export interface Resumen {
@@ -17,21 +17,22 @@ export interface Resumen {
   facturacion: { modo: string; conValidezFiscal: boolean; pedirFacturaDisponible: boolean; facturasHoy: number };
 }
 
-const tarjeta = 'rounded-lg border border-line bg-surface-1 p-3';
+const tarjeta = 'min-w-0 break-words rounded-lg border border-line bg-surface-1 p-3';
 const boton = 'min-h-[44px] rounded-lg border border-line bg-surface-1 px-4 text-sm font-semibold text-content-1 disabled:opacity-60';
 const mensajeDe = (e: unknown, d: string) => { const m = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message; return typeof m === 'string' && m ? m : d; };
 
 function Dato({ titulo, valor, sub }: { titulo: string; valor: string; sub?: string }) {
-  return <div className={tarjeta}><p className="text-xs text-content-3">{titulo}</p><p className="text-xl font-bold tabular-nums text-content-1">{valor}</p>{sub ? <p className="text-xs text-content-3">{sub}</p> : null}</div>;
+  return <div className="min-w-0 break-words rounded-lg border border-line bg-surface-1 px-3 py-2"><p className="text-xs text-content-3">{titulo}</p><p className="text-lg font-bold tabular-nums text-content-1">{valor}</p>{sub ? <p className="text-xs text-content-3">{sub}</p> : null}</div>;
 }
 
 // ───────── HOY ─────────
-export function VistaHoy({ r, alAlertas }: { r: Resumen; alAlertas: () => void }) {
+export function VistaHoy({ r, alAlertas, alCortes }: { r: Resumen; alAlertas: () => void; alCortes: () => void }) {
   const maximo = Math.max(1, ...r.hoy.formasPago.map((f) => f.monto));
   return (
-    <div className="grid gap-3">
-      <p className="text-xs text-content-3">Hoy {r.fecha} · actualizado a las {r.hora}{r.sucursalId ? ` · ${r.sucursales.find((s) => s.id === r.sucursalId)?.name ?? ''}` : ' · todas las sucursales'}</p>
+    <div className="grid grid-cols-1 gap-3">
+      <p className="text-xs text-content-3">Hoy {fechaCorta(r.fecha)} · actualizado a las {r.hora}{r.sucursalId ? ` · ${r.sucursales.find((s) => s.id === r.sucursalId)?.name ?? ''}` : ' · todas las sucursales'}</p>
       {r.alertas.length > 0 ? <button type="button" onClick={alAlertas} className={`${tarjeta} text-left !border-danger`}><span className="font-semibold !text-danger">{r.alertas.length} alerta(s) que piden tu atención</span><span className="block text-xs text-content-3">{r.alertas[0].titulo}</span></button> : null}
+      {r.cortesPendientes.length > 0 ? <button type="button" onClick={alCortes} className={`${tarjeta} min-h-[44px] text-left font-semibold`}>{r.cortesPendientes.length} corte(s) por aprobar →</button> : null}
       <div className="grid grid-cols-2 gap-2">
         <Dato titulo="Ventas netas" valor={dinero(r.hoy.neta)} sub={r.hoy.devoluciones ? `Devoluciones ${dinero(r.hoy.devoluciones)}` : undefined} />
         <Dato titulo="Tickets" valor={entero(r.hoy.tickets)} sub={`Promedio ${dinero(r.hoy.ticketPromedio)}`} />
@@ -40,9 +41,13 @@ export function VistaHoy({ r, alAlertas }: { r: Resumen; alAlertas: () => void }
       </div>
       <section className={tarjeta} aria-label="Comparativos">
         <h2 className="mb-1 text-sm font-semibold">Comparado a esta misma hora</h2>
-        <ul className="grid gap-1">
+        <ul className="grid grid-cols-3 gap-2">
           {r.comparativos.map((c) => { const v = textoVariacion(c.variacionPct); return (
-            <li key={c.clave} className="flex items-baseline justify-between gap-2 text-sm"><span>{c.etiqueta}<span className="block text-xs text-content-3">{c.fecha} · llevaba {dinero(c.ventasHastaAhora)} (día completo {dinero(c.ventasDia)})</span></span><strong className={`whitespace-nowrap ${v.sube === null ? 'text-content-3' : v.sube ? '!text-ok' : '!text-danger'}`}>{v.texto}</strong></li>
+            <li key={c.clave} className="min-w-0" title={`Día completo ${dinero(c.ventasDia)}`}>
+              <p className="text-xs text-content-2">{c.etiqueta}</p>
+              <p className={`${v.sube === null ? 'text-xs text-content-3' : v.sube ? 'text-sm font-bold !text-ok' : 'text-sm font-bold !text-danger'}`}>{v.texto}</p>
+              <p className="text-xs tabular-nums text-content-3">{fechaCorta(c.fecha)} · {dinero(c.ventasHastaAhora)}</p>
+            </li>
           ); })}
         </ul>
       </section>
@@ -67,7 +72,7 @@ export function VistaHoy({ r, alAlertas }: { r: Resumen; alAlertas: () => void }
 // ───────── SUCURSALES ─────────
 export function VistaSucursales({ r, alFiltrar }: { r: Resumen; alFiltrar: (id: string) => void }) {
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {r.sucursales.length > 1 ? (
         <label className="text-xs text-content-3">Ver
           <select className="mt-1 block min-h-[44px] w-full rounded-lg border border-line bg-surface-1 px-2 text-sm text-content-1" value={r.sucursalId ?? ''} onChange={(e) => alFiltrar(e.target.value)}>
@@ -75,7 +80,7 @@ export function VistaSucursales({ r, alFiltrar }: { r: Resumen; alFiltrar: (id: 
           </select>
         </label>
       ) : null}
-      <ol className="grid gap-2" aria-label="Ranking de sucursales">
+      <ol className="grid grid-cols-1 gap-2" aria-label="Ranking de sucursales">
         {r.ranking.map((s, i) => (
           <li key={s.sucursalId} className={tarjeta}>
             <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{i + 1}. {s.nombre}</span><strong className="tabular-nums">{dinero(s.ventas)}</strong></div>
@@ -94,13 +99,13 @@ interface DetalleCorte { folioCorte?: string | null; esperado?: { total: number 
 export function VistaCortes({ r, puedeRevisar, alCambiar }: { r: Resumen; puedeRevisar: boolean; alCambiar: () => void }) {
   const [abierto, setAbierto] = useState<string | null>(null);
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       {r.cortesPendientes.length === 0 ? <p className="text-sm text-content-3">No hay cortes pendientes de revisar. 👌</p> : null}
       {r.cortesPendientes.map((c) => (
         <div key={c.turnoId} className={tarjeta}>
           <button type="button" className="min-h-[44px] w-full text-left" onClick={() => setAbierto(abierto === c.turnoId ? null : c.turnoId)} aria-expanded={abierto === c.turnoId}>
             <span className="flex items-baseline justify-between gap-2"><span className="font-semibold">{c.folio ?? 'Corte'} · {c.cajera}</span><span className={`text-xs ${c.estado === 'CORRECCION' ? '!text-danger' : 'text-content-3'}`}>{c.estado === 'CORRECCION' ? 'En corrección' : 'Por revisar'}</span></span>
-            <span className="block text-xs text-content-3">{c.sucursal} · {c.fecha} · ventas {dinero(c.ventas)}{c.diferenciaTotal !== null ? ` · diferencia ${dinero(c.diferenciaTotal)}` : ''}</span>
+            <span className="block text-xs text-content-3">{c.sucursal} · {fechaCorta(c.fecha)} · ventas {dinero(c.ventas)}{c.diferenciaTotal !== null ? ` · diferencia ${dinero(c.diferenciaTotal)}` : ''}</span>
           </button>
           {abierto === c.turnoId ? <DetalleDeCorte turnoId={c.turnoId} puedeRevisar={puedeRevisar} alCambiar={alCambiar} /> : null}
         </div>
@@ -141,7 +146,7 @@ function DetalleDeCorte({ turnoId, puedeRevisar, alCambiar }: { turnoId: string;
   }
 
   return (
-    <div className="mt-2 grid gap-2 border-t border-line pt-2">
+    <div className="mt-2 grid grid-cols-1 gap-2 border-t border-line pt-2">
       {d ? <p className="text-sm">Esperado {dinero(d.esperado?.total)} · declarado {d.declarado ? dinero(d.declarado.total) : '—'} · diferencia <strong className={d.diferencias && d.diferencias.total < 0 ? '!text-danger' : ''}>{d.diferencias ? dinero(d.diferencias.total) : '—'}</strong></p> : <p className="text-xs text-content-3">Cargando…</p>}
       <div className="max-h-44 overflow-auto rounded border border-line p-2" aria-label="Chat del corte">
         {mensajes.length === 0 ? <p className="text-xs text-content-3">Sin mensajes todavía.</p> : mensajes.map((m) => (
@@ -152,7 +157,7 @@ function DetalleDeCorte({ turnoId, puedeRevisar, alCambiar }: { turnoId: string;
       <div className="flex gap-2"><input aria-label="Mensaje" className="min-h-[44px] flex-1 rounded-lg border border-line bg-surface-1 px-3 text-sm text-content-1" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe un mensaje" /><button type="button" className={boton} disabled={ocupado || !texto.trim()} onClick={() => void enviar()}>Enviar</button></div>
       {puedeRevisar ? (
         pidiendo ? (
-          <div className="grid gap-2"><textarea aria-label="Qué hay que corregir" className="rounded-lg border border-line bg-surface-1 p-2 text-sm text-content-1" rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="¿Qué hay que corregir?" /><div className="flex gap-2"><button type="button" className={`${boton} flex-1`} disabled={ocupado} onClick={() => void revisar('CORRECCION')}>Enviar corrección</button><button type="button" className={boton} onClick={() => setPidiendo(false)}>Cancelar</button></div></div>
+          <div className="grid grid-cols-1 gap-2"><textarea aria-label="Qué hay que corregir" className="rounded-lg border border-line bg-surface-1 p-2 text-sm text-content-1" rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="¿Qué hay que corregir?" /><div className="flex gap-2"><button type="button" className={`${boton} flex-1`} disabled={ocupado} onClick={() => void revisar('CORRECCION')}>Enviar corrección</button><button type="button" className={boton} onClick={() => setPidiendo(false)}>Cancelar</button></div></div>
         ) : <div className="flex gap-2"><button type="button" className={`${boton} flex-1`} disabled={ocupado} onClick={() => void revisar('APROBAR')}>Aprobar</button><button type="button" className={`${boton} flex-1`} disabled={ocupado} onClick={() => setPidiendo(true)}>Pedir corrección</button></div>
       ) : <p className="text-xs text-content-3">Tu rol solo consulta los cortes.</p>}
       {msg ? <p role={msg.ok ? 'status' : 'alert'} className={`text-sm ${msg.ok ? '!text-ok' : '!text-danger'}`}>{msg.t}</p> : null}
@@ -165,7 +170,7 @@ interface Ticket { id: string; folio: string; fecha: string; hora: string; estad
 interface DetalleTicket extends Ticket { items: Array<{ nombre: string; cantidad: number; subtotal: number }>; pagos: Array<{ forma: string; monto: number; propina: number }>; motivoCancelacion: string | null }
 const TIPOS = [['todos', 'Todos'], ['cancelada', 'Cancelados'], ['descuento', 'Con descuento'], ['cortesia', 'Cortesías'], ['devolucion', 'Devoluciones']];
 
-export function VistaTickets({ sucursalId }: { sucursalId: string | null }) {
+export function VistaTickets({ sucursalId, hoy }: { sucursalId: string | null; hoy: string }) {
   const [tipo, setTipo] = useState('todos');
   const [q, setQ] = useState('');
   const [fecha, setFecha] = useState('');
@@ -183,11 +188,11 @@ export function VistaTickets({ sucursalId }: { sucursalId: string | null }) {
 
   if (det) {
     return (
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         <button type="button" className={boton} onClick={() => setDet(null)}>← Volver a la lista</button>
         <div className={tarjeta}>
           <p className="flex items-baseline justify-between"><strong>{det.folio}</strong><span className="text-xs text-content-3">{NOMBRE_ESTADO_TICKET[det.estado] ?? det.estado}</span></p>
-          <p className="text-xs text-content-3">{det.fecha} {det.hora} · {det.sucursal} · atendió {det.atiende}</p>
+          <p className="text-xs text-content-3">{fechaCorta(det.fecha)} {det.hora} · {det.sucursal} · atendió {det.atiende}</p>
           <ul className="mt-2 text-sm">{det.items.map((i, n) => <li key={n} className="flex justify-between gap-2"><span>{i.cantidad} × {i.nombre}</span><span className="tabular-nums">{dinero(i.subtotal)}</span></li>)}</ul>
           <p className="mt-2 flex justify-between border-t border-line pt-1 font-semibold"><span>Total</span><span className="tabular-nums">{dinero(det.total)}</span></p>
           {det.descuento > 0 ? <p className="text-xs text-content-3">Descuento {dinero(det.descuento)}</p> : null}
@@ -199,13 +204,16 @@ export function VistaTickets({ sucursalId }: { sucursalId: string | null }) {
     );
   }
   return (
-    <div className="grid gap-2">
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Tipo de ticket">{TIPOS.map(([k, v]) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)} className={`min-h-[40px] rounded-full border px-3 text-sm ${tipo === k ? 'border-accent font-semibold' : 'border-line'}`}>{v}</button>)}</div>
-      <div className="flex gap-2"><input aria-label="Buscar folio" className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-line bg-surface-1 px-3 text-sm text-content-1" placeholder="Folio" value={q} onChange={(e) => setQ(e.target.value)} /><input aria-label="Fecha" type="date" className="min-h-[44px] rounded-lg border border-line bg-surface-1 px-2 text-sm text-content-1" value={fecha} onChange={(e) => setFecha(e.target.value)} /></div>
+    <div className="grid grid-cols-1 gap-2">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Tipo de ticket">{TIPOS.map(([k, v]) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)} className={`min-h-[44px] rounded-full border px-3 text-sm ${tipo === k ? 'border-accent font-semibold' : 'border-line'}`}>{v}</button>)}</div>
+      <div className="grid grid-cols-2 gap-2">
+        <label className="min-w-0 text-xs text-content-3">Folio<input aria-label="Buscar folio" className="mt-1 block min-h-[44px] w-full min-w-0 rounded-lg border border-line bg-surface-1 px-3 text-sm text-content-1" placeholder="Todos" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="min-w-0 text-xs text-content-3">Fecha<input aria-label="Fecha" type="date" className="mt-1 block min-h-[44px] w-full min-w-0 rounded-lg border border-line bg-surface-1 px-2 text-sm text-content-1" value={fecha || hoy} max={hoy} onChange={(e) => setFecha(e.target.value)} /></label>
+      </div>
       {error ? <p role="alert" className="text-sm !text-danger">{error}</p> : null}
       {lista === null && !error ? <p className="text-sm text-content-3">Cargando…</p> : null}
-      {lista?.length === 0 ? <p className="text-sm text-content-3">No hay tickets con ese filtro (por omisión, los de hoy).</p> : null}
-      <ul className="grid gap-2">
+      {lista?.length === 0 ? <div className={`${tarjeta} py-8 text-center`}><p className="font-semibold">{!fecha || fecha === hoy ? 'Ningún ticket hoy' : `Ningún ticket el ${fechaCorta(fecha)}`}{q || tipo !== 'todos' ? ' con ese filtro' : ''}</p><p className="mt-1 text-sm text-content-3">Cambia la fecha o el filtro de arriba.</p></div> : null}
+      <ul className="grid grid-cols-1 gap-2">
         {(lista ?? []).map((t) => (
           <li key={t.id}><button type="button" onClick={() => void abrir(t.id)} className={`${tarjeta} min-h-[44px] w-full text-left`}>
             <span className="flex items-baseline justify-between gap-2"><span className="font-semibold">{t.folio} · {t.hora}</span><span className="tabular-nums">{dinero(t.total)}</span></span>
@@ -232,7 +240,7 @@ export function VistaMas({ r, notificaciones, alActivarAvisos }: { r: Resumen; n
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <section className={tarjeta} aria-label="Alertas">
         <h2 className="mb-1 text-sm font-semibold">Alertas del negocio</h2>
         {r.alertas.length === 0 ? <p className="text-sm !text-ok">Todo en orden: no hay alertas.</p> : r.alertas.map((a) => <p key={a.clave} className="border-t border-line py-1 text-sm first:border-0"><span className={`mr-1 text-xs font-semibold ${a.severidad === 'alta' ? '!text-danger' : 'text-content-3'}`}>{a.severidad === 'alta' ? 'Urgente' : 'Atención'}</span><strong>{a.titulo}</strong><span className="block text-xs text-content-3">{a.detalle}</span></p>)}
@@ -252,7 +260,7 @@ export function VistaMas({ r, notificaciones, alActivarAvisos }: { r: Resumen; n
       </section>
       <section className={tarjeta} aria-label="Reportes">
         <h2 className="mb-1 text-sm font-semibold">Reportes</h2>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           <Link className={`${boton} flex items-center`} to="/reports">Centro de reportes</Link>
           <Link className={`${boton} flex items-center`} to="/dashboard/mis-reportes">Mis reportes fijados</Link>
         </div>

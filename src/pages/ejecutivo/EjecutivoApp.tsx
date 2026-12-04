@@ -53,10 +53,10 @@ export default function EjecutivoApp() {
       {!r ? (error ? null : <p className="p-3 text-sm text-content-3">Cargando…</p>) : (
         <div className="p-3">
           {error ? <p role="alert" className="mb-2 text-xs !text-danger">{error}</p> : null}
-          {pestana === 'hoy' ? <VistaHoy r={r} alAlertas={() => setPestana('mas')} /> : null}
+          {pestana === 'hoy' ? <VistaHoy r={r} alAlertas={() => setPestana('mas')} alCortes={() => setPestana('cortes')} /> : null}
           {pestana === 'sucursales' ? <VistaSucursales r={r} alFiltrar={setSucursalId} /> : null}
           {pestana === 'cortes' ? <VistaCortes r={r} puedeRevisar={puedeRevisarCortes(user?.roleCode)} alCambiar={() => void cargar()} /> : null}
-          {pestana === 'tickets' ? <VistaTickets sucursalId={r.sucursalId} /> : null}
+          {pestana === 'tickets' ? <VistaTickets sucursalId={r.sucursalId} hoy={r.fecha} /> : null}
           {pestana === 'mas' ? <VistaMas r={r} notificaciones={avisos} alActivarAvisos={() => void activarAvisos()} /> : null}
         </div>
       )}

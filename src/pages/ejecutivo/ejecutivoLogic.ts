@@ -2,9 +2,16 @@
 export const dinero = (n: number | null | undefined) => (Number(n) || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 export const entero = (n: number | null | undefined) => (Number(n) || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 });
 
-/** «▲ 12.5 %», «▼ 3 %» o «sin base» cuando no hay con qué comparar. */
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** «2026-12-02» → «2 dic». Lo que no tenga forma de fecha se muestra tal cual. */
+export function fechaCorta(ymd: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd ?? '');
+  return m && MESES[Number(m[2]) - 1] ? `${Number(m[3])} ${MESES[Number(m[2]) - 1]}` : (ymd ?? '');
+}
+
+/** «▲ 12.5 %», «▼ 3 %» o «sin datos de ese día» cuando no hay con qué comparar. */
 export function textoVariacion(pct: number | null | undefined): { texto: string; sube: boolean | null } {
-  if (pct === null || pct === undefined) return { texto: 'sin base', sube: null };
+  if (pct === null || pct === undefined) return { texto: 'sin datos de ese día', sube: null };
   if (pct === 0) return { texto: '0 %', sube: null };
   return { texto: `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct).toLocaleString('es-MX', { maximumFractionDigits: 1 })} %`, sube: pct > 0 };
 }
