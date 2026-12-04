@@ -179,6 +179,28 @@ export default function GeneradorPage() {
             {puedeCambiar ? <button type="button" className={boton} disabled={ocupado} onClick={() => void borrar(actual)}>Borrar</button> : null}
           </> : null}
         </EncabezadoReportes>
+        {/* Los paneles cuelgan debajo de la barra de acciones aunque esta ocupe dos renglones (no tapan botones). */}
+        {panel && actual ? <div className="relative z-20 h-0">
+            {panel === 'compartir' && actual ? (
+              <fieldset className="absolute right-0 top-0 z-20 flex max-w-[min(34rem,calc(100%-2rem))] flex-wrap items-center gap-3 rounded border border-accent bg-surface-1 p-3 shadow-2xl"><legend className={rotulo}>Quién más puede ver este reporte</legend>
+                {cat.rolesCompartibles.map((r) => <label key={r} className="text-sm"><input type="checkbox" checked={actual.compartidoCon.includes(r)} onChange={(e) => void accion(() => api.put(`/reports/generador/${actual.id}/compartir`, { roles: e.target.checked ? [...actual.compartidoCon, r] : actual.compartidoCon.filter((x) => x !== r) }), 'Compartido actualizado.')} /> {r === 'ADMIN' ? 'Administradores' : r === 'GERENTE' ? 'Gerentes' : 'Contadores'}</label>)}
+                <span className="text-xs text-content-2">La caja nunca ve reportes.</span>
+              </fieldset>
+            ) : null}
+            {panel === 'programar' && actual ? (
+              <div role="group" aria-label="Programar envío" className="absolute right-0 top-0 z-20 grid w-[min(34rem,calc(100%-2rem))] gap-2 rounded border border-accent bg-surface-1 p-3 shadow-2xl md:grid-cols-3">
+                <label className="text-xs text-content-2">Frecuencia<select className={`${campo} mt-1 block w-full`} value={prog.frecuencia} onChange={(e) => setProg({ ...prog, frecuencia: e.target.value })}><option value="diaria">Diaria</option><option value="semanal">Semanal</option><option value="mensual">Mensual</option></select></label>
+                <label className="text-xs text-content-2">Hora (0 a 23)<input type="number" min={0} max={23} className={`${campo} mt-1 block w-full`} value={prog.hora} onChange={(e) => setProg({ ...prog, hora: Number(e.target.value) })} /></label>
+                {prog.frecuencia === 'semanal' ? <label className="text-xs text-content-2">Día<select className={`${campo} mt-1 block w-full`} value={prog.diaSemana} onChange={(e) => setProg({ ...prog, diaSemana: Number(e.target.value) })}>{['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select></label> : null}
+                {prog.frecuencia === 'mensual' ? <label className="text-xs text-content-2">Día del mes (1 a 28)<input type="number" min={1} max={28} className={`${campo} mt-1 block w-full`} value={prog.diaMes} onChange={(e) => setProg({ ...prog, diaMes: Number(e.target.value) })} /></label> : null}
+                <label className="text-xs text-content-2 md:col-span-2">Correos (uno por línea)<textarea className={`${campo} mt-1 block w-full`} rows={2} value={prog.correos} onChange={(e) => setProg({ ...prog, correos: e.target.value })} /></label>
+                <div className="flex items-end gap-2">
+                  <button type="button" className={boton} disabled={ocupado} onClick={() => void accion(() => api.put(`/reports/generador/${actual.id}/programar`, { programacion: { frecuencia: prog.frecuencia, hora: prog.hora, ...(prog.frecuencia === 'semanal' ? { diaSemana: prog.diaSemana } : {}), ...(prog.frecuencia === 'mensual' ? { diaMes: prog.diaMes } : {}), correos: prog.correos.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean) } }), 'Envío programado.')}>Guardar envío</button>
+                  {actual.programacion ? <button type="button" className={boton} disabled={ocupado} onClick={() => void accion(() => api.put(`/reports/generador/${actual.id}/programar`, { programacion: null }), 'Envío cancelado.')}>Cancelar envío</button> : null}
+                </div>
+              </div>
+            ) : null}
+        </div> : null}
 
         <div className="no-imprimir flex flex-wrap items-end gap-2">
           <label className={rotulo}>Abrir
@@ -268,25 +290,6 @@ export default function GeneradorPage() {
             )}
           </div>
 
-            {panel === 'compartir' && actual ? (
-              <fieldset className="absolute right-4 top-12 z-20 flex max-w-[min(34rem,calc(100%-2rem))] flex-wrap items-center gap-3 rounded border border-accent bg-surface-1 p-3 shadow-2xl"><legend className={rotulo}>Quién más puede ver este reporte</legend>
-                {cat.rolesCompartibles.map((r) => <label key={r} className="text-sm"><input type="checkbox" checked={actual.compartidoCon.includes(r)} onChange={(e) => void accion(() => api.put(`/reports/generador/${actual.id}/compartir`, { roles: e.target.checked ? [...actual.compartidoCon, r] : actual.compartidoCon.filter((x) => x !== r) }), 'Compartido actualizado.')} /> {r === 'ADMIN' ? 'Administradores' : r === 'GERENTE' ? 'Gerentes' : 'Contadores'}</label>)}
-                <span className="text-xs text-content-2">La caja nunca ve reportes.</span>
-              </fieldset>
-            ) : null}
-            {panel === 'programar' && actual ? (
-              <div role="group" aria-label="Programar envío" className="absolute right-4 top-12 z-20 grid w-[min(34rem,calc(100%-2rem))] gap-2 rounded border border-accent bg-surface-1 p-3 shadow-2xl md:grid-cols-3">
-                <label className="text-xs text-content-2">Frecuencia<select className={`${campo} mt-1 block w-full`} value={prog.frecuencia} onChange={(e) => setProg({ ...prog, frecuencia: e.target.value })}><option value="diaria">Diaria</option><option value="semanal">Semanal</option><option value="mensual">Mensual</option></select></label>
-                <label className="text-xs text-content-2">Hora (0 a 23)<input type="number" min={0} max={23} className={`${campo} mt-1 block w-full`} value={prog.hora} onChange={(e) => setProg({ ...prog, hora: Number(e.target.value) })} /></label>
-                {prog.frecuencia === 'semanal' ? <label className="text-xs text-content-2">Día<select className={`${campo} mt-1 block w-full`} value={prog.diaSemana} onChange={(e) => setProg({ ...prog, diaSemana: Number(e.target.value) })}>{['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select></label> : null}
-                {prog.frecuencia === 'mensual' ? <label className="text-xs text-content-2">Día del mes (1 a 28)<input type="number" min={1} max={28} className={`${campo} mt-1 block w-full`} value={prog.diaMes} onChange={(e) => setProg({ ...prog, diaMes: Number(e.target.value) })} /></label> : null}
-                <label className="text-xs text-content-2 md:col-span-2">Correos (uno por línea)<textarea className={`${campo} mt-1 block w-full`} rows={2} value={prog.correos} onChange={(e) => setProg({ ...prog, correos: e.target.value })} /></label>
-                <div className="flex items-end gap-2">
-                  <button type="button" className={boton} disabled={ocupado} onClick={() => void accion(() => api.put(`/reports/generador/${actual.id}/programar`, { programacion: { frecuencia: prog.frecuencia, hora: prog.hora, ...(prog.frecuencia === 'semanal' ? { diaSemana: prog.diaSemana } : {}), ...(prog.frecuencia === 'mensual' ? { diaMes: prog.diaMes } : {}), correos: prog.correos.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean) } }), 'Envío programado.')}>Guardar envío</button>
-                  {actual.programacion ? <button type="button" className={boton} disabled={ocupado} onClick={() => void accion(() => api.put(`/reports/generador/${actual.id}/programar`, { programacion: null }), 'Envío cancelado.')}>Cancelar envío</button> : null}
-                </div>
-              </div>
-            ) : null}
         </form>
 
         {msg ? <p role={msg.ok ? 'status' : 'alert'} className={`no-imprimir text-sm ${msg.ok ? '!text-ok' : '!text-danger'}`}>{msg.t}</p> : null}
