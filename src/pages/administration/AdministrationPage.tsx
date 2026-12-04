@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import LogsPage from "./LogsPage";
-import ActiveSessionsPage from "./ActiveSessionsPage";
 import GlobalConfigPage from "./GlobalConfigPage";
 
 interface Tenant {
@@ -14,27 +13,6 @@ interface Tenant {
   plan?: string;
   isActive: boolean;
 }
-
-interface AddonSubscription {
-  id: string;
-  tenantId: string;
-  moduloNombre: string;
-  activoDesde: string;
-  activoHasta: string;
-  precio: number;
-  status: string;
-}
-
-const AVAILABLE_ADDONS = [
-  { key: "proveedores", label: "Proveedores" },
-  { key: "compras", label: "Compras" },
-  { key: "costos", label: "Costos y Producción" },
-  { key: "configuracion-pos", label: "Configuración POS" },
-  { key: "integraciones", label: "Integraciones" },
-  { key: "rh", label: "Recursos Humanos" },
-  { key: "sat-cfdi", label: "SAT CFDI" },
-  { key: "white-label", label: "White Label" },
-];
 
 const PLAN_MODULES: Record<string, string[]> = {
   BASIC: ["dashboard", "empresas", "sucursales", "usuarios", "bancos", "movimientos", "traslados", "reportes", "tesoreria", "conciliacion", "configuracion"],
@@ -66,10 +44,8 @@ const MODULE_LABELS: Record<string, string> = {
 };
 
 export default function AdministrationPage() {
-  const [activeTab, setActiveTab] = useState<"audit" | "tenants" | "sessions" | "config" | "active-sessions" | "global-config">("audit");
+  const [activeTab, setActiveTab] = useState<"audit" | "tenants" | "sessions" | "config" | "global-config">("audit");
   const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [selectedTenant, setSelectedTenant] = useState<string | null>(null);
-  const [tenantAddons, setTenantAddons] = useState<AddonSubscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [planModalOpen, setPlanModalOpen] = useState(false);
@@ -102,39 +78,6 @@ export default function AdministrationPage() {
       loadData();
     } catch (err: any) {
       setError(err.response?.data?.message || "No fue posible actualizar el tenant");
-    }
-  }
-
-  async function loadTenantAddons(tenantId: string) {
-    try {
-      const response = await api.get(`/addons/tenant/${tenantId}/modules`);
-      setTenantAddons(Array.isArray(response.data) ? response.data : []);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "No fue posible cargar los módulos del tenant");
-    }
-  }
-
-  async function activateAddon(tenantId: string, moduloNombre: string) {
-    try {
-      await api.post("/addons", {
-        tenantId,
-        moduloNombre,
-        activoDesde: hoyYmd(),
-        status: "ACTIVO",
-        precio: 0,
-      });
-      loadTenantAddons(tenantId);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "No fue posible activar el módulo");
-    }
-  }
-
-  async function deactivateAddon(addonId: string, tenantId: string) {
-    try {
-      await api.put(`/addons/${addonId}`, { status: "CANCELADO" });
-      loadTenantAddons(tenantId);
-    } catch (err: any) {
-      setError(err.response?.data?.message || "No fue posible desactivar el módulo");
     }
   }
 
@@ -188,14 +131,6 @@ export default function AdministrationPage() {
             Gestión de Tenants
           </button>
           <button
-            onClick={() => setActiveTab("active-sessions")}
-            className={`px-4 py-2 text-sm font-medium ${
-              activeTab === "active-sessions" ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400"
-            }`}
-          >
-            Sesiones Activas
-          </button>
-          <button
             onClick={() => setActiveTab("global-config")}
             className={`px-4 py-2 text-sm font-medium ${
               activeTab === "global-config" ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400"
@@ -207,7 +142,6 @@ export default function AdministrationPage() {
 
         {/* Tab Content */}
         {activeTab === "audit" && <LogsPage />}
-        {activeTab === "active-sessions" && <ActiveSessionsPage />}
         {activeTab === "global-config" && <GlobalConfigPage />}
         {activeTab === "tenants" && (
           <div className="space-y-6">
@@ -258,15 +192,6 @@ export default function AdministrationPage() {
                               {tenant.isActive ? "Desactivar" : "Activar"}
                             </button>
                             <button
-                              onClick={() => {
-                                setSelectedTenant(tenant.id);
-                                loadTenantAddons(tenant.id);
-                              }}
-                              className="rounded bg-green-600 px-2 py-1 text-xs text-white hover:bg-green-700 mr-2"
-                            >
-                              Módulos
-                            </button>
-                            <button
                               onClick={() => handleOpenChangePlanModal(tenant)}
                               className="rounded bg-purple-600 px-2 py-1 text-xs text-white hover:bg-purple-700"
                             >
@@ -281,69 +206,6 @@ export default function AdministrationPage() {
               )}
             </div>
 
-            {/* Módulos Add-on del Tenant Seleccionado */}
-            {selectedTenant && (
-              <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-semibold">Módulos Adicionales - {tenants.find(t => t.id === selectedTenant)?.tradeName}</h3>
-                  <button
-                    onClick={() => setSelectedTenant(null)}
-                    className="text-slate-400 hover:text-white text-sm"
-                  >
-                    Cerrar
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {AVAILABLE_ADDONS.map((addon) => {
-                    const isActive = tenantAddons.some(a => a.moduloNombre === addon.key && a.status === "ACTIVO");
-                    const addonSub = tenantAddons.find(a => a.moduloNombre === addon.key);
-                    return (
-                      <div
-                        key={addon.key}
-                        className={`p-4 rounded-lg border ${
-                          isActive
-                            ? "border-green-600 bg-green-900/20"
-                            : "border-slate-700 bg-slate-800"
-                        }`}
-                      >
-                        <div className="flex justify-between items-start mb-2">
-                          <span className="font-medium text-white">{addon.label}</span>
-                          <span
-                            className={`text-xs px-2 py-1 rounded ${
-                              isActive ? "bg-green-600 text-white" : "bg-slate-700 text-slate-400"
-                            }`}
-                          >
-                            {isActive ? "Activo" : "Inactivo"}
-                          </span>
-                        </div>
-                        {isActive && addonSub && (
-                          <div className="text-xs text-slate-400 mb-2">
-                            Desde: {addonSub.activoDesde}
-                          </div>
-                        )}
-                        <button
-                          onClick={() => {
-                            if (isActive && addonSub) {
-                              deactivateAddon(addonSub.id, selectedTenant);
-                            } else {
-                              activateAddon(selectedTenant, addon.key);
-                            }
-                          }}
-                          className={`w-full py-1 rounded text-xs font-medium ${
-                            isActive
-                              ? "bg-red-600 text-white hover:bg-red-700"
-                              : "bg-blue-600 text-white hover:bg-blue-700"
-                          }`}
-                        >
-                          {isActive ? "Desactivar" : "Activar"}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
         )}
 

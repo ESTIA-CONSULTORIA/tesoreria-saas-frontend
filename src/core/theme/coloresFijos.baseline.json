@@ -65,16 +65,10 @@
   "tw": 101,
   "nombrados": 0
  },
- "pages/administration/ActiveSessionsPage.tsx": {
-  "hex": 0,
-  "rgb": 0,
-  "tw": 32,
-  "nombrados": 0
- },
  "pages/administration/AdministrationPage.tsx": {
   "hex": 0,
   "rgb": 0,
-  "tw": 82,
+  "tw": 56,
   "nombrados": 0
  },
  "pages/administration/GlobalConfigPage.tsx": {
@@ -492,7 +486,7 @@
   "nombrados": 0
  },
  "pages/treasury/TreasuryPage.tsx": {
-  "hex": 322,
+  "hex": 320,
   "rgb": 0,
   "tw": 6,
   "nombrados": 0

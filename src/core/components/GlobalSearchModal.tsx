@@ -34,6 +34,15 @@ const pages: SearchResult[] = [
   { id: "costs", type: "page", title: "Costos", path: "/costs", icon: "🏭" },
   { id: "reports", type: "page", title: "Reportes", path: "/reports", icon: "📑" },
   { id: "users", type: "page", title: "Usuarios", path: "/users", icon: "👤" },
+  { id: "pos", type: "page", title: "Punto de venta", path: "/pos", icon: "🧾" },
+  { id: "cortes", type: "page", title: "Cortes de caja", path: "/pos/cortes", icon: "🧾", roles: ["ADMIN", "GERENTE", "SOPORTE"] },
+  { id: "treasury", type: "page", title: "Tesorería", path: "/treasury", icon: "🏦" },
+  { id: "hr", type: "page", title: "Recursos humanos", path: "/hr", icon: "👤" },
+  { id: "reports-negocio", type: "page", title: "Reportes del negocio", path: "/reports/negocio", icon: "📑", roles: ["ADMIN", "GERENTE", "CONTADOR", "SOPORTE"] },
+  { id: "reports-generador", type: "page", title: "Generador de reportes", path: "/reports/generador", icon: "📑", roles: ["ADMIN", "GERENTE", "CONTADOR", "SOPORTE"] },
+  { id: "settings", type: "page", title: "Configuración", path: "/settings", icon: "🔧", roles: ["ADMIN", "SOPORTE"] },
+  { id: "integrations", type: "page", title: "Integraciones", path: "/integrations", icon: "🔌" },
+  { id: "solutions", type: "page", title: "Soluciones", path: "/solutions", icon: "📦" },
   { id: "administration", type: "page", title: "Administración", path: "/administration", icon: "🔐", roles: ["SOPORTE"] },
 ];
 
@@ -98,6 +107,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         id: `movement-${m.id}`,
         type: "movement",
         title: m.description || "Movimiento",
+        path: "/movements",
         subtitle: `$${m.amount?.toFixed(2) || '0.00'}`,
         icon: typeIcons.movement,
       }));
@@ -106,6 +116,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         id: `supplier-${s.id}`,
         type: "supplier",
         title: s.name || "Proveedor",
+        path: "/suppliers",
         subtitle: s.email || "",
         icon: typeIcons.supplier,
       }));
@@ -114,6 +125,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         id: `account-${a.id}`,
         type: "account",
         title: a.name || "Cuenta",
+        path: "/banks",
         subtitle: a.accountNumber || "",
         icon: typeIcons.account,
       }));
@@ -122,6 +134,7 @@ export default function GlobalSearchModal({ open, onClose }: Props) {
         id: `company-${c.id}`,
         type: "company",
         title: c.tradeName || c.legalName || "Empresa",
+        path: "/companies",
         subtitle: c.taxId || "",
         icon: typeIcons.company,
       }));

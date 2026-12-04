@@ -57,6 +57,8 @@ import CorteCajaLite from "./pages/lite/CorteCajaLite";
 import NotasCocinaLite from "./pages/lite/NotasCocinaLite";
 import MesasPage from "./pages/mesas/MesasPage";
 import MembresiasPage from "./pages/membresias/MembresiasPage";
+import MainLayout from "./core/layout/MainLayout";
+const CatalogoPage = lazy(() => import("./pages/settings/CatalogoPage"));
 import VentasOfflineFallidas from "./pages/pos/VentasOfflineFallidas";
 import MeseroPage from "./pages/mesas/MeseroPage";
 import DashboardPage from "./pages/Dashboard/DashboardPage";
@@ -636,12 +638,15 @@ function App() {
         }
       />
 
+      {/* Catálogo de componentes del diseño nuevo (revisión interna) */}
+      <Route path="/catalogo" element={<ProtectedRoute><RoleRoute roles={['ADMIN', 'SOPORTE']}><CatalogoPage /></RoleRoute></ProtectedRoute>} />
+
       <Route
         path="/membresias"
         element={
           <ProtectedRoute>
             <ModuloRoute modulo="membresias">
-              <MembresiasPage />
+              <MainLayout><MembresiasPage /></MainLayout>
             </ModuloRoute>
           </ProtectedRoute>
         }
@@ -757,7 +762,7 @@ function App() {
         path="/soporte/dashboard"
         element={
           <ProtectedRoute>
-            <SoporteDashboard />
+            <RoleRoute roles={['SOPORTE']}><SoporteDashboard /></RoleRoute>
           </ProtectedRoute>
         }
       />
@@ -766,7 +771,7 @@ function App() {
         path="/soporte/clientes"
         element={
           <ProtectedRoute>
-            <GestionClientes />
+            <RoleRoute roles={['SOPORTE']}><GestionClientes /></RoleRoute>
           </ProtectedRoute>
         }
       />
@@ -775,7 +780,7 @@ function App() {
         path="/soporte/planes"
         element={
           <ProtectedRoute>
-            <PlanesModulos />
+            <RoleRoute roles={['SOPORTE']}><PlanesModulos /></RoleRoute>
           </ProtectedRoute>
         }
       />
@@ -784,7 +789,7 @@ function App() {
         path="/soporte/monitoreo"
         element={
           <ProtectedRoute>
-            <Monitoreo />
+            <RoleRoute roles={['SOPORTE']}><Monitoreo /></RoleRoute>
           </ProtectedRoute>
         }
       />
@@ -804,7 +809,7 @@ function App() {
         path="/soporte/config"
         element={
           <ProtectedRoute>
-            <ConfiguracionGlobal />
+            <RoleRoute roles={['SOPORTE']}><ConfiguracionGlobal /></RoleRoute>
           </ProtectedRoute>
         }
       />
