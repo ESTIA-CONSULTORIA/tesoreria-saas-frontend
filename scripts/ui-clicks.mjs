@@ -33,7 +33,7 @@ function apagar() { for (const h of hijos) { try { execSync('taskkill /pid ' + h
 
 async function paso(nombre, fn) {
   try { await fn(); resultados.push({ pantalla: nombre, estado: 'OK' }); console.log(`  ✓ ${nombre}`); }
-  catch (e) { try { mkdirSync('test-resultados', { recursive: true }); await paginaActual?.screenshot({ path: 'test-resultados/falla-' + String(resultados.length + 1).padStart(2, '0') + '.png' }); } catch { /* sin captura */ } resultados.push({ pantalla: nombre, estado: 'FALLA', detalle: String(e?.message ?? e).split('\n')[0].slice(0, 300) }); console.log(`  ✗ ${nombre}: ${String(e?.message ?? e).split('\n')[0]}`); }
+  catch (e) { try { mkdirSync('test-resultados', { recursive: true }); await paginaActual?.screenshot({ path: 'test-resultados/falla-' + String(resultados.length + 1).padStart(2, '0') + '.png' }); } catch { /* sin captura */ } resultados.push({ pantalla: nombre, estado: 'FALLA', detalle: String(e?.message ?? e).split('\n')[0].slice(0, 300) }); console.log(`  ✗ ${nombre}: ${String(e?.message ?? e).split('\n').slice(0, 4).join(' | ')}`); }
 }
 
 let paginaActual = null;
@@ -916,6 +916,8 @@ async function main() {
       await page.goto(`${WEB}/settings/importar`);
       await page.getByRole('heading', { name: 'Importar catálogos' }).waitFor({ timeout: 20000 });
       const sucursal = page.getByLabel('Sucursal destino');
+      // la lista de sucursales llega después del título: se espera antes de elegir
+      await sucursal.locator('option').nth(1).waitFor({ state: 'attached', timeout: 10000 }).catch(() => {});
       if (await sucursal.count()) await sucursal.selectOption({ index: 1 });
       const plantilla = page.waitForEvent('download', { timeout: 15000 });
       await page.getByRole('button', { name: 'Descargar plantilla' }).click();

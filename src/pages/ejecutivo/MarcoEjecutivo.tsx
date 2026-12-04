@@ -6,14 +6,14 @@ import { CLAVE_PIN_OK } from './PuertaPin';
 export default function MarcoEjecutivo({ children, nombre, pestanas, activa, alElegir }: { children: ReactNode; nombre: string; pestanas: Array<[string, string]>; activa: string; alElegir: (clave: string) => void }) {
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-bg text-content-1">
-      <header className="flex min-h-[48px] shrink-0 items-center justify-between gap-2 border-b border-line px-3">
+      <header style={{ paddingTop: 'env(safe-area-inset-top)' }} className="flex min-h-[48px] shrink-0 items-center justify-between gap-2 border-b border-line px-3">
         <img src="/marca/logo-estia-systems.png" alt="ESTIA Systems" className="h-6 w-auto" />
         <span className="min-w-0 flex-1 truncate text-right text-xs text-content-3">{nombre}</span>
         <button type="button" className="min-h-[44px] px-2 text-sm underline" onClick={() => { sessionStorage.removeItem(CLAVE_PIN_OK); useAuthStore.getState().logout(); }}>Salir</button>
       </header>
-      <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</main>
-      <nav aria-label="Secciones" className="grid shrink-0 grid-cols-5 border-t border-line">
-        {pestanas.map(([k, v]) => <button key={k} type="button" aria-current={activa === k ? 'page' : undefined} onClick={() => alElegir(k)} className={`min-h-[52px] px-1 text-xs ${activa === k ? 'font-bold text-accent' : 'text-content-3'}`}>{v}</button>)}
+      <main className="sin-barra min-h-0 flex-1 overflow-y-auto overflow-x-hidden">{children}</main>
+      <nav aria-label="Secciones" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} className="grid shrink-0 grid-cols-5 border-t border-line">
+        {pestanas.map(([k, v]) => <button key={k} type="button" aria-current={activa === k ? 'page' : undefined} onClick={() => alElegir(k)} className={`min-h-[52px] min-w-0 border-t-2 px-1 text-xs ${activa === k ? 'border-accent font-bold text-content-1' : 'border-transparent text-content-2'}`}>{v}</button>)}
       </nav>
     </div>
   );
