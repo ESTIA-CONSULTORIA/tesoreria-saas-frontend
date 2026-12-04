@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { alertasNuevas, dinero, duracion, nombreForma, pidePin, puedeEnMovil, puedeRevisarCortes, textoVariacion } from './ejecutivoLogic';
+import { alertasNuevas, dinero, duracion, fechaCorta, nombreForma, pidePin, puedeEnMovil, puedeRevisarCortes, textoVariacion } from './ejecutivoLogic';
 
 describe('vista ejecutiva: formatos', () => {
-  it('variación: sube, baja, sin cambio y sin base', () => {
+  it('variación: sube, baja, sin cambio y sin datos', () => {
     expect(textoVariacion(12.5)).toEqual({ texto: '▲ 12.5 %', sube: true });
     expect(textoVariacion(-3)).toEqual({ texto: '▼ 3 %', sube: false });
     expect(textoVariacion(0)).toEqual({ texto: '0 %', sube: null });
-    expect(textoVariacion(null)).toEqual({ texto: 'sin base', sube: null });
+    expect(textoVariacion(null)).toEqual({ texto: 'sin datos de ese día', sube: null });
+  });
+  it('fecha corta', () => {
+    expect(fechaCorta('2026-12-02')).toBe('2 dic');
+    expect(fechaCorta('2026-01-31T10:00:00Z')).toBe('31 ene');
+    expect(fechaCorta('hoy')).toBe('hoy');
+    expect(fechaCorta(null)).toBe('');
   });
   it('duración y dinero', () => {
     expect(duracion(0)).toBe('ahora');

@@ -253,6 +253,10 @@ td { border-color: rgb(var(--border)) !important; }
 
 /* Viewport height base — fixes Safari iOS position:fixed */
 html { height: 100%; }
+/* En el celular 100vh incluye la barra del navegador: sin esto queda una franja vacía debajo de la pantalla (en computadora son iguales). */
+@supports (height: 100dvh) {
+  body, #root { min-height: 100dvh; }
+}
 
 /* Executive view isolation — prevent global dark-theme overrides */
 #exec-root {
