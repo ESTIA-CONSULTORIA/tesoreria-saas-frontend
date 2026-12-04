@@ -100,7 +100,7 @@ const medir = () => {
   let abajo = 0, izq = vw, der = 0;
   for (const el of document.querySelectorAll('body *')) {
     const hoja = ['INPUT', 'SELECT', 'TEXTAREA', 'IMG', 'svg', 'CANVAS', 'BUTTON'].includes(el.tagName) || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (!hoja) continue;
+    if (!hoja || el.closest('.lateral')) continue; // la barra lateral no cuenta como contenido
     const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
     if (!r.width || !r.height || s.visibility === 'hidden' || +s.opacity === 0 || r.top >= vh || r.left >= vw || r.right <= 0) continue;
     abajo = Math.max(abajo, Math.min(r.bottom, vh)); izq = Math.min(izq, Math.max(r.left, 0)); der = Math.max(der, Math.min(r.right, vw));
@@ -214,7 +214,7 @@ async function probar(page, rol, ruta, camino) {
 async function recuperar(page, rol) { await entrar(page.context(), rol).catch(() => {}); await preparar(page, rol).catch(() => {}); }
 
 async function auditarRol(browser, rol) {
-  const archivo = path.join(SALIDA, `datos-${rol}.json`);
+  const archivo = path.join(SALIDA, `datos-${process.env.FASE ? process.env.FASE + '-' : ''}${rol}.json`);
   const res = existsSync(archivo) ? JSON.parse(readFileSync(archivo, 'utf8')) : { rol, pantallas: [], clics: [] };
   const hechas = new Set(res.pantallas.filter((p) => !p.error).map((p) => p.ruta));
   res.pantallas = res.pantallas.filter((p) => hechas.has(p.ruta)); res.clics = res.clics.filter((c) => hechas.has(c.ruta));
@@ -238,7 +238,7 @@ async function auditarRol(browser, rol) {
       let final = new URL(page.url()).pathname;
       if (final === '/login') { await recuperar(page, rol); await ir(page, ruta); final = new URL(page.url()).pathname; }
       if (final !== ruta && ruta !== '/') { res.pantallas.push({ ruta, redirige: final }); writeFileSync(archivo, JSON.stringify(res, null, 1)); continue; }
-      const carpeta = path.join(SALIDA, 'antes', rol); mkdirSync(carpeta, { recursive: true });
+      const carpeta = path.join(SALIDA, process.env.FASE || 'antes', rol); mkdirSync(carpeta, { recursive: true });
       const nombre = ruta.replace(/^\//, '').replace(/\//g, '_') || 'inicio';
       const p = { ruta, vistas: {} };
       for (const [v, tam] of Object.entries(VISTAS)) {
@@ -254,6 +254,7 @@ async function auditarRol(browser, rol) {
       res.pantallas.push(p);
       // Clics (a 1366x768). La barra de arriba se prueba una sola vez por rol.
       await ir(page, ruta);
+      if (process.env.SIN_CLICS === '1') { console.log(rol, ruta, 'medida'); writeFileSync(archivo, JSON.stringify(res, null, 1)); continue; }
       const lista = await page.evaluate(enumerar);
       const cola = [];
       for (const e of lista) { if (e.global) { if (globales.has(e.firma)) continue; globales.add(e.firma); } cola.push({ e, camino: [e.firma] }); }

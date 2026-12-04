@@ -37,4 +37,5 @@ html[data-nav='plegada'] .lateral-item { justify-content: center; padding: 0; }
 .tabla-fija table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tabla-fija th { position: sticky; top: 0; text-align: left; padding: 8px 12px; }
 .tabla-fija td { padding: 8px 12px; border-top: 1px solid rgb(var(--border)); }
+html[data-nav] main.con-margen { padding: 16px 20px; }
 @media print { .lateral, .cabecera, .pestanas { display: none !important; } html[data-nav] #root { padding-left: 0; } }

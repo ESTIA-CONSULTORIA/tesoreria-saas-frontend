@@ -10,6 +10,9 @@ interface Props {
   children: React.ReactNode;
 }
 
+// Pantallas sin margen propio: con el marco nuevo reciben el mismo que las demás.
+const SIN_MARGEN_PROPIO = ['/purchases', '/reconciliation', '/costs', '/companies', '/branches', '/solutions', '/settings/login-config', '/settings/corte-fields'];
+
 export default function MainLayout({ children }: Props) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -56,7 +59,7 @@ export default function MainLayout({ children }: Props) {
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <TopBar />
         <AvisoRuta />
-        <main style={{
+        <main className={SIN_MARGEN_PROPIO.includes(window.location.pathname) ? 'con-margen' : undefined} style={{
           flex: 1,
           overflowY: 'auto',
           overflowX: 'hidden',
