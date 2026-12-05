@@ -7,6 +7,8 @@ import { formatoDiaYmd, formatoHora } from '../../core/utils/tiempo';
 import { TiraCorte, type AccionRevision } from './cortes/TiraCorte';
 import { ReportesCaja } from './cortes/ReportesCaja';
 import { colorDiferencia, conSigno, ESTADOS_CORTE, money, type DetalleCorte } from './cortes/tipos';
+import { useAlturaRestante } from '../../core/hooks/useAlturaRestante';
+import { Panel, Renglon } from '../../core/layout/relleno';
 
 // «Cortes de caja»: la tira Z de cada turno cerrado (y el corte X del turno abierto) para ADMIN, GERENTE y SOPORTE, ordenados por fecha
 // local, con filtros, revisión (aprobar / pedir corrección), chat como evidencia y reportes. El candado real está en el servidor.
@@ -17,6 +19,7 @@ interface Fila {
 const motivoDe = (e: any, porDefecto: string) => e?.response?.data?.message || porDefecto;
 
 export default function CortesCajaPage() {
+  const [refPagina, alturaPagina] = useAlturaRestante<HTMLDivElement>();
   const rol = useAuthStore((s) => s.user?.roleCode);
   const autorizado = rol === 'ADMIN' || rol === 'GERENTE' || rol === 'SOPORTE';
   const [pestana, setPestana] = useState<'cortes' | 'reportes'>('cortes');
@@ -85,7 +88,7 @@ export default function CortesCajaPage() {
 
   return (
     <MainLayout>
-      <div className="flex flex-col" style={{ padding: '0 24px 12px', height: 'calc(100vh - 112px)', minHeight: 420 }}>
+      <div ref={refPagina} className="flex flex-col" style={{ padding: '0 24px 12px', height: alturaPagina ?? 'calc(100vh - 112px)', minHeight: 420, boxSizing: 'border-box', paddingTop: 8 }}>
         <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
           <div className="titulo-pagina">
             <h2 className="text-content-1" style={{ fontSize: 16, fontWeight: 600, marginBottom: 0 }}>Cortes de caja</h2>
@@ -179,7 +182,17 @@ export default function CortesCajaPage() {
               </div>
               <div className="w-[520px] max-w-[55%] shrink-0 overflow-y-auto border-l border-line bg-surface-2 p-4">
                 {!sel ? (
-                  <p className="text-sm text-content-2">Elige un turno para ver su corte Z. Un turno abierto muestra su corte X (parcial, sin cerrarlo).</p>
+                  <div className="text-content-1">
+                    <p className="mb-3 text-sm text-content-2">Elige un turno para ver su corte Z. Un turno abierto muestra su corte X (parcial, sin cerrarlo).</p>
+                    <Panel titulo="Resumen de la lista">
+                      <Renglon etiqueta="Turnos" valor={filas.length} />
+                      <Renglon etiqueta="Abiertos ahora" valor={filas.filter((f) => f.estado === 'ABIERTO').length} />
+                      <Renglon etiqueta="Ventas de turnos cerrados" valor={money(filas.reduce((n, f) => n + (f.estado === 'ABIERTO' ? 0 : Number(f.totalVentas) || 0), 0))} />
+                      <Renglon etiqueta="Con faltante" valor={filas.filter((f) => (f.diferencias?.total ?? 0) < 0).length} />
+                      <Renglon etiqueta="Con sobrante" valor={filas.filter((f) => (f.diferencias?.total ?? 0) > 0).length} />
+                      <Renglon etiqueta="Diferencia acumulada" valor={conSigno(filas.reduce((n, f) => n + (Number(f.diferencias?.total) || 0), 0))} />
+                    </Panel>
+                  </div>
                 ) : cargandoDetalle || !detalle ? (
                   <p className="text-sm text-content-2">{cargandoDetalle ? 'Cargando corte…' : 'No se pudo cargar el corte.'}</p>
                 ) : (
