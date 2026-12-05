@@ -159,7 +159,7 @@ export default function AppearancePage() {
         <SplashScreen onDone={() => setPreviewSplash(false)} />
       )}
 
-      <div className="compacta en-rejilla-3 formulario" style={{ maxWidth: 680, margin: '0 auto', padding: '32px 24px' }}>
+      <div className="compacta en-rejilla-3 formulario apariencia" style={{ maxWidth: 680, margin: '0 auto', padding: '32px 24px' }}>
         <div className="titulo-pagina" style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 18, fontWeight: 600, color: 'rgb(var(--text-1))', margin: 0 }}>Apariencia</h1>
           <p style={{ fontSize: 13, color: 'rgb(var(--text-3))', margin: '4px 0 0' }}>Personaliza la identidad visual de tu plataforma</p>
@@ -250,19 +250,25 @@ export default function AppearancePage() {
                 </button>
               ))}
             </div>
-            <label style={{ ...s.label, marginTop: 16 }} htmlFor="tema-usuario">Mi tema (en todos mis equipos)</label>
+            <div className="grid gap-x-3 md:grid-cols-2">
+            <div>
+            <label style={{ ...s.label, marginTop: 12 }} htmlFor="tema-usuario">Mi tema (en todos mis equipos)</label>
             <select id="tema-usuario" value={miTema} onChange={(e) => { void elegirMiTema(e.target.value); }} style={s.input}>
               <option value="">Igual que el negocio</option>
               {skinsOfrecidas.map(t => <option key={t} value={t}>{SKINS[t].nombre}</option>)}
             </select>
             {errorTema && <div role="alert" style={{ marginTop: 6, fontSize: 12, color: 'rgb(var(--danger))' }}>{errorTema}</div>}
-            <label style={{ ...s.label, marginTop: 16 }} htmlFor="tema-equipo">Solo en este equipo</label>
+            </div>
+            <div>
+            <label style={{ ...s.label, marginTop: 12 }} htmlFor="tema-equipo">Solo en este equipo</label>
             <select id="tema-equipo" value={esteEquipo}
               onChange={(e) => { const v = e.target.value; setEsteEquipo(v); fijarSkinDispositivo(v ? (v as SkinId) : null); }}
               style={s.input}>
               <option value="">Igual que el negocio</option>
               {skinsOfrecidas.map(t => <option key={t} value={t}>{SKINS[t].nombre}</option>)}
             </select>
+            </div>
+            </div>
             <div style={{ marginTop: 8, fontSize: 12, color: 'rgb(var(--text-3))' }}>
               El tema del negocio se guarda con «Guardar» y es el que ven todos por defecto. «Mi tema» es tu preferencia y se guarda al elegirla. La elección de este equipo se aplica al instante y solo vale aquí (útil en una caja que debe verse siempre igual); gana a las otras dos.
             </div>

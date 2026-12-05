@@ -102,3 +102,6 @@ html[data-nav] .rueda :is(.overflow-x-auto, .overflow-hidden):has(> table) { ove
   html[data-nav] .r-panel.r-crece, html[data-nav] .r-lateral > .r-panel.r-crece { flex: 1 1 0; min-height: 120px; }
   html[data-nav] .r-crece > .r-cuerpo { flex: 1; min-height: 0; }
 }
+
+/* Apariencia: la paleta al centro más ancha (menos renglones) para que todo quepa sin desplazar. */
+@media (min-width: 900px) { html[data-nav] .compacta.apariencia { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); } }
