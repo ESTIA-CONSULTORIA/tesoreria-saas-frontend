@@ -16,7 +16,7 @@ import { PayrollPrint } from './PayrollPrint';
 import { ContractsTab } from './ContractsTab';
 import { SolicitudesTab } from './SolicitudesTab';
 import { CfdiNominaSimulado } from '../fiscal/SimulacionesFiscales';
-import { FilaTitulo } from '../../core/layout/marco';
+import { FilaTitulo, esMarcoNuevo } from '../../core/layout/marco';
 
 type Tab = "empleados" | "expedientes" | "nomina" | "asistencia" | "turnos" | "solicitudes" | "cumpleanos";
 
@@ -741,22 +741,7 @@ export default function HRPage() {
   // Common input style
   const inp = "w-full rounded border border-slate-700 bg-slate-800 p-2 text-sm text-white outline-none focus:border-blue-500";
 
-  return (
-    <MainLayout>
-      <div style={{ padding: '24px 28px', minHeight: '100%', color: '#c8cdd8' }}>
-
-        {/* ── Page header ── */}
-        <FilaTitulo style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 16 }} titulo={(
-          <div>
-            <h1 style={{ fontSize: 20, fontWeight: 600, color: 'rgb(var(--text-1))', margin: 0 }}>{tabLabel[tab]}</h1>
-            <p style={{ fontSize: 12, color: 'rgb(var(--text-3))', margin: '3px 0 0' }}>{contextSubtitle}</p>
-          </div>
-        )}>
-
-          {tab === "empleados" && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {/* Metrics pills */}
-              {[
+  const cifras = [
                 { icon: '👥', val: activeCount,                   label: 'Activos' },
                 { icon: '✓',  val: attendanceCount,               label: 'Asistencias hoy' },
                 { icon: '🏖',  val: vacacionesCount,               label: 'Vacaciones' },
@@ -772,8 +757,25 @@ export default function HRPage() {
                   <span style={{ color: 'rgb(var(--text-1))', fontWeight: 600 }}>{m.val}</span>
                   <span style={{ color: 'rgb(var(--text-3))' }}>{m.label}</span>
                 </div>
-              ))}
+              ));
+
+  return (
+    <MainLayout>
+      <div style={{ padding: '24px 28px', minHeight: '100%', color: '#c8cdd8' }}>
+
+        {/* ── Page header ── */}
+        <FilaTitulo style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 16 }} titulo={(
+          <div>
+            <h1 style={{ fontSize: 20, fontWeight: 600, color: 'rgb(var(--text-1))', margin: 0 }}>{tabLabel[tab]}</h1>
+            <p style={{ fontSize: 12, color: 'rgb(var(--text-3))', margin: '3px 0 0' }}>{contextSubtitle}</p>
+          </div>
+        )}>
+
+          {tab === "empleados" && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {!esMarcoNuevo() && <>{cifras}
               <div style={{ width: 1, height: 24, background: 'rgb(var(--border))', margin: '0 4px' }} />
+              </>}
               {puedeCrearRh && <button onClick={openNew} style={{
                 padding: '6px 16px', borderRadius: 6, fontSize: 12.5, fontWeight: 500, cursor: 'pointer',
                 background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4',
@@ -783,6 +785,7 @@ export default function HRPage() {
             </div>
           )}
         </FilaTitulo>
+        {esMarcoNuevo() && tab === "empleados" && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>{cifras}</div>}
 
         {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5', fontSize: 13 }}>{error}</div>}
 

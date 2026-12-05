@@ -190,7 +190,7 @@ export default function LoginConfigPage() {
           </div>
         </FilaTitulo>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="en-rejilla-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Configuración Visual */}
           <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>

@@ -110,7 +110,7 @@ export default function SuppliersPage() {
             + Nuevo Proveedor
           </button>}
         </FilaTitulo>
-          <div className="llena rueda space-y-4">
+<div className="llena rueda space-y-4">
 
         <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <input
@@ -129,7 +129,6 @@ export default function SuppliersPage() {
             <option value="true">Activos</option>
             <option value="false">Inactivos</option>
           </select>
-          </div>
         </div>
 
         {error && (
@@ -340,6 +339,7 @@ export default function SuppliersPage() {
           </div>
         )}
       </div>
+</div>
       )}
     </MainLayout>
   );

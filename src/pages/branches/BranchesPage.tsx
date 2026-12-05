@@ -151,7 +151,7 @@ export default function BranchesPage() {
             Cargando sucursales...
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '16px' }}>
+          <div className="tarjetas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '16px' }}>
             {branches.length === 0 ? (
               <div style={{ padding: '24px', backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '8px', color: '#BDBDBD' }}>
                 No existen sucursales registradas

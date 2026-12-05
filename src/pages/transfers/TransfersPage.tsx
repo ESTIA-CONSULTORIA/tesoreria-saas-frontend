@@ -126,7 +126,7 @@ export default function TransfersPage() {
             + Nuevo Traslado
           </button>}
         </FilaTitulo>
-        <div className="llena rueda space-y-4">
+<div className="llena rueda space-y-4">
         {error && <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">{error}</div>}
         {loading ? (
           <div className="rounded-xl bg-slate-900 p-6">Cargando traslados de fondos...</div>
@@ -309,8 +309,8 @@ export default function TransfersPage() {
             </div>
           </div>
         )}
-        </div>
       </div>
+</div>
     </MainLayout>
   );
 }

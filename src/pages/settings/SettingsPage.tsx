@@ -236,7 +236,7 @@ export default function SettingsPage() {
           </button>
         </div>
         )}
-        <div className="llena rueda space-y-4">
+<div className="llena rueda space-y-4">
 
         {/* Tab Content */}
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
@@ -585,8 +585,8 @@ export default function SettingsPage() {
             </button>
           </div>
         </div>
-        </div>
       </div>
+</div>
     </MainLayout>
   );
 }

@@ -133,8 +133,8 @@ export default function BackfillCortePage() {
 
   return (
     <MainLayout>
-      <div style={{ maxWidth: 560, padding: '24px 24px 60px' }}>
-        <h1 style={{ fontSize: 18, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 6 }}>
+      <div className="compacta" style={{ maxWidth: 560, padding: '24px 24px 60px' }}>
+        <h1 className="titulo-pagina" style={{ fontSize: 18, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 6 }}>
           Captura Retroactiva de Corte
         </h1>
         <p style={{ fontSize: 13, color: 'rgb(var(--veil) / max(0.55, var(--alfa-texto-min)))', marginBottom: 24 }}>
@@ -167,7 +167,7 @@ export default function BackfillCortePage() {
             </button>
           </div>
         ) : (
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--veil) / 0.07)', background: 'rgb(var(--panel))', padding: 20 }}>
+          <div className="en-rejilla-3 formulario" style={{ borderRadius: 10, border: '1px solid rgb(var(--veil) / 0.07)', background: 'rgb(var(--panel))', padding: 20 }}>
             <div style={{ marginBottom: 16 }}>
               <label style={labelStyle}>Fecha del corte</label>
               <input aria-label="Fecha del corte"

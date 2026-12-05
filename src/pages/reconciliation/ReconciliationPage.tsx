@@ -178,12 +178,12 @@ export default function ReconciliationPage() {
       ) : (
         <div className="pagina-llena space-y-6">
         <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
-          <div>
+<div>
             <h2 className="text-3xl font-bold" style={{ color: 'rgb(var(--text-1))' }}>Conciliación Bancaria</h2>
             <p style={{ color: 'rgb(var(--text-2))', fontSize: '14px' }}>Cruce de movimientos bancarios con facturas</p>
           </div>
-        )}>
-          <div className="flex gap-2">
+)}>
+<div className="flex gap-2">
             <button
               onClick={() => setImportModalOpen(true)}
               className="px-4 py-2 font-medium text-sm"
@@ -213,8 +213,8 @@ export default function ReconciliationPage() {
               + Captura Manual
             </button>
           </div>
-        </FilaTitulo>
-          <div className="llena rueda space-y-4">
+</FilaTitulo>
+<div className="llena rueda space-y-4">
 
         {error && (
           <div style={{ backgroundColor: '#2D2D2D', border: '1px solid #C53030', borderRadius: '6px', padding: '16px', color: '#F5F5F5' }}>
@@ -281,7 +281,6 @@ export default function ReconciliationPage() {
             >
               Limpiar Filtros
             </button>
-          </div>
           </div>
         </div>
 
@@ -787,6 +786,7 @@ export default function ReconciliationPage() {
           onImported={loadData}
         />
       </div>
+</div>
       )}
     </MainLayout>
   );

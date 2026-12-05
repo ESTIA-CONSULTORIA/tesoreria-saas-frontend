@@ -22,8 +22,8 @@ html[data-nav='plegada'] .lateral-marca > span, html[data-nav='plegada'] .latera
 html[data-nav='plegada'] .lateral-item { justify-content: center; padding: 0; }
 
 .cabecera { height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 20px; position: relative; z-index: 30; background: rgb(var(--panel)); border-bottom: 1px solid rgb(var(--border)); }
-.cabecera-titulo { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; color: rgb(var(--text-1)); }
-.cabecera-buscar { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid rgb(var(--border-field)); background: rgb(var(--field)); font-size: 12px; color: rgb(var(--text-2)); cursor: pointer; }
+.cabecera-titulo { flex: 1; min-width: max-content; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; color: rgb(var(--text-1)); }
+.cabecera-buscar { white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid rgb(var(--border-field)); background: rgb(var(--field)); font-size: 12px; color: rgb(var(--text-2)); cursor: pointer; }
 @media (max-width: 1450px) { .cabecera-buscar .largo { display: none; } }
 
 .pestanas { display: flex; gap: 2px; height: 40px; flex-shrink: 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgb(var(--border)); background: rgb(var(--panel)); }
@@ -58,3 +58,33 @@ html[data-nav] .sin-recorte { overflow: visible !important; }
 html[data-nav] .titulo-pagina { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Dentro de la zona que rueda, la tabla no debe crear su propio recorte (rompería el encabezado fijo). */
 html[data-nav] .rueda :is(.overflow-x-auto, .overflow-hidden):has(> table) { overflow: visible !important; }
+
+/* Reparto a lo ancho: lo que antes era una columna angosta usa la pantalla completa. */
+@media (min-width: 900px) {
+  html[data-nav] .compacta { max-width: none !important; margin: 0 !important; padding: 12px 20px !important; }
+  html[data-nav] .en-rejilla-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+  html[data-nav] .en-rejilla-3 { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; align-content: start; }
+  html[data-nav] .formulario > * { margin: 0 0 8px !important; min-width: 0; }
+  html[data-nav] .formulario > :has(textarea), html[data-nav] .formulario > button, html[data-nav] .compacta.formulario > button { grid-column: 1 / -1; }
+  html[data-nav] .formulario > * > * { padding-top: 12px; padding-bottom: 12px; }
+  html[data-nav] .tarjetas { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important; gap: 10px !important; align-content: start; }
+  html[data-nav] .tarjetas > * { padding: 12px 14px !important; gap: 8px !important; }
+  html[data-nav] .soluciones { max-width: none !important; }
+  html[data-nav] .por-columnas { column-count: 3; column-gap: 14px; }
+  html[data-nav] .por-columnas > .grupo { break-inside: avoid; margin-bottom: 10px !important; }
+  html[data-nav] .por-columnas > .grupo > div { grid-template-columns: 1fr !important; }
+}
+@media (min-width: 1200px) {
+  html[data-nav] .en-rejilla-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
+  html[data-nav] .en-rejilla-4 > * { padding: 14px !important; min-width: 0; }
+}
+/* Barras con muchas pestañas (Tesorería) en 1366: un poco más apretadas para que quepan sin recortarse. */
+@media (max-width: 1450px) { .pestanas { padding: 0 12px; gap: 0; } .pestanas a, .pestanas button { padding: 0 8px; font-size: 12.5px; } }
+
+@media (min-width: 900px) { html[data-nav] .ancho-total { grid-column: 1 / -1; } html[data-nav] .en-rejilla-3.compacta > * { padding-top: 0; padding-bottom: 0; } }
+@media (max-width: 1450px) {
+  .cabecera { padding: 0 14px; gap: 8px; }
+  .cabecera-acciones { gap: 4px; }
+  .cabecera-acciones button { padding-left: 8px !important; padding-right: 8px !important; }
+  .cabecera-buscar kbd { display: none; }
+}

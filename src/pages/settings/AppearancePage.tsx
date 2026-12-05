@@ -159,7 +159,7 @@ export default function AppearancePage() {
         <SplashScreen onDone={() => setPreviewSplash(false)} />
       )}
 
-      <div style={{ maxWidth: 680, margin: '0 auto', padding: '32px 24px' }}>
+      <div className="compacta en-rejilla-3 formulario" style={{ maxWidth: 680, margin: '0 auto', padding: '32px 24px' }}>
         <div className="titulo-pagina" style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 18, fontWeight: 600, color: 'rgb(var(--text-1))', margin: 0 }}>Apariencia</h1>
           <p style={{ fontSize: 13, color: 'rgb(var(--text-3))', margin: '4px 0 0' }}>Personaliza la identidad visual de tu plataforma</p>
@@ -233,7 +233,7 @@ export default function AppearancePage() {
         </div>
 
         {/* Tema */}
-        <div style={s.section}>
+        <div className="ancho-total" style={s.section}>
           <div style={s.card}>
             <label style={s.label} htmlFor="tema-negocio">Tema del negocio</label>
             <div id="tema-negocio" role="radiogroup" aria-label="Tema del negocio" style={{ display: 'flex', gap: 10 }}>

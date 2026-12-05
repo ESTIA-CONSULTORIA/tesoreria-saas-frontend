@@ -26,8 +26,8 @@ export default function CorteFieldsConfig() {
 
   return (
     <MainLayout>
-      <div style={{ maxWidth: 600, padding: '24px 0' }}>
-        <h1 style={{ fontSize: 18, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 6 }}>
+      <div className="compacta" style={{ maxWidth: 600, padding: '24px 0' }}>
+        <h1 className="titulo-pagina" style={{ fontSize: 18, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 6 }}>
           Campos del Corte de Caja
         </h1>
         <p style={{ fontSize: 13, color: 'rgb(var(--veil) / max(0.55, var(--alfa-texto-min)))', marginBottom: 24 }}>
@@ -37,7 +37,7 @@ export default function CorteFieldsConfig() {
         {loading ? (
           <div style={{ color: 'rgb(var(--veil) / max(0.3, var(--alfa-texto-min)))', fontSize: 13 }}>Cargando...</div>
         ) : (
-          <div style={{ borderRadius: 10, border: '1px solid rgb(var(--veil) / 0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
+          <div className="en-rejilla-3" style={{ borderRadius: 10, border: '1px solid rgb(var(--veil) / 0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
             {fields.map((f, i) => (
               <div key={f.key} style={{
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
