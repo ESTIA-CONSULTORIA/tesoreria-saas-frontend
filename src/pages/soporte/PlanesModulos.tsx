@@ -99,12 +99,13 @@ export default function PlanesModulos() {
 
   return (
     <MainLayout>
-      <div className="space-y-6">
-        <div>
+      <div className="pagina-llena space-y-4">
+        <div className="titulo-pagina">
           <h1 className="text-3xl font-bold">Planes y Módulos</h1>
           <p className="text-slate-400">Configura los planes y módulos disponibles</p>
         </div>
 
+        <div className="llena rueda space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {effectivePlans.map((plan) => (
             <div key={plan.id} className="rounded-xl border border-slate-800 bg-slate-900 p-6">
@@ -173,6 +174,8 @@ export default function PlanesModulos() {
               </div>
             ))}
           </div>
+        </div>
+
         </div>
 
         {/* Modal editar plan */}
