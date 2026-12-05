@@ -10,14 +10,14 @@ export const PORTAL_CSS = `
 .pe-top img{height:30px;width:auto}
 .pe-top .pe-title{font-size:.85rem;color:#C8C8C8;letter-spacing:.06em}
 .pe-nav{display:flex;gap:4px;margin-left:auto}
-.pe-tab{display:flex;align-items:center;gap:6px;background:transparent;border:none;border-radius:8px;color:#B0B0B0;padding:8px 12px;font-size:.85rem;cursor:pointer}
+.pe-tab{display:flex;align-items:center;gap:6px;background:transparent;border:none;border-radius:8px;color:#B0B0B0;padding:8px 12px;font-size:.85rem;min-height:44px;cursor:pointer}
 .pe-tab:hover{background:#161616;color:#fff}
 .pe-tab:focus-visible,.pe-out:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pe-tab[aria-current="page"]{background:#1E1E1E;color:#fff;font-weight:600}
-.pe-out{background:transparent;border:1px solid #2A2A2A;border-radius:8px;color:#C8C8C8;padding:7px 12px;font-size:.8rem;cursor:pointer}
+.pe-out{background:transparent;border:1px solid #2A2A2A;border-radius:8px;color:#C8C8C8;padding:7px 12px;font-size:.8rem;min-height:44px;cursor:pointer}
 .pe-main{flex:1;overflow-y:auto}
 .pe-wrap{max-width:880px;margin:0 auto;padding:20px 20px 32px}
-@media (max-width:720px){
+@media (max-width:720px), (max-width:960px) and (max-height:500px){
   .pe-top{padding:0 14px}
   .pe-top .pe-title{display:none}
   .pe-out{margin-left:auto}
