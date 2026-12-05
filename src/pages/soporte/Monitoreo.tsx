@@ -10,7 +10,8 @@ interface LogEntry {
   action: string;
   userId: string;
   userEmail: string;
-  timestamp: string;
+  timestamp?: string;
+  createdAt?: string;
   level: "INFO" | "WARNING" | "ERROR";
 }
 
@@ -132,7 +133,7 @@ export default function Monitoreo() {
                       <p className="text-sm text-red-300">{log.userEmail} - {log.tenantName}</p>
                     </div>
                     <span className="text-xs text-slate-400">
-                      {new Date(log.timestamp).toLocaleString()}
+                      {new Date((log.timestamp ?? log.createdAt) as string).toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -209,7 +210,7 @@ export default function Monitoreo() {
               {filteredLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-800/50">
                   <td className="px-3 py-2 text-sm text-slate-400">
-                    {new Date(log.timestamp).toLocaleString()}
+                    {new Date((log.timestamp ?? log.createdAt) as string).toLocaleString()}
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-3 py-1 rounded-full text-sm ${

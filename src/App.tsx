@@ -764,7 +764,7 @@ function App() {
         path="/soporte/dashboard"
         element={
           <ProtectedRoute>
-            <RoleRoute roles={['SOPORTE']}><SoporteDashboard /></RoleRoute>
+            <RoleRoute roles={['SOPORTE']}><MainLayout><SoporteDashboard /></MainLayout></RoleRoute>
           </ProtectedRoute>
         }
       />

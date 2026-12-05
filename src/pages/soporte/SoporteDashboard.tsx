@@ -3,9 +3,10 @@ import { api } from "../../core/api/api";
 
 interface Tenant {
   id: string;
-  name: string;
+  legalName?: string;
+  tradeName?: string;
+  isActive?: boolean;
   plan: string;
-  status: string;
   createdAt: string;
 }
 
@@ -29,7 +30,7 @@ export default function SoporteDashboard() {
   }
 
   const totalTenants = tenants.length;
-  const activeTenants = tenants.filter((t) => t.status === "ACTIVO").length;
+  const activeTenants = tenants.filter((t) => t.isActive).length;
   const tenantsByPlan = tenants.reduce((acc, tenant) => {
     acc[tenant.plan] = (acc[tenant.plan] || 0) + 1;
     return acc;
@@ -40,8 +41,8 @@ export default function SoporteDashboard() {
     .slice(0, 5);
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="pagina-llena space-y-4">
+      <div className="titulo-pagina">
         <h1 className="text-3xl font-bold">Dashboard de Soporte</h1>
         <p className="text-slate-400">Vista general de los negocios</p>
       </div>
@@ -49,7 +50,7 @@ export default function SoporteDashboard() {
       {loading ? (
         <div className="rounded-xl bg-slate-900 p-6">Cargando datos...</div>
       ) : (
-        <div className="space-y-3">
+        <div className="llena rueda space-y-3">
           {/* KPIs */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3">
@@ -93,13 +94,13 @@ export default function SoporteDashboard() {
                 {recentTenants.map((tenant) => (
                   <div key={tenant.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-800">
                     <div>
-                      <div className="font-medium text-white">{tenant.name}</div>
+                      <div className="font-medium text-white">{tenant.tradeName || tenant.legalName || "Sin nombre"}</div>
                       <div className="text-sm text-slate-400">{tenant.plan}</div>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-sm ${
-                      tenant.status === "ACTIVO" ? "bg-green-900/40 text-green-300" : "bg-red-900/40 text-red-300"
+                      tenant.isActive ? "bg-green-900/40 text-green-300" : "bg-red-900/40 text-red-300"
                     }`}>
-                      {tenant.status === "ACTIVO" ? "Activo" : "Inactivo"}
+                      {tenant.isActive ? "Activo" : "Inactivo"}
                     </span>
                   </div>
                 ))}
