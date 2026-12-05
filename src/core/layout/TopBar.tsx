@@ -13,6 +13,7 @@ import { agruparEmpresas, type NegocioLista } from "./empresasPorNegocio";
 import { etiquetaContexto } from "./etiquetaContexto";
 import { agruparNav, claveActivaLateral, esDisenoNuevo, fundirPestanas, pestanasLaterales } from "./navLateral";
 import { useMarco } from "./marco";
+import { MarcaBarra, MarcaPie } from "./MarcaBarra";
 import { leerNegocioActivo } from "../api/negocioActivo";
 
 // Espacio entre módulos de la barra principal (compacto, para que quepan más a 1366 px).
@@ -576,7 +577,7 @@ export default function TopBar() {
       {lateral && (
         <aside className="lateral" aria-label="Navegación principal">
           <div className="lateral-marca">
-            <span>ESTIA ERP</span>
+            <MarcaBarra plegada={plegada} />
             <button type="button" className="boton-plano" onClick={alternarLateral} aria-label={plegada ? 'Mostrar nombres del menú' : 'Contraer el menú'} aria-expanded={!plegada}>{plegada ? '»' : '«'}</button>
           </div>
           <nav aria-label="Módulos" className="lateral-lista">
@@ -593,6 +594,7 @@ export default function TopBar() {
               </div>
             ))}
           </nav>
+          <MarcaPie />
         </aside>
       )}
 
