@@ -16,7 +16,8 @@ import { PayrollPrint } from './PayrollPrint';
 import { ContractsTab } from './ContractsTab';
 import { SolicitudesTab } from './SolicitudesTab';
 import { CfdiNominaSimulado } from '../fiscal/SimulacionesFiscales';
-import { FilaTitulo, esMarcoNuevo } from '../../core/layout/marco';
+import { FilaTitulo, esMarcoNuevo, usePestanasPagina } from '../../core/layout/marco';
+import { Panel, Renglon, Tablero } from '../../core/layout/relleno';
 
 type Tab = "empleados" | "expedientes" | "nomina" | "asistencia" | "turnos" | "solicitudes" | "cumpleanos";
 
@@ -253,7 +254,7 @@ export default function HRPage() {
 
   useEffect(() => {
     if (tab === "asistencia") loadPeriodAttendance();
-    if (tab === "cumpleanos") loadBirthdays();
+    if (tab === "cumpleanos" || tab === "empleados") loadBirthdays();
   }, [tab]);
 
   useEffect(() => {
@@ -741,6 +742,8 @@ export default function HRPage() {
   // Common input style
   const inp = "w-full rounded border border-slate-700 bg-slate-800 p-2 text-sm text-white outline-none focus:border-blue-500";
 
+  const enMarco = usePestanasPagina((["empleados", "expedientes", "nomina", "asistencia", "turnos", "solicitudes", "cumpleanos"] as Tab[]).map((id) => ({ id, label: tabLabel[id] })), tab, (id) => setTab(id as Tab));
+
   const cifras = [
                 { icon: '👥', val: activeCount,                   label: 'Activos' },
                 { icon: '✓',  val: attendanceCount,               label: 'Asistencias hoy' },
@@ -761,7 +764,7 @@ export default function HRPage() {
 
   return (
     <MainLayout>
-      <div style={{ padding: '24px 28px', minHeight: '100%', color: '#c8cdd8' }}>
+      <div className="pagina-llena" style={{ padding: '24px 28px', color: '#c8cdd8' }}>
 
         {/* ── Page header ── */}
         <FilaTitulo style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 16 }} titulo={(
@@ -785,12 +788,11 @@ export default function HRPage() {
             </div>
           )}
         </FilaTitulo>
-        {esMarcoNuevo() && tab === "empleados" && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>{cifras}</div>}
 
         {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5', fontSize: 13 }}>{error}</div>}
 
         {/* ── Internal tabs ── */}
-        <div style={{ display: 'flex', borderBottom: '1px solid rgb(var(--border))', marginBottom: 20, overflowX: 'auto' }}>
+        {!enMarco && (<div style={{ display: 'flex', borderBottom: '1px solid rgb(var(--border))', marginBottom: 20, overflowX: 'auto' }}>
           {(["empleados", "expedientes", "nomina", "asistencia", "turnos", "solicitudes", "cumpleanos"] as Tab[]).map((t) => (
             <button key={t} onClick={() => setTab(t)} style={{
               padding: '8px 14px', fontSize: 12.5, fontWeight: tab === t ? 500 : 400,
@@ -803,14 +805,35 @@ export default function HRPage() {
               {tabLabel[t]}
             </button>
           ))}
-        </div>
+        </div>)}
+        <div className={`llena rueda ${tab === "empleados" ? "llena-col" : ""}`}>
 
         {/* ── TAB: Empleados ── */}
         {tab === "empleados" && (
+          <Tablero lateral={<>
+              <Panel titulo="Resumen">
+                <Renglon etiqueta="Activos" valor={activeCount} />
+                <Renglon etiqueta="Asistencias hoy" valor={attendanceCount} />
+                <Renglon etiqueta="Vacaciones y permisos por resolver" valor={vacacionesCount} />
+                <Renglon etiqueta="Nómina" valor={`$${totalNomina.toLocaleString('es-MX', { minimumFractionDigits: 0 })}`} />
+              </Panel>
+              <Panel titulo="Cumpleaños del mes" crece>
+                {birthdays.length === 0 ? <p className="py-3 text-xs text-content-2">Sin cumpleaños este mes.</p> : birthdays.map((b: any) => (
+                  <Renglon key={b.id} etiqueta={`${b.nombre ?? ''} ${b.apellidos ?? ''}`} valor={new Date(b.fechaNacimiento).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', timeZone: 'UTC' })} />
+                ))}
+              </Panel>
+              <Panel titulo="Accesos">
+                {([['asistencia', 'Asistencias de hoy'], ['solicitudes', 'Vacaciones y permisos'], ['nomina', 'Nómina']] as Array<[Tab, string]>).map(([id, nombre]) => (
+                  <button key={id} type="button" onClick={() => setTab(id)} className="block py-1 text-left text-xs underline text-content-1">{nombre}</button>
+                ))}
+              </Panel>
+            </>}>
+          <div className="r-panel r-crece"><div className="r-cuerpo rueda" style={{ padding: 0 }}>
+          {(
           loading ? (
             <div style={{ padding: 24, color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Cargando...</div>
           ) : (
-            <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+            <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', minHeight: '100%' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
@@ -867,6 +890,9 @@ export default function HRPage() {
               </table>
             </div>
           )
+        )}
+          </div></div>
+          </Tablero>
         )}
 
         {/* ── TAB: Expedientes ── */}
@@ -1806,6 +1832,7 @@ export default function HRPage() {
           );
         })()}
 
+      </div>
       </div>
 
       {/* ── Modal Registrar Asistencia Manual ── */}
