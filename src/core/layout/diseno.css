@@ -107,8 +107,6 @@ html[data-nav] .rueda :is(.overflow-x-auto, .overflow-hidden):has(> table) { ove
 @media (min-width: 900px) { html[data-nav] .compacta.apariencia { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); } }
 
 /* Marca: el logotipo de Consultoría se muestra en horizontal (solo su nombre, sin redibujarlo) sobre el azul de la marca. */
-.marca-consultoria { display: block; width: 108px; height: 34px; overflow: hidden; border-radius: 6px; background: rgb(var(--scrim)); position: relative; flex-shrink: 0; }
-.marca-consultoria img { position: absolute; width: 101px; max-width: none; left: 4px; top: -65px; }
 .lateral-pie { flex-shrink: 0; display: flex; justify-content: center; padding: 8px; border-top: 1px solid rgb(var(--border)); }
 .lateral-pie img { height: 26px; width: auto; max-width: 100%; padding: 3px 8px; border-radius: 6px; background: rgb(var(--scrim)); box-sizing: content-box; }
 html[data-nav='plegada'] .lateral-pie { display: none; }

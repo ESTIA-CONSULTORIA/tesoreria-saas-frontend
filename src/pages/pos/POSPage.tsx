@@ -2622,7 +2622,7 @@ export default function POSPage() {
           <h2 className="text-2xl font-bold mb-4">Parámetros</h2>
           <div className="max-w-2xl space-y-6">
             <div className="rounded-xl border !border-line !bg-nav p-4">
-              <h3 className="text-lg font-semibold mb-3">Stock insuficiente al vender</h3>
+              <h3 className="text-lg font-semibold mb-3">Venta sin existencia suficiente</h3>
               <p className="text-xs !text-content-3 mb-4">
                 Aplica a toda la empresa, no solo a esta sucursal.
               </p>

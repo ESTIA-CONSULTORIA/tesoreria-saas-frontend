@@ -764,8 +764,8 @@ export default function CostsPage() {
                         <th className="p-2">Unidad</th>
                         <th className="p-2">Costo Unitario</th>
                         <th className="p-2">Proveedor</th>
-                        <th className="p-2">Stock Actual</th>
-                        <th className="p-2">Stock Mínimo</th>
+                        <th className="p-2">Existencia actual</th>
+                        <th className="p-2">Existencia mínima</th>
                         <th className="p-2">Estado</th>
                         <th className="p-2">Acciones</th>
                       </tr>
@@ -818,10 +818,10 @@ export default function CostsPage() {
                       <div className="text-xs text-slate-400 space-y-1 mb-3">
                         <p><span className="text-slate-500">Unidad:</span> {insumo.unidadMedida}</p>
                         <p><span className="text-slate-500">Costo:</span> {Number(insumo.costoUnitario).toFixed(2)} {insumo.moneda}</p>
-                        <p><span className="text-slate-500">Stock:</span> <span className={isLowStock(insumo) ? "text-red-400 font-bold" : ""}>{Number(insumo.stockActual).toFixed(2)}</span> / {Number(insumo.stockMinimo).toFixed(2)}</p>
+                        <p><span className="text-slate-500">Existencia:</span> <span className={isLowStock(insumo) ? "text-red-400 font-bold" : ""}>{Number(insumo.stockActual).toFixed(2)}</span> / {Number(insumo.stockMinimo).toFixed(2)}</p>
                       </div>
                       {isLowStock(insumo) && (
-                        <div className="mb-2 text-xs text-red-400 font-medium">⚠️ Stock bajo</div>
+                        <div className="mb-2 text-xs text-red-400 font-medium">⚠️ Existencia baja</div>
                       )}
                       <div className="flex gap-2">
                         <button className="flex-1 rounded bg-slate-700 px-2 py-1 text-xs text-white hover:bg-slate-600" onClick={() => handleViewInsumo(insumo)}>
@@ -1428,13 +1428,13 @@ export default function CostsPage() {
                     <p className="text-white">{getSupplierName(selectedInsumo.proveedorId)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400">Stock actual</p>
+                    <p className="text-xs text-slate-400">Existencia actual</p>
                     <p className={`text-white font-bold ${isLowStock(selectedInsumo) ? "text-red-400" : ""}`}>
                       {Number(selectedInsumo.stockActual).toFixed(2)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-400">Stock mínimo</p>
+                    <p className="text-xs text-slate-400">Existencia mínima</p>
                     <p className="text-white">{Number(selectedInsumo.stockMinimo).toFixed(2)}</p>
                   </div>
                 </div>
@@ -1451,7 +1451,7 @@ export default function CostsPage() {
                   <div className="flex items-center gap-3">
                     <div className={`w-3 h-3 rounded-full ${isLowStock(selectedInsumo) ? "bg-red-500" : "bg-green-500"}`}></div>
                     <p className={`text-sm font-medium ${isLowStock(selectedInsumo) ? "text-red-300" : "text-green-300"}`}>
-                      {isLowStock(selectedInsumo) ? "⚠️ Stock bajo - Requiere reabastecimiento" : "✓ Stock adecuado"}
+                      {isLowStock(selectedInsumo) ? "⚠️ Existencia baja - Requiere reabastecimiento" : "✓ Existencia suficiente"}
                     </p>
                   </div>
                   <div className="mt-2">
@@ -1503,7 +1503,7 @@ export default function CostsPage() {
                             <th className="p-2">Fecha</th>
                             <th className="p-2">Tipo</th>
                             <th className="p-2">Cantidad</th>
-                            <th className="p-2">Stock resultante</th>
+                            <th className="p-2">Existencia resultante</th>
                             <th className="p-2">Referencia</th>
                           </tr>
                         </thead>

@@ -1,11 +1,10 @@
-// Marca en el marco del ERP (COLA-11). La COLA-12 sustituye el logo de arriba por el del cliente: basta cambiar este archivo.
+import { LogoNegocio, useNegocioActual } from '../branding/LogoNegocio';
+
+// Marca en el marco del ERP: arriba el logo del cliente (o ESTIA ERP si no ha cargado uno); ESTIA Systems pequeño al pie.
 export function MarcaBarra({ plegada }: { plegada: boolean }) {
+  const tenantId = useNegocioActual();
   if (plegada) return null;
-  return (
-    <span className="marca-consultoria" role="img" aria-label="ESTIA Consultoría">
-      <img src="/marca/logo-estia-consultoria-splash.png" alt="" />
-    </span>
-  );
+  return <LogoNegocio tenantId={tenantId} alto={34} anchoMax={130} />;
 }
 
 export function MarcaPie() {

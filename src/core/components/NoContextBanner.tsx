@@ -1,9 +1,12 @@
 import { useBrandingStore } from '../store/useBrandingStore';
+import { useNegocioActual } from '../branding/LogoNegocio';
+import { useLogoNegocio } from '../branding/useLogos';
 
 const ESTIA_LOGO = 'https://res.cloudinary.com/dv8wvstg2/image/upload/v1782465248/estia/brand/estia-logo.png';
 
 export function NoContextBanner() {
-  const { logoUrl, splashBg } = useBrandingStore();
+  const { splashBg } = useBrandingStore();
+  const logoUrl = useLogoNegocio(useNegocioActual())?.logo;
   const logo = logoUrl || ESTIA_LOGO;
   const bg = splashBg || 'rgb(var(--canvas))';
   const isImage = bg.startsWith('http') || bg.startsWith('data:');

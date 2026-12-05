@@ -7,6 +7,7 @@ import { SKINS, skinsParaRol, resolverSkin, type SkinId } from '../../core/theme
 import { fijarSkinDispositivo, fijarSkinNegocio, fijarSkinUsuario, rolActual, skinDispositivo, skinUsuario } from '../../core/theme/aplicarSkin';
 import { useAuthStore } from '../../core/store/useAuthStore';
 import { negocioDeAjustes } from '../../core/api/negocioActivo';
+import { useLogos } from '../../core/branding/useLogos';
 
 const COLOR_PALETTE = [
   // Azules y grises
@@ -54,12 +55,14 @@ export default function AppearancePage() {
   const headers = { 'x-tenant-id': tenantId };
 
   const [form, setForm] = useState<Form>({
-    logoUrl: store.logoUrl || '',
+    logoUrl: '', // solo el logo que responda el servidor para ESTE negocio
     accentColor: store.accentColor || '#8fafd4',
     fontFamily: store.fontFamily || 'Inter',
     theme: resolverSkin(null, store.theme, { rol: rolActual() }),
   });
   const [saving, setSaving] = useState(false);
+  // Hasta saber qué logo tiene guardado el negocio (o hasta que se elija otro), guardar no lo toca.
+  const [logoListo, setLogoListo] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
   const [previewSplash, setPreviewSplash] = useState(false);
@@ -98,16 +101,22 @@ export default function AppearancePage() {
           theme: resolverSkin(null, res.data.theme, { rol: rolActual() }),
         });
       }
+      setLogoListo(true);
     } catch { /* ignore */ }
   }
 
   function handleLogoFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = '';
+    if (!['image/png', 'image/jpeg', 'image/svg+xml'].includes(file.type)) { setError('El logo debe ser un archivo PNG, JPG o SVG.'); return; }
+    if (file.size > 500 * 1024) { setError('El logo pesa demasiado: usa un archivo de máximo 500 KB.'); return; }
+    setError('');
     const reader = new FileReader();
     reader.onload = (ev) => {
       const result = ev.target?.result as string;
       setForm(f => ({ ...f, logoUrl: result }));
+      setLogoListo(true);
     };
     reader.readAsDataURL(file);
   }
@@ -119,13 +128,14 @@ export default function AppearancePage() {
     setSuccess('');
     try {
       await api.put(`/tenant-settings/${tenantId}`, {
-        logoUrl: form.logoUrl,
+        ...(logoListo ? { logoUrl: form.logoUrl } : {}),
         accentColor: form.accentColor,
         fontFamily: form.fontFamily,
         theme: form.theme,
       }, { headers });
+      if (logoListo) useLogos.getState().fijar(tenantId, { logo: form.logoUrl });
       store.setBranding({
-        logoUrl: form.logoUrl,
+        ...(logoListo ? { logoUrl: form.logoUrl } : {}),
         accentColor: form.accentColor,
         fontFamily: form.fontFamily,
         theme: form.theme,
@@ -168,7 +178,7 @@ export default function AppearancePage() {
         {/* Logo */}
         <div style={s.section}>
           <div style={s.card}>
-            <label style={s.label}>Logo de la empresa</label>
+            <label style={s.label}>Logo de la empresa (PNG, JPG o SVG, máx. 500 KB)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ width: 72, height: 72, borderRadius: 12, background: 'rgb(var(--surface-2))', border: '1px solid rgb(var(--border))', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', flexShrink: 0 }}>
                 {form.logoUrl ? (
@@ -178,7 +188,7 @@ export default function AppearancePage() {
                 )}
               </div>
               <div style={{ flex: 1 }}>
-                <input ref={logoFileRef} aria-label="Subir logotipo de la empresa" type="file" accept="image/*" style={{ display: 'none' }} onChange={handleLogoFile} />
+                <input ref={logoFileRef} aria-label="Subir logotipo de la empresa" type="file" accept="image/png,image/jpeg,image/svg+xml" style={{ display: 'none' }} onChange={handleLogoFile} />
                 <button onClick={() => logoFileRef.current?.click()}
                   style={{ fontSize: 12, padding: '6px 12px', borderRadius: 6, border: '1px solid rgb(var(--border-field))', background: 'transparent', color: 'rgb(var(--text-2))', cursor: 'pointer' }}>
                   Subir archivo

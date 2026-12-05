@@ -76,6 +76,8 @@ export const useLoginConfigStore = create<LoginConfigStore>((set, get) => ({
               customCSS: settings.customCSS || '',
             },
           });
+        } else {
+          set((st) => ({ config: { ...st.config, logoUrl: '' } })); // sin ajustes guardados: no arrastrar el logo de otro negocio
         }
       } else {
         const stored = localStorage.getItem('loginConfig');
@@ -106,6 +108,7 @@ export const useLoginConfigStore = create<LoginConfigStore>((set, get) => ({
       }
     } catch (error) {
       console.error('Error saving login config:', error);
+      throw error; // la pantalla avisa que NO se guardó (p. ej. logo rechazado por el servidor)
     }
   },
 }));

@@ -199,7 +199,7 @@ export default function Monitoreo() {
           <table className="w-full min-w-[700px]">
             <thead className="bg-slate-800">
               <tr>
-                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Timestamp</th>
+                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Fecha y hora</th>
                 <th className="px-3 py-2 text-left text-sm font-semibold text-white">Nivel</th>
                 <th className="px-3 py-2 text-left text-sm font-semibold text-white">Negocio</th>
                 <th className="px-3 py-2 text-left text-sm font-semibold text-white">Usuario</th>

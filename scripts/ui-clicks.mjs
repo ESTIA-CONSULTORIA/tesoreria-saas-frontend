@@ -5,6 +5,7 @@ import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { crc32, deflateSync } from 'node:zlib';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -988,6 +989,9 @@ async function main() {
         await page.getByLabel('PIN ejecutivo').fill('135790');
         await page.getByRole('button', { name: 'Entrar' }).click();
         await page.getByText('Ventas netas').waitFor({ timeout: 20000 });
+        await page.locator('header').getByRole('img', { name: 'ESTIA ERP' }).waitFor({ timeout: 10000 }); // aún sin logo
+        await page.getByText('Costo de insumos hoy').waitFor();
+        await page.getByRole('button', { name: 'Salir' }).waitFor();
         await page.getByRole('region', { name: 'Comparativos' }).waitFor({ timeout: 10000 });
         await page.getByRole('region', { name: 'Turnos abiertos' }).waitFor({ timeout: 10000 });
         await page.getByRole('region', { name: 'Cuentas abiertas' }).waitFor({ timeout: 10000 });
@@ -1086,9 +1090,78 @@ async function main() {
       }
     }
 
+    // ───────── Logo del cliente ─────────
+    // Un logo oscuro de verdad (barras azul marino sobre transparente): se ve en la captura y obliga a la cápsula clara.
+    const LOGO_PNG = (() => {
+      const ancho = 240, alto = 80;
+      const filas = Buffer.alloc((ancho * 4 + 1) * alto);
+      for (let y = 10; y < 70; y++) for (let x = 10; x < 230; x++) if ((x - 10) % 56 < 40) filas.set([12, 28, 74, 255], y * (ancho * 4 + 1) + 1 + x * 4);
+      const trozo = (tipo, datos) => { const cuerpo = Buffer.concat([Buffer.from(tipo), datos]); const largo = Buffer.alloc(4); largo.writeUInt32BE(datos.length); const suma = Buffer.alloc(4); suma.writeUInt32BE(crc32(cuerpo) >>> 0); return Buffer.concat([largo, cuerpo, suma]); };
+      const cab = Buffer.alloc(13); cab.writeUInt32BE(ancho, 0); cab.writeUInt32BE(alto, 4); cab.set([8, 6, 0, 0, 0], 8);
+      return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), trozo('IHDR', cab), trozo('IDAT', deflateSync(filas)), trozo('IEND', Buffer.alloc(0))]);
+    })();
+    let negocioDemo = '';
+    const barra = (p) => p.getByRole('complementary', { name: 'Navegación principal' });
+    // Dirección propia: sin esto, el límite de peticiones del servidor local (compartido por toda la corrida) contesta 429.
+    const conIp = async (p, ip) => { await p.context().setExtraHTTPHeaders({ 'X-Forwarded-For': ip }); return p; };
+    {
+      page = await conIp(await conSesion(browser, { width: 1366, height: 768 }, 'admin@demo.com', 'Admin123', '10.77.2.20'), '10.77.2.20');
+      console.log('Logo del cliente');
+      await paso('Logo: sin logo se ve ESTIA ERP; un GIF se rechaza; un PNG guardado aparece en la barra sin deformarse', async () => {
+        await page.goto(`${WEB}/settings/appearance`);
+        await barra(page).getByRole('img', { name: 'ESTIA ERP' }).waitFor({ timeout: 20000 });
+        negocioDemo = await page.evaluate(() => localStorage.getItem('tenant_id'));
+        const archivo = page.getByLabel('Subir logotipo de la empresa');
+        await archivo.setInputFiles({ name: 'logo.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
+        await page.getByText('El logo debe ser un archivo PNG, JPG o SVG.').waitFor({ timeout: 5000 });
+        await archivo.setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: LOGO_PNG });
+        await page.getByRole('button', { name: 'Guardar apariencia' }).click();
+        await page.getByText('Apariencia guardada correctamente').waitFor({ timeout: 10000 });
+        const img = barra(page).getByAltText(/^Logo de/);
+        await img.waitFor({ timeout: 10000 });
+        const m = await img.evaluate((e) => ({ alto: e.getBoundingClientRect().height, ancho: e.getBoundingClientRect().width, razon: e.naturalWidth / e.naturalHeight }));
+        if (Math.abs(m.ancho / m.alto - m.razon) > 0.05) throw new Error('logo deformado: ' + JSON.stringify(m));
+        await page.reload();
+        await barra(page).getByAltText(/^Logo de/).waitFor({ timeout: 20000 });
+        await page.locator('.lateral-marca .logo-negocio.claro').waitFor({ timeout: 10000 }); // logo oscuro: sobre cápsula clara
+        await page.screenshot({ path: 'test-resultados/logo-barra.png' });
+        sinErrores(page);
+      });
+      await page.context().close();
+
+      page = await conIp(await nueva(browser, { width: 1366, height: 768 }), '10.77.2.22');
+      await paso('Logo: la entrada con ?tenant= muestra el logo del cliente y «Powered by ESTIA»; sin enlace, solo ESTIA', async () => {
+        await page.goto(`${WEB}/login?tenant=${negocioDemo}`);
+        await page.getByAltText(/^Logo de/).waitFor({ timeout: 20000 });
+        await page.getByText('Powered by ESTIA').waitFor();
+        await page.screenshot({ path: 'test-resultados/logo-entrada.png' });
+        await page.goto(`${WEB}/login`);
+        await page.getByRole('button', { name: /Sistema Principal/ }).waitFor({ timeout: 20000 });
+        if (await page.getByAltText(/^Logo de/).count()) throw new Error('sin enlace no debe verse el logo de ningún cliente');
+        sinErrores(page);
+      });
+      await page.context().close();
+
+      page = await conIp(await conSesion(browser, { width: 1366, height: 768 }, 'admin@estia.com', 'admin123', '10.77.2.21'), '10.77.2.21');
+      await paso('Logo: Soporte sin negocio elegido ve ESTIA; al elegir el negocio ve el suyo y al elegir otro ya no', async () => {
+        await page.goto(`${WEB}/`);
+        await barra(page).getByRole('img', { name: 'ESTIA ERP' }).waitFor({ timeout: 20000 });
+        await page.evaluate((id) => localStorage.setItem('soporte_tenant_id', id), negocioDemo);
+        await page.reload();
+        await barra(page).getByAltText(/^Logo de/).waitFor({ timeout: 20000 });
+        await page.evaluate(() => localStorage.setItem('soporte_tenant_id', '00000000-0000-4000-8000-000000000000'));
+        await page.reload();
+        await barra(page).getByRole('img', { name: 'ESTIA ERP' }).waitFor({ timeout: 20000 });
+        if (await page.getByAltText(/^Logo de/).count()) throw new Error('se ve el logo de otro negocio');
+        page.errores.length = 0;
+      });
+      await page.context().close();
+    }
+
     // ───────── Portal del empleado a 1366x768 y en móvil ─────────
     for (const [etiqueta, vp] of [['1366x768', { width: 1366, height: 768 }], ['móvil 390x844', { width: 390, height: 844 }]]) {
       page = await nueva(browser, vp);
+      await page.context().setExtraHTTPHeaders({ 'X-Forwarded-For': vp.width > 1000 ? '10.77.2.23' : '10.77.2.24' });
       console.log(`Portal del empleado (${etiqueta})`);
       await paso(`Portal ${etiqueta}: entra con el acceso que dio RH`, async () => {
         await page.goto(`${WEB}/employee`);
@@ -1096,7 +1169,8 @@ async function main() {
         await page.locator('input[type="password"]').fill('ClaveUi12345');
         await page.locator('button[type="submit"]').click();
         await page.waitForURL(/\/employee\/home/, { timeout: 20000 });
-        await page.getByAltText('ESTIA').waitFor();
+        // ana es del negocio de la demo, que en este punto tiene logo cargado
+        await page.locator('header').getByAltText(/^Logo de/).waitFor({ timeout: 10000 });
       });
       await paso(`Portal ${etiqueta}: checar entrada`, async () => {
         const entrada = page.getByRole('button', { name: /registrar entrada/i });

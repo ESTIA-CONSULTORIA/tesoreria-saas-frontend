@@ -1,3 +1,4 @@
+import { LogoImpreso } from '../../core/branding/LogoImpreso';
 import { useState } from 'react';
 import { Boton } from '../../core/components/Boton';
 import { Impresion } from '../../core/components/Impresion';
@@ -21,7 +22,7 @@ export function ComprobanteCaja({ c, cajera, onClose }: { c: Comprobante; cajera
       </div>
       {imprimir ? (
         <Impresion formato="80" onFin={() => setImprimir(false)}>
-          <img src="/marca/logo-estia-systems.png" alt="ESTIA Systems" className="imp-logo" />
+          <LogoImpreso />
           <div className="imp-centro imp-negrita imp-titulo">COMPROBANTE DE {nombre.toUpperCase()}</div>
           <div className="imp-fila"><span>Folio</span><span>{c.folio}</span></div>
           <div className="imp-fila"><span>Turno</span><span>{c.turno ?? '—'}</span></div>

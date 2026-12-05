@@ -391,7 +391,7 @@ export default function CreateInsumoModal({ open, onClose, onCreated, suppliers,
             </div>
 
             <div>
-              <label className="block text-sm text-slate-400 mb-1">Stock Actual</label>
+              <label className="block text-sm text-slate-400 mb-1">Existencia actual</label>
               <input
                 type="number"
                 value={formData.stockActual}
@@ -402,7 +402,7 @@ export default function CreateInsumoModal({ open, onClose, onCreated, suppliers,
             </div>
 
             <div>
-              <label className="block text-sm text-slate-400 mb-1">Stock Mínimo</label>
+              <label className="block text-sm text-slate-400 mb-1">Existencia mínima</label>
               <input
                 type="number"
                 value={formData.stockMinimo}

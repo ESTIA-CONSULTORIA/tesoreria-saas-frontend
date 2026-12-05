@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import MainLayout from "../../core/layout/MainLayout";
 import { useLoginConfigStore, LoginConfig } from "../../core/store/useLoginConfigStore";
 import { useAuthStore } from "../../core/store/useAuthStore";
+import { useLogos } from "../../core/branding/useLogos";
 import { FilaTitulo } from '../../core/layout/marco';
 
 export default function LoginConfigPage() {
@@ -18,9 +19,11 @@ export default function LoginConfigPage() {
     try {
       setSaving(true);
       await saveConfig(tenantId);
+      if (tenantId) useLogos.getState().fijar(tenantId, { logo: config.logoUrl, nombre: config.companyName });
       alert("Configuración guardada exitosamente");
     } catch (error) {
-      alert("Error al guardar la configuración");
+      const m = (error as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
+      alert(typeof m === "string" ? m : "Error al guardar la configuración");
     } finally {
       setSaving(false);
     }
