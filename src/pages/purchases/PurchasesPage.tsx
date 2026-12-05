@@ -1,7 +1,7 @@
 import { hoyYmd } from '../../core/utils/tiempo';
 import { useEffect, useState } from "react";
 import { usePuede } from "../../core/hooks/usePuede";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { facturaAPagar, PARAM_PAGAR } from "./pagarFactura";
 import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
@@ -11,6 +11,7 @@ import CreateInvoiceModal from "./CreateInvoiceModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { useAuthStore } from "../../core/store/useAuthStore";
 import { usePestanasPagina } from '../../core/layout/marco';
+import { Panel, Renglon, Tablero } from '../../core/layout/relleno';
 
 
 interface PurchaseOrder {
@@ -57,6 +58,17 @@ const PESTANAS = [
   { id: 'facturas', label: 'Facturas' },
   { id: 'cuentas-pagar', label: 'Cuentas por pagar' },
 ];
+
+const dinero = (n: number) => `$${n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function resumenCompras(tab: string, ordenes: PurchaseOrder[], facturas: Purchase[], porPagar: Array<{ totalPendiente?: number; facturas?: unknown[] }>, etiqueta: (s: string) => string): Array<[string, string | number]> {
+  if (tab === 'cuentas-pagar') {
+    return porPagar.length === 0 ? [] : [['Proveedores con saldo', porPagar.length], ['Facturas pendientes', porPagar.reduce((n, g) => n + (g.facturas?.length ?? 0), 0)], ['Total pendiente', dinero(porPagar.reduce((n, g) => n + (Number(g.totalPendiente) || 0), 0))]];
+  }
+  const lista: Array<{ status: string; total: number }> = tab === 'facturas' ? facturas : ordenes;
+  if (lista.length === 0) return [];
+  const porEstado = lista.reduce((m, x) => m.set(x.status, (m.get(x.status) ?? 0) + 1), new Map<string, number>());
+  return [[tab === 'facturas' ? 'Facturas' : 'Órdenes', lista.length], ['Importe total', dinero(lista.reduce((n, x) => n + (Number(x.total) || 0), 0))], ...[...porEstado].map(([s, n]) => [etiqueta(s), n] as [string, number])];
+}
 
 export default function PurchasesPage() {
   const puedeEditarCompras = usePuede('compras', 'editar');
@@ -334,6 +346,9 @@ export default function PurchasesPage() {
     return "bg-green-900/40 text-green-300"; // Vigente
   }
 
+  // Resumen de lo que muestra la pestaña actual.
+  const resumen = resumenCompras(activeTab, orders, invoices, accountsPayable, getStatusLabel);
+
   const enMarco = usePestanasPagina(PESTANAS, activeTab, (id) => setActiveTab(id as typeof activeTab));
 
   return (
@@ -388,7 +403,19 @@ export default function PurchasesPage() {
           </button>
         </div>
 )}
-<div className="llena rueda space-y-4">
+<Tablero lateral={<>
+          <Panel titulo="Resumen">
+            {resumen.map(([k, n]) => <Renglon key={k} etiqueta={k} valor={n} />)}
+            {resumen.length === 0 && <p className="py-3 text-xs text-content-2">Sin registros en esta pestaña.</p>}
+          </Panel>
+          <Panel titulo="Accesos">
+            <Link to="/suppliers" className="block py-1 text-xs underline text-content-1">Proveedores</Link>
+            <Link to="/ocr" className="block py-1 text-xs underline text-content-1">Capturar documento (OCR)</Link>
+            <Link to="/costs" className="block py-1 text-xs underline text-content-1">Insumos e inventario</Link>
+          </Panel>
+        </>}>
+        <div className="r-panel r-crece">
+        <div className="r-cuerpo rueda space-y-4" style={{ padding: 0 }}>
 
         {error && (
           <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">
@@ -399,7 +426,7 @@ export default function PurchasesPage() {
         {loading ? (
           <div className="rounded-xl bg-slate-900 p-6">Cargando...</div>
         ) : (
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 min-h-full box-border">
             {/* TAB 1: Órdenes de Compra */}
             {activeTab === "ordenes" && (
               <div>
@@ -1012,6 +1039,8 @@ export default function PurchasesPage() {
           </div>
         )}
       </div>
+        </div>
+        </Tablero>
 </div>
     </MainLayout>
   );
