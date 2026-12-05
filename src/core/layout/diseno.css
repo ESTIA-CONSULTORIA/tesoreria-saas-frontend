@@ -86,5 +86,5 @@ html[data-nav] .rueda :is(.overflow-x-auto, .overflow-hidden):has(> table) { ove
   .cabecera { padding: 0 14px; gap: 8px; }
   .cabecera-acciones { gap: 4px; }
   .cabecera-acciones button { padding-left: 8px !important; padding-right: 8px !important; }
-  .cabecera-buscar kbd { display: none; }
+  .cabecera:has(.cabecera-acciones > *) .cabecera-buscar kbd { display: none; }
 }

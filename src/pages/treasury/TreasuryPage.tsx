@@ -337,7 +337,7 @@ export default function TreasuryPage() {
                         tick={{ fill: '#A3A3A3' }}
                         tickFormatter={(value) => new Date(value).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}
                       />
-                      <YAxis 
+                      <YAxis width={72} 
                         stroke="#A3A3A3"
                         tick={{ fill: '#A3A3A3' }}
                         tickFormatter={(value) => `$${value}`}
