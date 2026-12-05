@@ -54,3 +54,8 @@ export function parametrosConNegocio(
   if (/[?&]tenantId=/.test(url || '')) return params;
   return { ...(params || {}), tenantId: negocioId };
 }
+
+/** Negocio cuyos ajustes se leen y guardan: el de la sesión; SOPORTE no tiene uno propio y usa el elegido en la barra superior. */
+export function negocioDeAjustes(almacen: AlmacenNegocio): string {
+  return almacen.getItem('tenant_id') || leerNegocioActivo(almacen)?.id || '';
+}

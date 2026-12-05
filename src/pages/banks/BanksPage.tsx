@@ -5,6 +5,7 @@ import { api } from "../../core/api/api";
 import CreateBankModal from "./CreateBankModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { pesosOGuion } from "../../core/utils/dinero";
+import { useConfirm } from "../../core/components/confirmContext";
 
 interface BankAccount {
   id: string;
@@ -26,6 +27,7 @@ interface Branch {
 
 export default function BanksPage() {
   const puedeCrearBancos = usePuede('bancos', 'crear');
+  const confirmar = useConfirm();
   const { activeBranch, activeCompany } = useCompanyStore();
   const [banks, setBanks] = useState<BankAccount[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
@@ -67,7 +69,11 @@ export default function BanksPage() {
   }
 
   async function deleteBank(id: string) {
+    const cuenta = banks.find((b) => b.id === id);
+    const si = await confirmar({ titulo: 'Eliminar cuenta', mensaje: `Se eliminará la cuenta «${cuenta?.name || cuenta?.accountNumber || 'sin nombre'}».`, consecuencia: 'No se podrá deshacer.', textoConfirmar: 'Eliminar', destructiva: true });
+    if (!si) return;
     try {
+      setError("");
       await api.delete(`/banks/${id}`);
       loadBanks();
     } catch (err: any) {

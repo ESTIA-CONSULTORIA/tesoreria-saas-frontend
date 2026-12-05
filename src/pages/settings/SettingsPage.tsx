@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import { useBrandingStore } from "../../core/store/useBrandingStore";
+import { negocioDeAjustes } from "../../core/api/negocioActivo";
 
 interface AppearanceSettings {
   // Identidad
@@ -63,7 +64,8 @@ export default function SettingsPage() {
 
   async function loadSettings() {
     try {
-      const tenantId = localStorage.getItem("tenant_id") || "test-tenant";
+      const tenantId = negocioDeAjustes(localStorage);
+      if (!tenantId) return;
       const response = await api.get(`/tenant-settings/${tenantId}`);
       if (response.data) {
         setSettings({
@@ -114,7 +116,8 @@ export default function SettingsPage() {
       setError("");
       setSuccess("");
 
-      const tenantId = localStorage.getItem("tenant_id") || "test-tenant";
+      const tenantId = negocioDeAjustes(localStorage);
+      if (!tenantId) { setError("Elige un negocio en la barra superior para guardar su configuración."); setLoading(false); return; }
       await api.put(`/tenant-settings/${tenantId}`, {
         name: settings.systemName,
         logoUrl: settings.logoUrl,
