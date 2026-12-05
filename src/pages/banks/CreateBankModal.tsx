@@ -129,7 +129,7 @@ export default function CreateBankModal({ open, onClose, onCreated, bankAccount 
 
   return createPortal(
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
+      <div className="ventana-compacta angosta w-full max-w-lg max-h-[90vh] flex flex-col rounded-xl border border-slate-800 bg-slate-900 shadow-2xl overflow-hidden">
         {/* Header - flex-shrink-0 */}
         <div className="flex-shrink-0 p-6 border-b border-slate-800">
           <div className="flex items-center justify-between">

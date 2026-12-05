@@ -112,3 +112,21 @@ html[data-nav] .rueda :is(.overflow-x-auto, .overflow-hidden):has(> table) { ove
 .lateral-pie { flex-shrink: 0; display: flex; justify-content: center; padding: 8px; border-top: 1px solid rgb(var(--border)); }
 .lateral-pie img { height: 26px; width: auto; max-width: 100%; padding: 3px 8px; border-radius: 6px; background: rgb(var(--scrim)); box-sizing: content-box; }
 html[data-nav='plegada'] .lateral-pie { display: none; }
+
+/* Ventanas con formularios largos: más anchas y en cuatro columnas, para que no haga falta desplazarlas en 1366x768. */
+@media (min-width: 900px) and (min-height: 560px) {
+  html[data-nav] .ventana-compacta { max-height: 98vh !important; }
+  html[data-nav] .ventana-compacta > div:first-child { padding: 8px 20px !important; }
+  html[data-nav] .ventana-compacta > div:first-child h3 { font-size: 18px; line-height: 24px; }
+  html[data-nav] .ventana-compacta > div:nth-child(2) { padding: 10px 20px !important; }
+  html[data-nav] .ventana-compacta > .border-t { display: none; }
+  html[data-nav] .ventana-compacta form input:not([type='checkbox']), html[data-nav] .ventana-compacta form select, html[data-nav] .ventana-compacta form textarea { padding-top: 5px !important; padding-bottom: 5px !important; }
+  html[data-nav] .ventana-compacta form textarea { height: 34px; }
+  html[data-nav] .ventana-compacta:not(.angosta) { max-width: min(1200px, 96vw) !important; }
+  html[data-nav] .ventana-compacta:not(.angosta) form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; align-items: start; }
+  html[data-nav] .ventana-compacta:not(.angosta) form > * { grid-column: 1 / -1; margin: 0 !important; }
+  html[data-nav] .ventana-compacta:not(.angosta) form > .grid { display: contents; }
+  html[data-nav] .ventana-compacta:not(.angosta) form > .grid > * { min-width: 0; }
+  html[data-nav] .ventana-compacta:not(.angosta) form > .grid > .md\:col-span-2, html[data-nav] .ventana-compacta:not(.angosta) form > .media { grid-column: span 2; }
+  html[data-nav] .ventana-compacta.angosta form > * { margin-top: 8px !important; }
+}
