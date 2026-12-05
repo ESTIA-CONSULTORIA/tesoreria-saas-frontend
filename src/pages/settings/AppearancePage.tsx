@@ -6,6 +6,7 @@ import { SplashScreen } from '../../components/SplashScreen';
 import { SKINS, skinsParaRol, resolverSkin, type SkinId } from '../../core/theme/skins';
 import { fijarSkinDispositivo, fijarSkinNegocio, fijarSkinUsuario, rolActual, skinDispositivo, skinUsuario } from '../../core/theme/aplicarSkin';
 import { useAuthStore } from '../../core/store/useAuthStore';
+import { negocioDeAjustes } from '../../core/api/negocioActivo';
 
 const COLOR_PALETTE = [
   // Azules y grises
@@ -49,7 +50,7 @@ function textoSobre(hex: string): string {
 
 export default function AppearancePage() {
   const store = useBrandingStore();
-  const tenantId = localStorage.getItem('tenant_id') || '';
+  const tenantId = negocioDeAjustes(localStorage);
   const headers = { 'x-tenant-id': tenantId };
 
   const [form, setForm] = useState<Form>({
@@ -86,6 +87,7 @@ export default function AppearancePage() {
   }, []);
 
   async function loadSettings() {
+    if (!tenantId) return;
     try {
       const res = await api.get(`/tenant-settings/${tenantId}`, { headers });
       if (res.data) {
@@ -111,6 +113,7 @@ export default function AppearancePage() {
   }
 
   async function save() {
+    if (!tenantId) { setSuccess(''); setError('Elige un negocio en la barra superior para guardar su apariencia.'); return; }
     setSaving(true);
     setError('');
     setSuccess('');
