@@ -49,30 +49,30 @@ export default function SoporteDashboard() {
       {loading ? (
         <div className="rounded-xl bg-slate-900 p-6">Cargando datos...</div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-3">
           {/* KPIs */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3">
               <div className="text-sm text-slate-400">Negocios en total</div>
               <div className="text-3xl font-bold text-white mt-2">{totalTenants}</div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3">
               <div className="text-sm text-slate-400">Negocios activos</div>
               <div className="text-3xl font-bold text-green-400 mt-2">{activeTenants}</div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3">
               <div className="text-sm text-slate-400">Plan BASIC</div>
               <div className="text-3xl font-bold text-blue-400 mt-2">{tenantsByPlan["BASIC"] || 0}</div>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+            <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3">
               <div className="text-sm text-slate-400">Plan PRO</div>
               <div className="text-3xl font-bold text-purple-400 mt-2">{tenantsByPlan["PRO"] || 0}</div>
             </div>
           </div>
 
           {/* Tenants por plan */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="text-xl font-semibold mb-4">Negocios por plan</h3>
+          <div className="rounded-xl border border-line bg-surface-1 p-4">
+            <h3 className="text-base font-semibold mb-2">Negocios por plan</h3>
             <div className="space-y-3">
               {Object.entries(tenantsByPlan).map(([plan, count]) => (
                 <div key={plan} className="flex items-center justify-between">
@@ -84,8 +84,8 @@ export default function SoporteDashboard() {
           </div>
 
           {/* Últimos tenants */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="text-xl font-semibold mb-4">Últimos negocios registrados</h3>
+          <div className="rounded-xl border border-line bg-surface-1 p-4">
+            <h3 className="text-base font-semibold mb-2">Últimos negocios registrados</h3>
             {recentTenants.length === 0 ? (
               <p className="text-slate-400">No hay negocios registrados</p>
             ) : (
