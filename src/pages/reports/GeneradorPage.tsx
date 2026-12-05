@@ -313,7 +313,22 @@ export default function GeneradorPage() {
                 )}
               </div>
             </>
-          ) : <p className="py-3 text-sm text-content-2">Elige los datos y pulsa «Generar», o abre un guardado o una plantilla.</p>}
+          ) : (
+            <section aria-label="Para empezar" className={`flex flex-col rounded border border-line bg-surface-1 p-3 ${movil ? '' : 'min-h-0 flex-1'}`}>
+              <p className="mb-2 text-sm text-content-2">Elige los datos y pulsa «Generar», o abre un guardado o una plantilla.</p>
+              <div className={`grid content-start gap-2 sm:grid-cols-2 lg:grid-cols-4 ${movil ? '' : 'sin-barra min-h-0 flex-1 overflow-auto'}`}>
+                {[
+                  ...guardados.map((g) => ({ valor: `g:${g.id}`, nombre: g.nombre, detalle: g.descripcion || 'Guardado' })),
+                  ...(cat?.plantillas ?? []).map((p) => ({ valor: `p:${p.clave}`, nombre: p.nombre, detalle: p.descripcion })),
+                ].map((x) => (
+                  <button key={x.valor} type="button" disabled={ocupado} onClick={() => abrirElegido(x.valor)} className="rounded border border-line bg-surface-2 p-2 text-left">
+                    <span className="block text-sm font-semibold">{x.nombre}</span>
+                    <span className="block text-xs text-content-2">{x.detalle}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </LayoutAdaptable>
