@@ -1914,8 +1914,9 @@ export default function POSPage() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden !bg-bg !text-content-1">
-      {/* HEADER - Tabs */}
-      <div className="h-16 shrink-0 border-b !border-line flex items-center px-4 !bg-nav">
+      {/* HEADER - Tabs (la cajera solo tiene la Terminal: no se le dibuja una barra de una sola pestaña) */}
+      {(puedeCatalogo || isAdminOrSoporte) && (
+      <div className="h-12 shrink-0 border-b !border-line flex items-center px-4 !bg-nav">
         <h1 className="text-xl font-bold mr-8">POS</h1>
         <div className="flex gap-2">
           <button
@@ -1986,12 +1987,13 @@ export default function POSPage() {
           )}
         </div>
       </div>
+      )}
 
       {/* TAB CONTENT */}
       {activeTab === "terminal" && (
         <div className="flex-1 min-h-0 flex flex-col">
           {/* TERMINAL HEADER */}
-          <header className="h-16 border-b !border-line flex items-center justify-between px-4 !bg-surface-1">
+          <header className="min-h-14 shrink-0 border-b !border-line flex items-center justify-between gap-2 px-4 !bg-surface-1 whitespace-nowrap">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => {
@@ -2063,7 +2065,7 @@ export default function POSPage() {
                 title="Tema"
                 className="px-3 py-2 rounded text-sm !bg-surface-2 !text-content-1 border !border-line"
               >
-                🎨 Tema
+                Tema
               </button>
               {!shift ? (
                 <button
@@ -2076,22 +2078,22 @@ export default function POSPage() {
                 <>
                   <button
                     onClick={() => setShowWithdrawalModal(true)}
-                    className="px-3 py-2 rounded bg-tono-yellow-600 !text-on-yellow text-sm hover:bg-tono-yellow-700"
+                    className="px-3 py-2 rounded border !border-line !bg-surface-2 !text-content-1 text-sm"
                   >
-                    💰 Retiro
+                    Retiro
                   </button>
                   <button
                     onClick={() => setShowDepositModal(true)}
-                    className="px-3 py-2 rounded !bg-btn !text-on-solid text-sm hover:!bg-btn-hover"
+                    className="px-3 py-2 rounded border !border-line !bg-surface-2 !text-content-1 text-sm"
                   >
-                    💵 Depósito
+                    Depósito
                   </button>
                   <button
                     onClick={() => setShowPrecutModal(true)}
                     disabled={shift?.precorteGuardado}
-                    className="px-3 py-2 rounded bg-tono-purple-600 !text-on-strong text-sm hover:bg-tono-purple-700 disabled:bg-tono-slate-700 disabled:text-tinta-3"
+                    className="px-3 py-2 rounded border !border-line !bg-surface-2 !text-content-1 text-sm disabled:opacity-60"
                   >
-                    {shift?.precorteGuardado ? '✓ Precorte realizado' : '📊 Precorte'}
+                    {shift?.precorteGuardado ? '✓ Precorte realizado' : 'Precorte'}
                   </button>
                   <button
                     onClick={() => shift && setCorteSupervisor({ id: shift.id, folio: (shift as { folio?: string | null }).folio })}
@@ -2132,7 +2134,7 @@ export default function POSPage() {
                   loadSalesHistory();
                   setShowSalesHistory(true);
                 }}
-                className="px-4 py-2 rounded !bg-btn !text-on-solid text-sm hover:!bg-btn-hover"
+                className="px-3 py-2 rounded border !border-line !bg-surface-2 !text-content-1 text-sm"
               >
                 Historial de Ventas
               </button>
@@ -2190,7 +2192,9 @@ export default function POSPage() {
           <div className="flex-1 flex overflow-hidden">
             {/* ZONA IZQUIERDA - PRODUCTOS (75%) */}
             <div className="w-[75%] flex flex-col border-r !border-line">
-              <div className="p-4 border-b !border-line space-y-3">
+              <div className="px-3 py-2 border-b !border-line space-y-2">
+                <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
                 <InputBusqueda
                   name="pos-buscar-producto"
                   placeholder="Buscar producto..."
@@ -2199,6 +2203,7 @@ export default function POSPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full px-4 py-2 rounded-lg border !border-line !bg-surface-1 !text-content-1"
                 />
+                </div>
                 {agotados.disponible && puedeVerBotonAgotados(user?.roleCode) && (
                   <button type="button" onClick={() => setVerAgotados(true)} className="rounded !bg-surface-2 px-3 py-1.5 text-xs !text-content-1">
                     Agotados{agotadosIds.size ? ` (${agotadosIds.size})` : ""}
@@ -2209,10 +2214,9 @@ export default function POSPage() {
                     {tipoCambio.info.vigente ? `Dólar $${tipoCambio.info.vigente}` : "Dólar: sin capturar"}
                   </button>
                 )}
-                <p className="text-[12px] !text-content-3" aria-label="Atajos de teclado">
-                  <kbd className="font-sans">F2</kbd> Buscar producto · <kbd className="font-sans">F4</kbd> Cobrar · <kbd className="font-sans">Esc</kbd> Limpiar búsqueda
-                </p>
-                <div className="flex gap-2 overflow-x-auto pb-1">
+                </div>
+                <div className="flex items-center gap-3">
+                <div className="sin-barra flex min-w-0 flex-1 gap-2 overflow-x-auto">
                   <button
                     onClick={() => setSelectedCategory("all")}
                     className={`iso-pestana px-3 py-1 rounded text-sm whitespace-nowrap ${
@@ -2237,13 +2241,17 @@ export default function POSPage() {
                     </button>
                   ))}
                 </div>
+                <p className="shrink-0 whitespace-nowrap text-[12px] !text-content-3" aria-label="Atajos de teclado">
+                  <kbd className="font-sans">F2</kbd> Buscar producto · <kbd className="font-sans">F4</kbd> Cobrar · <kbd className="font-sans">Esc</kbd> Limpiar búsqueda
+                </p>
+                </div>
               </div>
 
-              <div className="iso-fondo flex-1 overflow-y-auto p-4">
+              <div className="iso-fondo sin-barra flex-1 overflow-y-auto p-3">
                 {productosCargados && products.length === 0 && (
                   <p role="status" className="py-10 text-center text-sm !text-content-3">No hay productos en tu sucursal</p>
                 )}
-                <div className="iso-hex-grid grid grid-cols-3 sm:grid-cols-4 gap-3">
+                <div className="iso-hex-grid grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-2">
                   {filteredProducts.map((product) => {
                     // Auditoría de producto (GoodsHabits, Punto 1): stockPolicy la elige
                     // el tenant en PosConfigPage.tsx — bajo PERMITIR_NEGATIVO (default) el
@@ -2262,20 +2270,20 @@ export default function POSPage() {
                       key={product.id}
                       onClick={() => !isBlocked && addToTicket(product)}
                       disabled={isBlocked}
-                      className={`iso-hex iso-bisel iso-bisel-sm max-w-[120px] max-h-[120px] p-3 rounded-lg border text-left transition-colors flex flex-col relative ${
+                      className={`iso-hex iso-bisel iso-bisel-sm min-h-[112px] p-2 rounded-lg border text-left transition-colors flex flex-col relative ${
                         isBlocked
                           ? '!bg-nav !border-line opacity-40 grayscale cursor-not-allowed'
                           : '!bg-surface-1 hover:!bg-surface-2 !border-line'
                       }`}
                     >
-                      <div className="iso-hex-img w-full aspect-square !bg-surface-2 rounded mb-2 flex items-center justify-center overflow-hidden">
+                      <div className="iso-hex-img w-full h-12 !bg-surface-2 rounded mb-1 flex items-center justify-center overflow-hidden">
                         {product.imageUrl ? (
                           <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
                         ) : (
-                          <span className="text-3xl">🛒</span>
+                          <span aria-hidden="true" className="text-lg font-semibold !text-content-3">{product.name.charAt(0).toUpperCase()}</span>
                         )}
                       </div>
-                      <p className="iso-hex-nombre font-medium text-xs line-clamp-2 h-8 overflow-hidden">{product.name}</p>
+                      <p className="iso-hex-nombre font-medium text-xs leading-4 line-clamp-2 h-8 overflow-hidden">{product.name}</p>
                       <p className="iso-numero !text-ok font-bold text-sm">${product.price.toFixed(2)}</p>
                       {marcadoAgotado && <span className="absolute top-1 left-1 rounded !bg-danger-solid px-1.5 py-0.5 text-[12px] font-bold !text-on-solid">AGOTADO</span>}
                       {!marcadoAgotado && product.stock !== null && product.stock !== undefined && (
@@ -2472,7 +2480,6 @@ export default function POSPage() {
             <table className="w-full min-w-[700px]">
               <thead className="!bg-surface-1">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm">Código</th>
                   <th className="px-4 py-3 text-left text-sm">Nombre</th>
                   <th className="px-4 py-3 text-left text-sm">Categoría</th>
                   <th className="px-4 py-3 text-right text-sm">Precio</th>
@@ -2483,14 +2490,13 @@ export default function POSPage() {
               <tbody className="divide-y divide-tono-slate-800">
                 {products.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center !text-content-3">
+                    <td colSpan={5} className="px-4 py-8 text-center !text-content-3">
                       No hay productos registrados
                     </td>
                   </tr>
                 ) : (
                   products.map((product) => (
                     <tr key={product.id} className="hover:bg-tono-slate-800/50">
-                      <td className="px-4 py-3 text-sm">{product.id || "-"}</td>
                       <td className="px-4 py-3 text-sm font-medium">{product.name}</td>
                       <td className="px-4 py-3 text-sm">{product.category || "-"}</td>
                       <td className="px-4 py-3 text-sm text-right">${Number(product.price).toFixed(2)}</td>
