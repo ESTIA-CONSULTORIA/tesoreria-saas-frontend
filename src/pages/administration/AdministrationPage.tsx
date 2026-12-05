@@ -1,5 +1,6 @@
 import { hoyYmd } from '../../core/utils/tiempo';
 import { useEffect, useState } from "react";
+import { usePestanasPagina } from "../../core/layout/marco";
 import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import LogsPage from "./LogsPage";
@@ -98,9 +99,15 @@ export default function AdministrationPage() {
     }
   }
 
+  const enMarco = usePestanasPagina(
+    [{ id: "audit", label: "Bitácora" }, { id: "tenants", label: "Negocios" }, { id: "global-config", label: "Configuración global" }],
+    activeTab,
+    (id) => setActiveTab(id as typeof activeTab),
+  );
+
   return (
     <MainLayout>
-      <div className="p-6 space-y-6">
+      <div className="pagina-llena p-6 space-y-4">
         <div className="titulo-pagina">
           <h2 className="text-3xl font-bold">Administración</h2>
           <p className="text-slate-400">Panel de control del sistema</p>
@@ -112,8 +119,8 @@ export default function AdministrationPage() {
           </div>
         )}
 
-        {/* Tabs */}
-        <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
+        {/* Tabs (solo con el diseño anterior: en el nuevo van en la barra del marco) */}
+        {!enMarco && <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
           <button
             onClick={() => setActiveTab("audit")}
             className={`px-4 py-2 text-sm font-medium ${
@@ -128,7 +135,7 @@ export default function AdministrationPage() {
               activeTab === "tenants" ? "text-blue-400 border-b-2 border-blue-400" : "text-slate-400"
             }`}
           >
-            Gestión de Tenants
+            Negocios
           </button>
           <button
             onClick={() => setActiveTab("global-config")}
@@ -138,13 +145,13 @@ export default function AdministrationPage() {
           >
             Configuración Global
           </button>
-        </div>
+        </div>}
 
         {/* Tab Content */}
-        {activeTab === "audit" && <LogsPage />}
-        {activeTab === "global-config" && <GlobalConfigPage />}
+        {activeTab === "audit" && <LogsPage incrustado />}
+        {activeTab === "global-config" && <div className="llena rueda"><GlobalConfigPage /></div>}
         {activeTab === "tenants" && (
-          <div className="space-y-6">
+          <div className="llena rueda space-y-4">
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
               <h3 className="mb-3 text-lg font-semibold">Negocios registrados</h3>
               {loading ? (
@@ -154,10 +161,9 @@ export default function AdministrationPage() {
                   <table className="min-w-full text-left text-sm">
                     <thead className="text-slate-400">
                       <tr>
-                        <th className="p-2">ID</th>
                         <th className="p-2">Nombre Legal</th>
                         <th className="p-2">Nombre Comercial</th>
-                        <th className="p-2">RUT/NIT</th>
+                        <th className="p-2">RFC</th>
                         <th className="p-2">Plan Actual</th>
                         <th className="p-2">Estado</th>
                         <th className="p-2">Acciones</th>
@@ -166,7 +172,6 @@ export default function AdministrationPage() {
                     <tbody>
                       {tenants.map((tenant) => (
                         <tr key={tenant.id} className="border-t border-slate-800">
-                          <td className="p-2">{tenant.id}</td>
                           <td className="p-2">{tenant.legalName}</td>
                           <td className="p-2">{tenant.tradeName}</td>
                           <td className="p-2">{tenant.taxId || "-"}</td>

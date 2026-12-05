@@ -542,7 +542,7 @@ function App() {
         element={
           <ProtectedRoute>
             <RoleRoute roles={['SOPORTE']}>
-              <LogsPage />
+              <MainLayout><LogsPage /></MainLayout>
             </RoleRoute>
           </ProtectedRoute>
         }

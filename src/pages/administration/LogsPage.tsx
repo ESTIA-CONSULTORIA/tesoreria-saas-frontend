@@ -31,7 +31,7 @@ const actionTranslations: Record<string, string> = {
   ACCESS: "Accedió",
 };
 
-export default function LogsPage() {
+export default function LogsPage({ incrustado = false }: { incrustado?: boolean }) {
   const [logsData, setLogsData] = useState<PaginatedLogs | null>(null);
   const [loading, setLoading] = useState(true);
   const [filterUserId, setFilterUserId] = useState("");
@@ -119,20 +119,19 @@ export default function LogsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Logs de Auditoría</h1>
+    <div className={`space-y-4 ${incrustado ? 'llena llena-col' : 'pagina-llena'}`}>
+      <div className="titulo-pagina">
+        <h1 className="text-3xl font-bold">Bitácora de actividad</h1>
         <p className="text-slate-400">
           {isSoporte ? "Actividad de todos los negocios" : "Actividad de tu negocio"}
         </p>
       </div>
 
       {/* Filtros */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h3 className="text-lg font-semibold mb-4">Filtros</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="rounded-xl border border-line bg-surface-1 p-3" role="group" aria-label="Filtros">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
-            <label className="block text-sm text-slate-400 mb-1">Usuario ID</label>
+            <label className="block text-sm text-slate-400 mb-1">Clave de usuario</label>
             <input
               type="text"
               value={filterUserId}
@@ -182,7 +181,7 @@ export default function LogsPage() {
             />
           </div>
         </div>
-        <div className="flex gap-2 mt-4">
+        <div className="flex gap-2 mt-3">
           <button
             onClick={handleFilter}
             className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
@@ -204,44 +203,43 @@ export default function LogsPage() {
         </div>
       </div>
 
-      {/* Tabla de logs */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900 overflow-x-auto">
+      {/* Tabla de logs: ocupa lo que sobra y rueda por dentro */}
+      <div className="llena rueda rounded-xl border border-line bg-surface-1">
         <table className="w-full min-w-[700px]">
           <thead className="bg-slate-800">
             <tr>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-white">Fecha</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-white">Usuario</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-white">Rol</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-white">Acción</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-white">Módulo</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-white">IP</th>
+              <th className="px-3 py-2 text-left text-sm font-semibold text-white">Fecha</th>
+              <th className="px-3 py-2 text-left text-sm font-semibold text-white">Usuario</th>
+              <th className="px-3 py-2 text-left text-sm font-semibold text-white">Rol</th>
+              <th className="px-3 py-2 text-left text-sm font-semibold text-white">Acción</th>
+              <th className="px-3 py-2 text-left text-sm font-semibold text-white">Módulo</th>
+              <th className="px-3 py-2 text-left text-sm font-semibold text-white">IP</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-6 py-4 text-center text-slate-400">
+                <td colSpan={6} className="px-3 py-2 text-center text-slate-400">
                   Cargando...
                 </td>
               </tr>
             ) : !logsData || logsData.data.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-4 text-center text-slate-400">
+                <td colSpan={6} className="px-3 py-2 text-center text-slate-400">
                   No hay logs registrados
                 </td>
               </tr>
             ) : (
               logsData.data.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-800/50">
-                  <td className="px-6 py-4 text-sm text-slate-400">
+                  <td className="px-3 py-2 text-sm text-slate-400">
                     {new Date(log.createdAt).toLocaleString()}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-2">
                     <div className="font-medium text-white">{log.userEmail}</div>
-                    <div className="text-sm text-slate-400">{log.userId}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-slate-300">{log.roleCode || '-'}</td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-2 text-sm text-slate-300">{log.roleCode || '-'}</td>
+                  <td className="px-3 py-2">
                     <span className={`px-3 py-1 rounded-full text-sm ${
                       log.action === "CREATE" ? "bg-green-900/40 text-green-300" :
                       log.action === "UPDATE" ? "bg-blue-900/40 text-blue-300" :
@@ -251,8 +249,8 @@ export default function LogsPage() {
                       {translateAction(log.action)}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm text-slate-300">{log.entity}</td>
-                  <td className="px-6 py-4 text-sm text-slate-400">{log.ipAddress}</td>
+                  <td className="px-3 py-2 text-sm text-slate-300">{log.entity}</td>
+                  <td className="px-3 py-2 text-sm text-slate-400">{log.ipAddress}</td>
                 </tr>
               ))
             )}
@@ -262,7 +260,7 @@ export default function LogsPage() {
 
       {/* Paginación */}
       {logsData && logsData.totalPages > 1 && (
-        <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 p-4">
+        <div className="flex items-center justify-between rounded-xl border border-line bg-surface-1 px-3 py-2">
           <div className="text-sm text-slate-400">
             Mostrando {((logsData.page - 1) * logsData.limit) + 1} a {Math.min(logsData.page * logsData.limit, logsData.total)} de {logsData.total} registros
           </div>
