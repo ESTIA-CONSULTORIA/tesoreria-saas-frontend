@@ -5,6 +5,7 @@ import { api } from "../../core/api/api";
 import useDebounce from "../../core/hooks/useDebounce";
 import CreateSupplierModal from "./CreateSupplierModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Supplier {
   id: string;
@@ -95,19 +96,21 @@ export default function SuppliersPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pagina-llena p-6 space-y-6">
+        <FilaTitulo className="flex flex-col sm:flex-row sm:items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold">Proveedores</h2>
             <p className="text-slate-400">Gestión de proveedores</p>
           </div>
+        )}>
           {puedeCrearCompras && <button
             onClick={handleCreate}
             className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
           >
             + Nuevo Proveedor
           </button>}
-        </div>
+        </FilaTitulo>
+          <div className="llena rueda space-y-4">
 
         <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <input
@@ -126,6 +129,7 @@ export default function SuppliersPage() {
             <option value="true">Activos</option>
             <option value="false">Inactivos</option>
           </select>
+          </div>
         </div>
 
         {error && (

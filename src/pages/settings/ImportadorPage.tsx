@@ -80,7 +80,7 @@ export default function ImportadorPage() {
     <MainLayout>
       <div className="mx-auto grid w-full max-w-[1366px] gap-3 px-4 py-2 text-content-1 lg:grid-cols-2">
         <section aria-label="Importar" className="rounded border border-line p-3">
-          <h1 className="text-lg font-bold">Importar catálogos</h1>
+          <h1 className="titulo-pagina text-lg font-bold">Importar catálogos</h1>
           <p className="mb-2 text-xs text-content-3">Trae tu menú, inventario y proveedores desde Excel o desde la exportación de tu sistema anterior (por ejemplo Soft Restaurant): guárdalo como CSV. Solo se agrega lo nuevo; lo que ya existe no se toca.</p>
           <div className="grid gap-2">
             <label className="text-xs text-content-3">¿Qué vas a importar?

@@ -5,6 +5,7 @@ import useDebounce from "../../core/hooks/useDebounce";
 import ImportModal from "./ImportModal";
 import ExecutiveKPI from "../../components/ExecutiveKPI";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Invoice {
   id: string;
@@ -175,12 +176,13 @@ export default function ReconciliationPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4">
+        <div className="pagina-llena space-y-6">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold" style={{ color: 'rgb(var(--text-1))' }}>Conciliación Bancaria</h2>
             <p style={{ color: 'rgb(var(--text-2))', fontSize: '14px' }}>Cruce de movimientos bancarios con facturas</p>
           </div>
+        )}>
           <div className="flex gap-2">
             <button
               onClick={() => setImportModalOpen(true)}
@@ -211,7 +213,8 @@ export default function ReconciliationPage() {
               + Captura Manual
             </button>
           </div>
-        </div>
+        </FilaTitulo>
+          <div className="llena rueda space-y-4">
 
         {error && (
           <div style={{ backgroundColor: '#2D2D2D', border: '1px solid #C53030', borderRadius: '6px', padding: '16px', color: '#F5F5F5' }}>
@@ -278,6 +281,7 @@ export default function ReconciliationPage() {
             >
               Limpiar Filtros
             </button>
+          </div>
           </div>
         </div>
 

@@ -9,6 +9,7 @@ import CreateInsumoModal from "./CreateInsumoModal";
 import CreateRecipeModal from "./CreateRecipeModal";
 import ReplaceInsumoModal from "./ReplaceInsumoModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
+import { usePestanasPagina } from '../../core/layout/marco';
 
 interface Insumo {
   id: string;
@@ -108,6 +109,15 @@ interface FamiliaInsumo {
   color: string;
   isActive: boolean;
 }
+
+const PESTANAS = [
+  { id: 'insumos', label: 'Insumos' },
+  { id: 'recetas', label: 'Recetas' },
+  { id: 'inventario', label: 'Inventario' },
+  { id: 'almacenes', label: 'Almacenes' },
+  { id: 'familias', label: 'Familias' },
+  { id: 'costo-venta', label: 'Costo de venta' },
+];
 
 export default function CostsPage() {
   const puedeEliminarCostos = usePuede('costos', 'eliminar');
@@ -640,6 +650,8 @@ export default function CostsPage() {
     }
   }
 
+  const enMarco = usePestanasPagina(PESTANAS, activeTab, (id) => setActiveTab(id as typeof activeTab));
+
   return (
     <MainLayout>
       {!activeCompany ? (
@@ -647,13 +659,14 @@ export default function CostsPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="space-y-6">
-        <div>
+        <div className="pagina-llena space-y-6">
+        <div className="titulo-pagina">
           <h2 className="text-3xl font-bold">Costos y Producción</h2>
           <p className="text-slate-400">Gestión de insumos, recetas y costos de venta</p>
         </div>
 
-        <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
+        {!enMarco && (
+<div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
           <button
             onClick={() => setActiveTab("insumos")}
             className={`px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
@@ -715,6 +728,8 @@ export default function CostsPage() {
             Costo de Venta
           </button>
         </div>
+)}
+<div className="llena rueda space-y-4">
 
         {error && (
           <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">
@@ -2170,6 +2185,7 @@ export default function CostsPage() {
           </div>
         )}
       </div>
+</div>
       )}
     </MainLayout>
   );

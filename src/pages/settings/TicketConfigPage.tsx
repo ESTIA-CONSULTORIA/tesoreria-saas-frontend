@@ -89,7 +89,7 @@ export default function TicketConfigPage() {
   return (
     <MainLayout>
       <div style={{ padding: '0 24px 12px', maxWidth: 900 }}>
-        <div style={{ marginBottom: 10 }}>
+        <div className="titulo-pagina" style={{ marginBottom: 10 }}>
           <h2 className="text-content-1" style={{ fontSize: 16, fontWeight: 600, marginBottom: 0 }}>Ticket</h2>
           <p className="text-content-2" style={{ fontSize: 12 }}>
             El mensaje al pie del ticket del punto de venta. Solo lo cambian administradores, gerentes y soporte; el POS lo imprime tal cual, sin poder editarlo.

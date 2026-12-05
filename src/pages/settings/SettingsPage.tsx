@@ -3,6 +3,7 @@ import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import { useBrandingStore } from "../../core/store/useBrandingStore";
 import { negocioDeAjustes } from "../../core/api/negocioActivo";
+import { FilaTitulo, usePestanasPagina } from '../../core/layout/marco';
 
 interface AppearanceSettings {
   // Identidad
@@ -45,6 +46,13 @@ const defaultSettings: AppearanceSettings = {
   secondaryButtonColor: '#64748b',
   buttonBorderRadius: 'rounded',
 };
+
+const PESTANAS = [
+  { id: 'identidad', label: 'Identidad' },
+  { id: 'tipografia', label: 'Tipografía' },
+  { id: 'sidebar', label: 'Menú' },
+  { id: 'botones', label: 'Botones' },
+];
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<'identidad' | 'tipografia' | 'sidebar' | 'botones'>('identidad');
@@ -175,20 +183,24 @@ export default function SettingsPage() {
     setTimeout(() => setSuccess(""), 3000);
   }
 
+  const enMarco = usePestanasPagina(PESTANAS, activeTab, (id) => setActiveTab(id as typeof activeTab));
+
   return (
     <MainLayout>
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="pagina-llena p-6 space-y-6">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold">Configuración</h2>
             <p className="text-slate-400">Personaliza la apariencia del sistema</p>
           </div>
-        </div>
+        )}>
+        </FilaTitulo>
 
         {error && <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">{error}</div>}
         {success && <div className="rounded-xl border border-green-700 bg-green-900/30 p-4 text-green-300">{success}</div>}
 
         {/* Tabs */}
+        {!enMarco && (
         <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
           <button
             onClick={() => setActiveTab('identidad')}
@@ -223,6 +235,8 @@ export default function SettingsPage() {
             Botones y Controles
           </button>
         </div>
+        )}
+        <div className="llena rueda space-y-4">
 
         {/* Tab Content */}
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
@@ -570,6 +584,7 @@ export default function SettingsPage() {
               Restaurar Defaults
             </button>
           </div>
+        </div>
         </div>
       </div>
     </MainLayout>

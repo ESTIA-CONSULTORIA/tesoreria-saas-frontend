@@ -160,7 +160,7 @@ export default function AppearancePage() {
       )}
 
       <div style={{ maxWidth: 680, margin: '0 auto', padding: '32px 24px' }}>
-        <div style={{ marginBottom: 28 }}>
+        <div className="titulo-pagina" style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 18, fontWeight: 600, color: 'rgb(var(--text-1))', margin: 0 }}>Apariencia</h1>
           <p style={{ fontSize: 13, color: 'rgb(var(--text-3))', margin: '4px 0 0' }}>Personaliza la identidad visual de tu plataforma</p>
         </div>

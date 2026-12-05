@@ -4,6 +4,7 @@ import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import { useAuthStore } from "../../core/store/useAuthStore";
 import CreateTransferModal from "./CreateTransferModal";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Transfer {
   id: string;
@@ -114,16 +115,18 @@ export default function TransfersPage() {
   return (
     <MainLayout>
       <CreateTransferModal open={modalOpen} onClose={() => setModalOpen(false)} onCreated={loadTransfers} />
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4">
+      <div className="pagina-llena p-6 space-y-6">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold">Traslado de Fondos</h2>
             <p className="text-slate-400">Traspasos entre cuentas</p>
           </div>
+        )}>
           {puedeCrearTransferencias && <button onClick={() => setModalOpen(true)} className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
             + Nuevo Traslado
           </button>}
-        </div>
+        </FilaTitulo>
+        <div className="llena rueda space-y-4">
         {error && <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">{error}</div>}
         {loading ? (
           <div className="rounded-xl bg-slate-900 p-6">Cargando traslados de fondos...</div>
@@ -306,6 +309,7 @@ export default function TransfersPage() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </MainLayout>
   );

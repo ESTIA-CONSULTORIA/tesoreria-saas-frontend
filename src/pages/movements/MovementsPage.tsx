@@ -6,6 +6,7 @@ import useDebounce from "../../core/hooks/useDebounce";
 import CreateMovementModal from "./CreateMovementModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { useAuthStore } from "../../core/store/useAuthStore";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Movement {
   id: string;
@@ -125,16 +126,18 @@ export default function MovementsPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4">
+        <div className="pagina-llena p-6 space-y-6">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold">Movimientos</h2>
             <p className="text-slate-400">Filtros y paginacion por cuenta, tipo, fecha y categoria</p>
           </div>
+        )}>
           {puedeCrearMovimientos && <button onClick={() => setModalOpen(true)} className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
             + Nuevo Movimiento
           </button>}
-        </div>
+        </FilaTitulo>
+          <div className="llena rueda space-y-4">
 
         <div className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
           <select aria-label="Cuenta" value={accountId} onChange={(e) => { setPage(1); setAccountId(e.target.value); }} className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-white">
@@ -149,6 +152,7 @@ export default function MovementsPage() {
           <input value={category} onChange={(e) => { setPage(1); setCategory(e.target.value); }} placeholder="Categoria" className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-white" />
           <input aria-label="Fecha inicial" type="date" value={startDate} onChange={(e) => { setPage(1); setStartDate(e.target.value); }} className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-white" />
           <input aria-label="Fecha final" type="date" value={endDate} onChange={(e) => { setPage(1); setEndDate(e.target.value); }} className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-white" />
+          </div>
         </div>
 
         {error && <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">{error}</div>}

@@ -11,6 +11,7 @@ import DashboardIsotipo from "./DashboardIsotipo";
 import { activarConTeclado } from "../../core/utils/accesoTeclado";
 import { useAlturaRestante } from "../../core/hooks/useAlturaRestante";
 import { participacion, textoPorcentaje, SIN_DATOS, SIN_COMPARAR, variacionComparable, margenSobreVentas, nombreRespaldoGrafica } from "./dashboardLogic";
+import { FilaTitulo, esMarcoNuevo } from '../../core/layout/marco';
 
 
 export default function DashboardPage() {
@@ -204,12 +205,14 @@ export default function DashboardPage() {
       <DashboardInfoModal open={infoOpen} onClose={() => setInfoOpen(false)} />
       <div ref={refPagina} style={{ display: 'flex', flexDirection: 'column', height: alturaPagina ?? 'calc(100vh - 92px)', backgroundColor: 'rgb(var(--bg))', overflowX: 'hidden' }}>
         {/* Header del módulo */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid rgb(var(--border))', backgroundColor: 'rgb(var(--bg))' }}>
+        <FilaTitulo style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid rgb(var(--border))', backgroundColor: 'rgb(var(--bg))' }} titulo={(
           <div>
             <h1 style={{ fontSize: '18px', fontWeight: 400, color: 'rgb(var(--text-1))', marginBottom: '2px', letterSpacing: '0.02em' }}>
               Dashboard Ejecutivo
+              {!esMarcoNuevo() && (<>
               <a href="/reports" style={{ marginLeft: '14px', fontSize: '13px', color: 'rgb(var(--text-2))', textDecoration: 'underline' }}>Centro de reportes</a>
               <a href="/dashboard/mis-reportes" style={{ marginLeft: '12px', fontSize: '13px', color: 'rgb(var(--text-2))', textDecoration: 'underline' }}>Mis reportes fijados</a>
+              </>)}
             </h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
               <span style={{ fontSize: '12px', color: 'rgb(var(--text-3))', letterSpacing: '0.01em' }}>
@@ -217,8 +220,10 @@ export default function DashboardPage() {
               </span>
             </div>
           </div>
+        )}>
 
           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            {esMarcoNuevo() && <a href="/dashboard/mis-reportes" style={{ display: 'flex', alignItems: 'center', fontSize: '12px', color: 'rgb(var(--text-2))', textDecoration: 'underline' }}>Mis reportes</a>}
             {[
               { value: 'today', label: 'Hoy' },
               { value: 'week', label: 'Semana' },
@@ -246,7 +251,7 @@ export default function DashboardPage() {
               </button>
             ))}
           </div>
-        </div>
+        </FilaTitulo>
 
         {/* Executive Alert Band */}
         {(!loading && kpis) && (

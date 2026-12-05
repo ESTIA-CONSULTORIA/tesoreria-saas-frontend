@@ -253,7 +253,7 @@ export default function UsersPage() {
 
       <div style={{ padding: '0 24px 12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
-          <div style={{ marginRight: 'auto' }}>
+          <div className="titulo-pagina" style={{ marginRight: 'auto' }}>
             <h2 className="text-content-1" style={{ fontSize: 16, fontWeight: 600, marginBottom: 0 }}>Usuarios y Roles</h2>
             <p className="text-content-2" style={{ fontSize: 12 }}>Administración de usuarios y roles</p>
           </div>

@@ -28,7 +28,7 @@ html[data-nav='plegada'] .lateral-item { justify-content: center; padding: 0; }
 
 .pestanas { display: flex; gap: 2px; height: 40px; flex-shrink: 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgb(var(--border)); background: rgb(var(--panel)); }
 .pestanas::-webkit-scrollbar { display: none; }
-.pestanas a, .pestanas button { display: flex; align-items: center; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; color: rgb(var(--text-2)); }
+.pestanas a, .pestanas button { display: flex; align-items: center; flex-shrink: 0; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; font-size: 13px; font-weight: 500; white-space: nowrap; text-decoration: none; cursor: pointer; color: rgb(var(--text-2)); }
 .pestanas [aria-current='page'], .pestanas [aria-selected='true'] { border-bottom-color: rgb(var(--accent)); color: rgb(var(--text-1)); font-weight: 700; }
 
 /* Tabla con encabezado fijo dentro de su propio panel (la página no se desplaza). */
@@ -39,3 +39,22 @@ html[data-nav='plegada'] .lateral-item { justify-content: center; padding: 0; }
 .tabla-fija td { padding: 8px 12px; border-top: 1px solid rgb(var(--border)); }
 html[data-nav] main.con-margen { padding: 16px 20px; }
 @media print { .lateral, .cabecera, .pestanas { display: none !important; } html[data-nav] #root { padding-left: 0; } }
+
+/* ── Pantalla que llena el alto: la página no se desplaza; solo lo hacen sus zonas con datos. Solo en pantallas de escritorio. ── */
+.cabecera-acciones { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.cabecera-acciones button, .cabecera-acciones select, .cabecera-acciones a, .cabecera-acciones input { min-height: 32px !important; height: 32px; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 12px !important; white-space: nowrap; }
+@media (min-width: 900px) and (min-height: 560px) {
+  html[data-nav] .pagina-llena { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 12px 20px !important; }
+  html[data-nav] .pagina-llena > * { margin: 0 !important; flex-shrink: 0; }
+  html[data-nav] .pagina-llena > .llena, html[data-nav] .llena { flex: 1 1 0; min-height: 0; }
+  html[data-nav] .llena-col { display: flex !important; flex-direction: column; gap: 12px; min-height: 0; }
+  html[data-nav] .llena-col > * { margin: 0 !important; }
+  html[data-nav] .rueda { overflow: auto !important; min-height: 0; scrollbar-width: none; }
+  html[data-nav] .rueda::-webkit-scrollbar { display: none; }
+  html[data-nav] .rueda thead th { position: sticky; top: 0; z-index: 1; background: rgb(var(--panel)); }
+}
+html[data-nav] .sin-recorte { overflow: visible !important; }
+/* Título que ya muestra el encabezado: se oculta a la vista, no a lectores de pantalla. */
+html[data-nav] .titulo-pagina { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; padding: 0 !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Dentro de la zona que rueda, la tabla no debe crear su propio recorte (rompería el encabezado fijo). */
+html[data-nav] .rueda :is(.overflow-x-auto, .overflow-hidden):has(> table) { overflow: visible !important; }

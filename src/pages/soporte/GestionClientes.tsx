@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../core/api/api";
 import MainLayout from "../../core/layout/MainLayout";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Tenant {
   id: string;
@@ -331,18 +332,19 @@ export default function GestionClientes() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex items-start justify-between">
+        <FilaTitulo className="flex items-start justify-between" titulo={(
           <div>
             <h1 className="text-3xl font-bold">Gestión de Clientes</h1>
             <p className="text-slate-400">Administra todos los tenants del sistema</p>
           </div>
+        )}>
           <button
             onClick={openWizard}
             className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
           >
             + Nuevo Cliente
           </button>
-        </div>
+        </FilaTitulo>
 
         {alerts.length > 0 && (
           <div style={{

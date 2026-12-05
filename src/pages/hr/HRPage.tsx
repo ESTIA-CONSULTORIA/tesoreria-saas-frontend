@@ -16,6 +16,7 @@ import { PayrollPrint } from './PayrollPrint';
 import { ContractsTab } from './ContractsTab';
 import { SolicitudesTab } from './SolicitudesTab';
 import { CfdiNominaSimulado } from '../fiscal/SimulacionesFiscales';
+import { FilaTitulo } from '../../core/layout/marco';
 
 type Tab = "empleados" | "expedientes" | "nomina" | "asistencia" | "turnos" | "solicitudes" | "cumpleanos";
 
@@ -745,11 +746,12 @@ export default function HRPage() {
       <div style={{ padding: '24px 28px', minHeight: '100%', color: '#c8cdd8' }}>
 
         {/* ── Page header ── */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 16 }}>
+        <FilaTitulo style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 16 }} titulo={(
           <div>
             <h1 style={{ fontSize: 20, fontWeight: 600, color: 'rgb(var(--text-1))', margin: 0 }}>{tabLabel[tab]}</h1>
             <p style={{ fontSize: 12, color: 'rgb(var(--text-3))', margin: '3px 0 0' }}>{contextSubtitle}</p>
           </div>
+        )}>
 
           {tab === "empleados" && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -780,7 +782,7 @@ export default function HRPage() {
               </button>}
             </div>
           )}
-        </div>
+        </FilaTitulo>
 
         {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5', fontSize: 13 }}>{error}</div>}
 

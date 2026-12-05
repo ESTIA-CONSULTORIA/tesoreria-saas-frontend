@@ -11,7 +11,8 @@ import SelectorNegocio from "./SelectorNegocio";
 import EtiquetaCampo from "./EtiquetaCampo";
 import { agruparEmpresas, type NegocioLista } from "./empresasPorNegocio";
 import { etiquetaContexto } from "./etiquetaContexto";
-import { agruparNav, claveActivaLateral, esDisenoNuevo, pestanasLaterales } from "./navLateral";
+import { agruparNav, claveActivaLateral, esDisenoNuevo, fundirPestanas, pestanasLaterales } from "./navLateral";
+import { useMarco } from "./marco";
 import { leerNegocioActivo } from "../api/negocioActivo";
 
 // Espacio entre módulos de la barra principal (compacto, para que quepan más a 1366 px).
@@ -436,6 +437,8 @@ export default function TopBar() {
   const claveLateral = claveActivaLateral(loc.pathname, activeKey);
   const pestanasModulo = lateral ? pestanasLaterales(claveLateral, subItems) : subItems;
   const tituloPantalla = navLateral.find((m) => m.key === claveLateral)?.label ?? '';
+  const barraPagina = useMarco((s) => s.pagina);
+  const barra = lateral ? fundirPestanas(pestanasModulo, barraPagina?.items.length ?? 0, loc.pathname) : [];
 
   // ── Barra de módulos: lo que no cabe va al menú «Más» ──
   const navRef = useRef<HTMLElement>(null);
@@ -604,6 +607,7 @@ export default function TopBar() {
         {lateral ? (
           <>
             <span className="cabecera-titulo">{tituloPantalla}</span>
+            <div className="cabecera-acciones" ref={(el) => { if (useMarco.getState().acciones !== el) useMarco.setState({ acciones: el }); }} />
             {!esCajero && (
               <button type="button" className="cabecera-buscar" onClick={() => window.dispatchEvent(new Event('estia:buscar'))}>
                 <span>Buscar</span><span className="largo">pantalla o dato</span><kbd>Ctrl K</kbd>
@@ -818,9 +822,13 @@ export default function TopBar() {
       </div>
 
       {/* ── Subnav ── */}
-      {lateral && pestanasModulo.length > 0 && (
+      {lateral && barra.length > 0 && (
         <nav aria-label="Secciones del módulo" className="pestanas">
-          {pestanasModulo.map((item) => <Link key={item.path} to={item.path} aria-current={isSubActive(item, loc) ? 'page' : undefined}>{item.label}</Link>)}
+          {barra.map((e) => {
+            if (e.tipo === 'ruta') { const item = pestanasModulo[e.indice]; return <Link key={item.path} to={item.path} aria-current={isSubActive(item, loc) ? 'page' : undefined}>{item.label}</Link>; }
+            const p = barraPagina!.items[e.indice];
+            return <button key={p.id} type="button" aria-current={barraPagina!.activa === p.id ? 'page' : undefined} onClick={() => barraPagina!.elegir(p.id)}>{p.label}</button>;
+          })}
         </nav>
       )}
       {!lateral && subItems.length > 0 && (

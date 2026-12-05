@@ -87,7 +87,7 @@ export default function CortesCajaPage() {
     <MainLayout>
       <div className="flex flex-col" style={{ padding: '0 24px 12px', height: 'calc(100vh - 112px)', minHeight: 420 }}>
         <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
-          <div>
+          <div className="titulo-pagina">
             <h2 className="text-content-1" style={{ fontSize: 16, fontWeight: 600, marginBottom: 0 }}>Cortes de caja</h2>
             <p className="text-content-2" style={{ fontSize: 12 }}>Esperado, declarado y diferencia por turno. Solo para administradores, gerentes y soporte.</p>
           </div>
