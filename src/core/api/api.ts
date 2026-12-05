@@ -3,6 +3,7 @@ import { useAuthStore } from "../store/useAuthStore";
 import { encabezadosSesionNip } from "./sesionNip";
 import { fijarSkinUsuario } from "../theme/aplicarSkin";
 import { leerNegocioActivo, parametrosConNegocio } from "./negocioActivo";
+import { conReintento429, es429 } from './reintento429';
 
 const baseURL = (import.meta.env.VITE_API_URL ||
   (window.location.hostname === 'localhost'
@@ -108,7 +109,7 @@ api.interceptors.response.use(
       // tuvo uno), el propio POST /auth/refresh responde 401 y cae al catch de abajo,
       // mismo resultado final que antes (redirect a /login), solo un round-trip extra.
       if (!refreshPromise) {
-        refreshPromise = axios.post(`${baseURL}/auth/refresh`, {}, { withCredentials: true })
+        refreshPromise = conReintento429(() => axios.post(`${baseURL}/auth/refresh`, {}, { withCredentials: true }))
           .then((r) => { if (r.data?.uiPrefs) fijarSkinUsuario(r.data.uiPrefs.skin ?? null); return r; })
           .finally(() => { refreshPromise = null; });
       }
@@ -116,7 +117,9 @@ api.interceptors.response.use(
       try {
         await refreshPromise;
         return api(originalRequest);
-      } catch {
+      } catch (fallo) {
+        // Demasiadas peticiones: la sesión sigue viva; se informa el error sin sacar a nadie.
+        if (es429(fallo)) return Promise.reject(fallo);
         // GET /auth/me es el bootstrap de App.tsx y corre en cada montaje, sin importar la
         // ruta — incluida /login. Si no hay sesión real (ni access_token ni refresh_token
         // vivos), este catch se dispara ahí también, y un window.location.href incondicional

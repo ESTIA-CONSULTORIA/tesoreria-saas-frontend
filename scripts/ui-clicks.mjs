@@ -1194,6 +1194,27 @@ async function main() {
     }
 
   } finally {
+    // ───────── «Demasiadas peticiones» al revisar la sesión: se reintenta; nadie sale a la pantalla de acceso ─────────
+    await paso('Sesión: un 429 al revisarla se reintenta y no manda al acceso (1366x768)', async () => {
+      const p = await nueva(browser, { width: 1366, height: 768 });
+      await p.route(`${API}/**`, (r) => r.continue({ headers: { ...r.request().headers(), 'x-forwarded-for': '10.99.0.9' } }));
+      await p.goto(`${WEB}/login`);
+      await p.getByRole('button', { name: /Sistema Principal/ }).press('Enter');
+      await p.getByPlaceholder('Correo electrónico').fill('admin@demo.com');
+      await p.getByPlaceholder('Contraseña').fill('Admin123');
+      await p.getByRole('button', { name: /Ingresar/ }).click();
+      await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
+      let rechazos = 0;
+      await p.route(`${API}/api/v1/auth/me`, (r) => (rechazos < 2
+        ? (rechazos++, r.fulfill({ status: 429, headers: { 'access-control-allow-origin': WEB, 'access-control-allow-credentials': 'true' }, contentType: 'application/json', body: '{"message":"Too Many Requests"}' }))
+        : r.fallback()));
+      await p.goto(`${WEB}/banks`);
+      await p.getByRole('complementary', { name: 'Navegación principal' }).waitFor({ timeout: 30000 });
+      if (rechazos !== 2) throw new Error('no se llegó a rechazar la revisión de sesión: ' + rechazos);
+      if (new URL(p.url()).pathname !== '/banks') throw new Error('la pantalla cambió a ' + p.url());
+      await p.context().close();
+    });
+
     // ───────── Contador: solo consulta. En ninguna pantalla ni pestaña de esos módulos hay botones para capturar o borrar ─────────
     await paso('Contador: sin botones de escritura en RH, Costos, Compras, Tesorería y Bancos (1366x768)', async () => {
       const p = await nueva(browser, { width: 1366, height: 768 });

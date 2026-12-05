@@ -79,6 +79,7 @@ import { UpdatePrompt } from "./core/pwa/UpdatePrompt";
 import { startSyncEngine } from "./core/offline/syncEngine";
 import TopBar from "./core/layout/TopBar";
 import { api } from "./core/api/api";
+import { conReintento429, es429 } from './core/api/reintento429';
 
 // Páginas de SOPORTE
 import SoporteDashboard from "./pages/soporte/SoporteDashboard";
@@ -126,7 +127,7 @@ function App() {
   // de api.ts). El user cacheado en localStorage ya pintó la UI al instante; esto solo
   // confirma o corrige esa caché contra la fuente real. Corre una sola vez al montar.
   useEffect(() => {
-    api.get('/auth/me')
+    conReintento429(() => api.get('/auth/me'))
       .then((res) => {
         if (res.data?.id) {
           // Zona horaria del negocio: la pantalla muestra y calcula «hoy» igual que el servidor (America/Tijuana por defecto)
@@ -146,8 +147,9 @@ function App() {
           useAuthStore.getState().clearSession();
         }
       })
-      .catch(() => {
-        useAuthStore.getState().clearSession();
+      .catch((e) => {
+        // Con 429 no se sabe nada nuevo de la sesión: se conserva la que ya estaba en este equipo.
+        if (!es429(e)) useAuthStore.getState().clearSession();
       })
       .finally(() => {
         useAuthStore.getState().setAuthChecked(true);

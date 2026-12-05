@@ -21,7 +21,8 @@ export default function ProtectedRoute({
   const loc = useLocation();
 
   if (!authChecked) {
-    return null;
+    // La revisión puede tardar unos segundos si el servidor pide esperar: que no se vea una pantalla en blanco.
+    return <p role="status" className="p-6 text-sm text-content-2">Revisando tu sesión…</p>;
   }
 
   if (!user) {
