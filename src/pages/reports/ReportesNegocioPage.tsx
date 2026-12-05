@@ -137,13 +137,25 @@ export default function ReportesNegocioPage() {
               <h2 className="text-base font-semibold">{res.titulo}</h2>
               <p className="text-xs text-content-2">Del {res.periodo.desde} al {res.periodo.hasta} · {def?.descripcion}</p>
               {res.nota ? <p className="text-xs text-content-2">{res.nota}</p> : null}
-              {res.filas.length === 0 ? <p className="py-4 text-sm text-content-2">No hay datos en este periodo.</p> : (
+              {res.filas.length === 0 ? (
+                <div className="mt-2 flex min-h-0 flex-1 flex-col rounded-xl border border-line bg-surface-1 p-4">
+                  <p className="text-sm text-content-1">No hay datos en este periodo. Prueba con otras fechas o abre otro reporte:</p>
+                  <div className="no-imprimir sin-barra mt-3 grid min-h-0 flex-1 content-start gap-2 overflow-auto md:grid-cols-3">
+                    {catalogo.filter((c) => c.clave !== clave).map((c) => (
+                      <button key={c.clave} type="button" className="rounded-lg border border-line p-3 text-left hover:border-accent" onClick={() => setParams({ r: c.clave }, { replace: true })}>
+                        <span className="block text-sm font-semibold text-content-1">{c.titulo}</span>
+                        <span className="block text-xs text-content-2">{c.descripcion}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
                 <div className={`mt-2 grid min-h-0 flex-1 gap-3 ${movil ? '' : alLado ? 'grid-cols-2' : grafica ? 'grid-rows-[170px_minmax(0,1fr)]' : 'grid-rows-[minmax(0,1fr)]'}`}>
-                  {grafica ? <div className="min-w-0"><GraficaReporte grafica={{ tipo: EN_EL_TIEMPO.includes(clave) ? 'linea' : 'barras', x: grafica.x, y: grafica.y }} filas={grafica.filas} etiquetaY={grafica.etiquetaY} alto={alLado && !movil ? 340 : movil ? 200 : 170} /></div> : null}
-                  <div className={`area-tabla sin-barra min-w-0 ${movil ? 'overflow-x-auto' : 'min-h-0 overflow-auto'}`} tabIndex={0} role="region" aria-label="Tabla del reporte">
+                  {grafica ? <div className="min-h-0 min-w-0 rounded-xl border border-line bg-surface-1 p-2"><GraficaReporte grafica={{ tipo: EN_EL_TIEMPO.includes(clave) ? 'linea' : 'barras', x: grafica.x, y: grafica.y }} filas={grafica.filas} etiquetaY={grafica.etiquetaY} alto={movil ? 200 : alLado ? '100%' : 170} /></div> : null}
+                  <div className={`area-tabla sin-barra min-w-0 rounded-xl border border-line bg-surface-1 ${movil ? 'overflow-x-auto' : 'min-h-0 overflow-auto'}`} tabIndex={0} role="region" aria-label="Tabla del reporte">
                     <table className="w-full text-left text-sm">
                       <caption className="sr-only">{res.titulo}</caption>
-                      <thead className="sticky top-0 bg-bg text-xs text-content-2"><tr>{res.columnas.map((c) => <th key={c.clave} scope="col" className={`px-2 py-1 ${alineada(c)}`}>{c.etiqueta}</th>)}</tr></thead>
+                      <thead className="sticky top-0 bg-surface-1 text-xs text-content-2"><tr>{res.columnas.map((c) => <th key={c.clave} scope="col" className={`px-2 py-1 ${alineada(c)}`}>{c.etiqueta}</th>)}</tr></thead>
                       <tbody>
                         {res.filas.map((f, i) => (
                           <tr key={i} className="border-t border-line">{res.columnas.map((c) => <td key={c.clave} className={`px-2 py-1 ${alineada(c)}`}>{formatearCelda(f[c.clave], c.tipo)}</td>)}</tr>

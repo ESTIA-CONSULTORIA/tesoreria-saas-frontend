@@ -5,7 +5,7 @@ type Fila = Record<string, string | number | null>;
 const fmt = (n: unknown) => (typeof n === 'number' ? n.toLocaleString('es-MX', { maximumFractionDigits: 2 }) : String(n ?? ''));
 
 // Gráficas simples (barras, línea, pastel) y tarjeta de un número (KPI). El color sale del tema (accent), sin colores fijos.
-export default function GraficaReporte({ grafica, filas, totales, etiquetaY, alto = 220 }: { grafica: DatosGrafica; filas: Fila[]; totales?: Fila | null; etiquetaY?: string; alto?: number }) {
+export default function GraficaReporte({ grafica, filas, totales, etiquetaY, alto = 220 }: { grafica: DatosGrafica; filas: Fila[]; totales?: Fila | null; etiquetaY?: string; alto?: number | string }) {
   const { tipo, x, y } = grafica;
   if (tipo === 'ninguna' || !y) return null;
   if (tipo === 'kpi') {
