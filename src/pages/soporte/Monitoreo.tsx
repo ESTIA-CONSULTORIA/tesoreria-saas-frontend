@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../core/api/api";
+import { Tablero } from "../../core/layout/relleno";
 import MainLayout from "../../core/layout/MainLayout";
 
 interface LogEntry {
@@ -85,31 +86,31 @@ export default function Monitoreo() {
 
   return (
     <MainLayout>
-      <div className="space-y-6">
-        <div>
+      <div className="pagina-llena space-y-4">
+        <div className="titulo-pagina">
           <h1 className="text-3xl font-bold">Monitoreo del Sistema</h1>
           <p className="text-slate-400">Estadísticas generales y actividad del sistema</p>
         </div>
 
         {/* Estadísticas generales */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="mb-2 text-sm text-slate-400">Negocios en total</h3>
+          <div className="rounded-xl border border-line bg-surface-1 px-4 py-2">
+            <h3 className=" text-sm text-slate-400">Negocios en total</h3>
             <p className="text-3xl font-bold text-white">{stats.totalTenants}</p>
             <p className="text-xs text-green-400 mt-1">{stats.activeTenants} activos</p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="mb-2 text-sm text-slate-400">Total Usuarios</h3>
+          <div className="rounded-xl border border-line bg-surface-1 px-4 py-2">
+            <h3 className=" text-sm text-slate-400">Total Usuarios</h3>
             <p className="text-3xl font-bold text-white">{stats.totalUsers}</p>
             <p className="text-xs text-slate-400 mt-1">Sesiones activas</p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="mb-2 text-sm text-slate-400">Movimientos Hoy</h3>
+          <div className="rounded-xl border border-line bg-surface-1 px-4 py-2">
+            <h3 className=" text-sm text-slate-400">Movimientos Hoy</h3>
             <p className="text-3xl font-bold text-blue-400">{stats.todayMovements}</p>
             <p className="text-xs text-slate-400 mt-1">Registrados hoy</p>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="mb-2 text-sm text-slate-400">Errores Recientes</h3>
+          <div className="rounded-xl border border-line bg-surface-1 px-4 py-2">
+            <h3 className=" text-sm text-slate-400">Errores Recientes</h3>
             <p className={`text-3xl font-bold ${stats.recentErrors > 0 ? "text-red-400" : "text-green-400"}`}>
               {stats.recentErrors}
             </p>
@@ -117,9 +118,10 @@ export default function Monitoreo() {
           </div>
         </div>
 
+        <Tablero lateral={<>
         {/* Alertas del sistema */}
         {stats.recentErrors > 0 && (
-          <div className="rounded-xl border border-red-700 bg-red-900/30 p-6">
+          <div className="rounded-xl border border-red-700 bg-red-900/30 p-3">
             <h3 className="mb-4 text-lg font-semibold text-red-300">⚠️ Alertas del Sistema</h3>
             <div className="space-y-2">
               {logs.filter((l) => l.level === "ERROR").slice(0, 5).map((log) => (
@@ -140,7 +142,7 @@ export default function Monitoreo() {
         )}
 
         {/* Lista de tenants con último acceso */}
-        <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
+        <div className="rounded-xl border border-line bg-surface-1 p-3">
           <h3 className="mb-4 text-lg font-semibold">Último acceso por negocio</h3>
           <div className="space-y-2">
             {sessions.slice(0, 10).map((session) => (
@@ -150,8 +152,7 @@ export default function Monitoreo() {
                   <p className="text-sm text-slate-400">{session.userEmail}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-slate-300">Tenant: {session.tenantId}</p>
-                  <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-400">
                     {new Date(session.lastActivity).toLocaleString()}
                   </p>
                 </div>
@@ -163,6 +164,7 @@ export default function Monitoreo() {
           </div>
         </div>
 
+        </>}>
         {/* Filtros de logs */}
         <div className="flex gap-2">
           <button
@@ -192,24 +194,24 @@ export default function Monitoreo() {
         </div>
 
         {/* Tabla de logs */}
-        <div className="rounded-xl border border-slate-800 bg-slate-900 overflow-x-auto">
+        <div className="llena rueda rounded-xl border border-line bg-surface-1">
           <table className="w-full min-w-[700px]">
             <thead className="bg-slate-800">
               <tr>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Timestamp</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Nivel</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Negocio</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Usuario</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Acción</th>
+                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Timestamp</th>
+                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Nivel</th>
+                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Negocio</th>
+                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Usuario</th>
+                <th className="px-3 py-2 text-left text-sm font-semibold text-white">Acción</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
               {filteredLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-800/50">
-                  <td className="px-6 py-4 text-sm text-slate-400">
+                  <td className="px-3 py-2 text-sm text-slate-400">
                     {new Date(log.timestamp).toLocaleString()}
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-2">
                     <span className={`px-3 py-1 rounded-full text-sm ${
                       log.level === "ERROR" ? "bg-red-900/40 text-red-300" :
                       log.level === "WARNING" ? "bg-yellow-900/40 text-yellow-300" :
@@ -218,12 +220,11 @@ export default function Monitoreo() {
                       {log.level}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td className="px-3 py-2">
                     <div className="font-medium text-white">{log.tenantName || "N/A"}</div>
-                    <div className="text-sm text-slate-400">{log.tenantId}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-slate-300">{log.userEmail}</td>
-                  <td className="px-6 py-4 text-sm text-slate-300">{log.action}</td>
+                  <td className="px-3 py-2 text-sm text-slate-300">{log.userEmail}</td>
+                  <td className="px-3 py-2 text-sm text-slate-300">{log.action}</td>
                 </tr>
               ))}
             </tbody>
@@ -232,6 +233,7 @@ export default function Monitoreo() {
             <div className="p-6 text-center text-slate-400">No hay logs registrados</div>
           )}
         </div>
+        </Tablero>
       </div>
     </MainLayout>
   );
