@@ -49,3 +49,14 @@ export function margenSobreVentas(utilidad: number, ventas: number): number | nu
 export function nombreRespaldoGrafica(sucursal?: string | null, empresa?: string | null): string {
   return sucursal || empresa || 'Grupo Consolidado';
 }
+
+/** Renglones de la tabla comparativa a partir del desglose por sucursal o por empresa, con los mismos nombres de campo. */
+export function filasDelDesglose(desglose: unknown, porSucursal: boolean): Array<{ companyId: string; companyName: string; income: number; expense: number }> {
+  if (!Array.isArray(desglose)) return [];
+  return desglose.map((d: Record<string, unknown>) => ({
+    companyId: String((porSucursal ? d.branchId : d.companyId) ?? ''),
+    companyName: String((porSucursal ? d.branchName : d.companyName) ?? ''),
+    income: Number(d.income) || 0,
+    expense: Number(d.expense) || 0,
+  }));
+}

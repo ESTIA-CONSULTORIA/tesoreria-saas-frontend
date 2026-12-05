@@ -10,7 +10,7 @@ import { useSkinActiva } from "../../core/theme/useSkinActiva";
 import DashboardIsotipo from "./DashboardIsotipo";
 import { activarConTeclado } from "../../core/utils/accesoTeclado";
 import { useAlturaRestante } from "../../core/hooks/useAlturaRestante";
-import { participacion, textoPorcentaje, SIN_DATOS, SIN_COMPARAR, variacionComparable, margenSobreVentas, nombreRespaldoGrafica } from "./dashboardLogic";
+import { participacion, textoPorcentaje, SIN_DATOS, SIN_COMPARAR, variacionComparable, margenSobreVentas, nombreRespaldoGrafica, filasDelDesglose } from "./dashboardLogic";
 import { FilaTitulo, esMarcoNuevo } from '../../core/layout/marco';
 
 
@@ -133,6 +133,13 @@ export default function DashboardPage() {
     }
     return { income: 0, expense: 0, balance: 0 };
   }, [activeCompany, kpis?.branchesBreakdown, kpis?.companiesBreakdown, kpis?.income, kpis?.expense, kpis?.totalBalance]);
+
+  // Con una empresa elegida el desglose llega por sucursal (como en la gráfica); en Vista Global, por empresa. Con una sola
+  // sucursal no llega desglose: el renglón es ella misma, con los totales que ya se muestran arriba.
+  const desglose = filasDelDesglose(activeCompany ? kpis?.branchesBreakdown : kpis?.companiesBreakdown, !!activeCompany);
+  const filasTabla = desglose.length === 0 && activeBranch && (displayTotals.income || displayTotals.expense)
+    ? [{ companyId: activeBranch.id, companyName: activeBranch.name, income: displayTotals.income, expense: displayTotals.expense }]
+    : desglose;
 
   const ventasDisplay = displayTotals.income;
   const egresosDisplay = displayTotals.expense;
@@ -468,12 +475,13 @@ export default function DashboardPage() {
 
                 {/* Tabla */}
                 <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '4px', flex: 1, overflow: 'auto' }}>
-                  <div style={{ overflowX: 'auto' }}>
+                  <div style={{ overflowX: 'auto', position: 'relative', minHeight: '90px' }}>
+                  {filasTabla.length === 0 && <p style={{ position: 'absolute', left: 0, right: 0, top: '48px', textAlign: 'center', fontSize: '12px', color: 'rgb(var(--text-2))' }}>Sin movimientos en este periodo.</p>}
                   <table style={{ width: '100%', minWidth: '700px', borderCollapse: 'collapse' }}>
                     <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                       <tr style={{ backgroundColor: 'rgb(var(--field))' }}>
                         <th style={{ padding: '10px 12px', textAlign: 'left', fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 400 }}>
-                          Empresa
+                          {activeCompany || activeBranch ? 'Sucursal' : 'Empresa'}
                         </th>
                         <th style={{ padding: '10px 12px', textAlign: 'right', fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 400 }}>
                           Ventas
@@ -496,13 +504,10 @@ export default function DashboardPage() {
                         <th style={{ padding: '10px 12px', textAlign: 'right', fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 400 }}>
                           Part.%
                         </th>
-                        <th style={{ padding: '10px 12px', textAlign: 'center', fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 400 }}>
-                          Acciones
-                        </th>
                       </tr>
                     </thead>
                     <tbody>
-                      {(kpis?.companiesBreakdown || []).map((company: any) => {
+                      {filasTabla.map((company: any) => {
                         const compVentas = Number(company.income);
                         const compUai = compVentas - Number(company.expense);
                         const compMargen = margenSobreVentas(compUai, compVentas);

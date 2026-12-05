@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { participacion, textoPorcentaje, textoMoneda, SIN_DATOS } from './dashboardLogic';
+import { participacion, textoPorcentaje, textoMoneda, SIN_DATOS, filasDelDesglose } from './dashboardLogic';
 
 const grupo = [{ companyId: 'a', income: 300 }, { companyId: 'b', income: '100' }];
 
@@ -71,5 +71,13 @@ describe('Dashboard: sin datos para comparar / margen / respaldo de la gráfica'
     expect(nombreRespaldoGrafica('Matriz', 'RIOVA DENTAL')).toBe('Matriz');
     expect(nombreRespaldoGrafica(null, 'RIOVA DENTAL')).toBe('RIOVA DENTAL');
     expect(nombreRespaldoGrafica(null, null)).toBe('Grupo Consolidado');
+  });
+});
+
+describe('renglones del desglose', () => {
+  it('con empresa elegida usa las sucursales; sin ella, las empresas', () => {
+    expect(filasDelDesglose([{ branchId: 's1', branchName: 'Centro', income: '100', expense: 40 }], true)).toEqual([{ companyId: 's1', companyName: 'Centro', income: 100, expense: 40 }]);
+    expect(filasDelDesglose([{ companyId: 'e1', companyName: 'Demo', income: 5 }], false)).toEqual([{ companyId: 'e1', companyName: 'Demo', income: 5, expense: 0 }]);
+    expect(filasDelDesglose(undefined, true)).toEqual([]);
   });
 });
