@@ -5,6 +5,7 @@ import { useAuthStore } from "../../core/store/useAuthStore";
 import { limpiarSesionNip, marcarSesionNip } from "../../core/api/sesionNip";
 import { useLoginConfigStore } from "../../core/store/useLoginConfigStore";
 import { useBrandingStore } from "../../core/store/useBrandingStore";
+import "./login.css";
 
 // Colores de apoyo del login (siempre oscuro): contraste ≥ 4.5:1 sobre el fondo.
 const LOGIN_TXT_SUAVE = 'rgb(154,168,189)';
@@ -307,14 +308,13 @@ export default function LoginPage() {
   void cajero;
 
   return (
-    <div style={{
+    <div className="entrada" style={{
       display: 'flex', height: '100vh', overflow: 'hidden',
-      fontFamily: "'Manrope', sans-serif",
       background: '#030712',
     }}>
 
       {/* ══════════ PANEL IZQUIERDO 55% ══════════ */}
-      <div style={{
+      <div className="entrada-mensaje" style={{
         flex: '0 0 55%',
         background: `
           radial-gradient(circle at 50% 85%, rgba(37,99,235,.45), transparent 18%),
@@ -330,7 +330,7 @@ export default function LoginPage() {
       }}>
 
         {/* Grid sutil */}
-        <div style={{
+        <div className="entrada-adorno" style={{
           position: 'absolute', inset: 0,
           backgroundImage: `
             linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
@@ -340,7 +340,7 @@ export default function LoginPage() {
         }} />
 
         {/* Glow inferior */}
-        <div style={{
+        <div className="entrada-adorno" style={{
           position: 'absolute', bottom: '18%', left: '50%',
           transform: 'translateX(-50%)',
           width: 420, height: 2, background: '#38BDF8',
@@ -350,8 +350,10 @@ export default function LoginPage() {
         {/* Contenido */}
         <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', maxWidth: 520, width: '100%' }}>
 
+          <img className="entrada-solo-movil" src="/logo-estia-erp.png" alt="ESTIA ERP" />
+
           {/* Isotipo centrado */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 24 }}>
+          <div className="entrada-adorno" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 24 }}>
             <img
               src="/logo-estia-isotipo.png"
               alt="ESTIA"
@@ -364,22 +366,22 @@ export default function LoginPage() {
           </div>
 
           {/* Badge — justo debajo del isotipo */}
-          <div style={{ fontSize: 12, letterSpacing: '0.24em', color: LOGIN_TXT_PANEL, textTransform: 'uppercase', marginBottom: 24 }}>
+          <div className="entrada-adorno" style={{ fontSize: 12, letterSpacing: '0.24em', color: LOGIN_TXT_PANEL, textTransform: 'uppercase', marginBottom: 24 }}>
             Inteligencia Empresarial
           </div>
 
           <h1 style={{ fontSize: 52, fontWeight: 400, lineHeight: 1.12, color: '#F8FAFC', marginBottom: 20, letterSpacing: '-0.02em' }}>
-            Control, orden<br />
-            y decisión<br />
+            Control, orden{' '}<br />
+            y decisión{' '}<br />
             para tu <span style={{ color: '#1D7CFF' }}>empresa</span>
           </h1>
 
-          <p style={{ fontSize: 16, color: '#7C8BA1', fontWeight: 400, lineHeight: 1.7, maxWidth: 440, margin: '0 auto 56px' }}>
+          <p className="entrada-adorno" style={{ fontSize: 16, color: '#7C8BA1', fontWeight: 400, lineHeight: 1.7, maxWidth: 440, margin: '0 auto 56px' }}>
             Plataforma empresarial modular — multi-empresa, multi-sucursal, multi-usuario.
           </p>
 
           {/* Features — 4 en fila */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, textAlign: 'center' }}>
+          <div className="entrada-adorno" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, textAlign: 'center' }}>
             {[
               {
                 title: 'Multi-empresa',
@@ -417,7 +419,7 @@ export default function LoginPage() {
       </div>
 
       {/* ══════════ PANEL DERECHO 45% ══════════ */}
-      <div style={{
+      <div className="entrada-acceso" style={{
         flex: '0 0 45%',
         background: '#050A14',
         display: 'flex', flexDirection: 'column',
@@ -431,7 +433,7 @@ export default function LoginPage() {
           {!mode && (
             <>
               {/* Logo ERP justo arriba del título */}
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
+              <div className="entrada-logo" style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
                 <img
                   src="/logo-estia-erp.png"
                   alt="ESTIA ERP"
@@ -461,6 +463,7 @@ export default function LoginPage() {
                 }
               ].map((item, i) => (
                 <div
+                  className="entrada-opcion"
                   key={item.mode}
                   onClick={() => { setMode(item.mode); setError(""); }}
                   role="button"
@@ -751,7 +754,7 @@ export default function LoginPage() {
         </div>
 
         {/* Footer */}
-        <div style={{ position: 'absolute', bottom: 24, fontSize: 12, color: LOGIN_TXT_PANEL, letterSpacing: '0.05em' }}>
+        <div className="entrada-pie" style={{ position: 'absolute', bottom: 24, fontSize: 12, color: LOGIN_TXT_PANEL, letterSpacing: '0.05em' }}>
           © 2026 ESTIA Consultoría · Todos los derechos reservados
         </div>
       </div>

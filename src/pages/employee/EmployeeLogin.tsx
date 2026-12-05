@@ -38,27 +38,14 @@ export default function EmployeeLogin() {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
-        padding: "0 24px",
+        overflowY: "auto",
+        padding: "16px 24px",
+        fontFamily: "'Montserrat', 'Inter', system-ui, sans-serif",
       }}
     >
-      {/* Logo mark */}
-      <div
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 16,
-          background: "#1A1A1A",
-          border: "1px solid #2A2A2A",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          marginBottom: 32,
-          fontSize: 24,
-        }}
-      >
-        ◈
-      </div>
+      {/* Centrado que, si no cabe (teléfono acostado), deja desplazar en vez de cortar arriba. */}
+      <div style={{ margin: "auto 0", width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <img src="/logo-estia-erp.png" alt="ESTIA ERP" style={{ width: 200, height: "auto", marginBottom: 12, mixBlendMode: "screen" }} />
 
       <div style={{ width: "100%", maxWidth: 360 }}>
         <h1
@@ -77,7 +64,7 @@ export default function EmployeeLogin() {
             color: "#9A9A9A",
             fontSize: "0.8rem",
             textAlign: "center",
-            marginBottom: 36,
+            marginBottom: 24,
             letterSpacing: "0.05em",
           }}
         >
@@ -111,7 +98,8 @@ export default function EmployeeLogin() {
                 borderRadius: 10,
                 padding: "13px 16px",
                 color: "#F5F5F5",
-                fontSize: "0.95rem",
+                fontSize: "1rem",
+                fontFamily: "inherit",
                 outline: "none",
                 boxSizing: "border-box",
               }}
@@ -146,7 +134,8 @@ export default function EmployeeLogin() {
                 borderRadius: 10,
                 padding: "13px 16px",
                 color: "#F5F5F5",
-                fontSize: "0.95rem",
+                fontSize: "1rem",
+                fontFamily: "inherit",
                 outline: "none",
                 boxSizing: "border-box",
               }}
@@ -192,6 +181,7 @@ export default function EmployeeLogin() {
             {loading ? "Verificando..." : "Entrar"}
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

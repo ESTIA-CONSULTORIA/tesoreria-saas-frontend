@@ -1,0 +1,28 @@
+/* Portada y login. En escritorio manda el estilo de la pantalla; aquí solo va lo que cambia en un teléfono (de pie o acostado). */
+.entrada, .entrada input, .entrada button { font-family: 'Montserrat', 'Inter', system-ui, sans-serif; }
+.entrada-solo-movil { display: none; }
+
+@media (max-width: 768px), (max-height: 500px) {
+  .entrada { flex-direction: column; height: auto !important; min-height: 100vh; overflow: visible !important; }
+  @supports (height: 100dvh) { .entrada { min-height: 100dvh; } }
+
+  .entrada-mensaje { flex: none !important; width: 100%; box-sizing: border-box; padding: 20px 16px 4px !important; border-right: 0 !important; background: transparent !important; }
+  .entrada-mensaje .entrada-adorno { display: none !important; }
+  .entrada-mensaje h1 { font-size: clamp(14px, 4.2vw, 20px) !important; line-height: 1.4 !important; margin: 8px 0 0 !important; }
+  .entrada-mensaje h1 br { display: none; }
+  .entrada-solo-movil { display: block; width: 208px; height: auto; margin: 0 auto; mix-blend-mode: screen; }
+
+  .entrada-acceso { flex: 1 0 auto !important; width: 100%; box-sizing: border-box; padding: 16px 16px 20px !important; justify-content: flex-start !important; background: transparent !important; }
+  .entrada-logo { display: none !important; }
+  .entrada-opcion { padding: 18px 16px !important; gap: 14px !important; }
+  .entrada input:not([inputmode='numeric']) { min-height: 48px; font-size: 16px !important; }
+  .entrada button { min-height: 44px; }
+  .entrada-pie { position: static !important; margin-top: auto; padding-top: 20px; text-align: center; }
+}
+
+/* Teléfono acostado: poco alto, se compacta lo de arriba. */
+@media (max-height: 500px) {
+  .entrada-mensaje { padding-top: 8px !important; }
+  .entrada-solo-movil { width: 184px; }
+  .entrada-acceso { padding-top: 8px !important; }
+}
