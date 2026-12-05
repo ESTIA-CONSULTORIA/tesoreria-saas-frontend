@@ -1197,22 +1197,38 @@ async function main() {
     // ───────── Contador: solo consulta. En ninguna pantalla ni pestaña de esos módulos hay botones para capturar o borrar ─────────
     await paso('Contador: sin botones de escritura en RH, Costos, Compras, Tesorería y Bancos (1366x768)', async () => {
       const p = await nueva(browser, { width: 1366, height: 768 });
-      const entro = await p.context().request.post(`${API}/api/v1/auth/login`, { data: { email: 'contador@demo.com', password: 'Admin123' }, headers: { 'X-Forwarded-For': '10.99.0.5' } });
-      if (!entro.ok()) throw new Error('login contador ' + entro.status());
-      const sesion = (await entro.json()).user;
+      // dirección propia para el límite de peticiones: a estas alturas la corrida ya gastó las de la dirección común y un 429 lo regresa al acceso
+      await p.route(`${API}/**`, (r) => r.continue({ headers: { ...r.request().headers(), 'x-forwarded-for': '10.99.0.5' } }));
       await p.goto(`${WEB}/login`);
-      await p.evaluate((u) => { localStorage.setItem('user', JSON.stringify(u)); localStorage.setItem('tenant_id', u.tenantId); }, sesion);
+      await p.getByRole('button', { name: /Sistema Principal/ }).press('Enter');
+      await p.getByPlaceholder('Correo electrónico').fill('contador@demo.com');
+      await p.getByPlaceholder('Contraseña').fill('Admin123');
+      await p.getByRole('button', { name: /Ingresar/ }).click();
+      await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30000 });
+      // Con empresa y sucursal elegidas: sin ellas las pantallas salen vacías y no habría nada que revisar.
+      const elegido = await p.evaluate(async (api) => {
+        const g = async (u) => (await fetch(`${api}/api/v1${u}`, { credentials: 'include' })).json();
+        const [empresas, sucursales] = [await g('/companies'), await g('/branches')];
+        const s = sucursales.find((b) => b.name === 'Centro') || sucursales[0];
+        const e = empresas.find((x) => x.id === s?.companyId);
+        if (!e) return false;
+        localStorage.setItem('active_company_id', e.id); localStorage.setItem('active_company_name', e.tradeName || '');
+        localStorage.setItem('active_branch_id', s.id); localStorage.setItem('active_branch_name', s.name);
+        return true;
+      }, API);
+      if (!elegido) throw new Error('el contador no tiene empresa que elegir');
       const ESCRIBE = /^(\+|✎|🗑|✓|✗|×)|nuev[oa]|agregar|añadir|crear|editar|eliminar|borrar|guardar|aprobar|rechazar|importar|registrar|confirmar|pagar|programar|subir|conciliar|revertir|desactivar|activar|reemplazar|traspas|capturar|ajustar|dispersi|marcar|cancelar orden|solicitar|generar recibos|cerrar periodo|dar acceso|quitar/i;
       const IGNORAR = /cuentas por pagar|exportar|descargar|imprimir|limpiar|filtr|ver |ver$|historial|anterior|siguiente|tema|salir|buscar|reporte|cfdi de nómina \(simulación|calcular|actualizar datos|recargar|desbloquear/i;
       const hallazgos = [];
+      const sinPestana = [];
       const mirar = async (donde) => {
         await p.waitForTimeout(500);
-        const textos = await p.evaluate(() => [...document.querySelectorAll('main button, main a[role="button"]')].filter((b) => b.offsetParent && !b.disabled && b.getAttribute('role') !== 'tab').map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40)));
+        const textos = await p.evaluate(() => [...document.querySelectorAll('main button, main a[role="button"], .cabecera-acciones button')].filter((b) => b.offsetParent && !b.disabled && b.getAttribute('role') !== 'tab').map((b) => (b.textContent || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40)));
         for (const t of new Set(textos)) if (t && ESCRIBE.test(t) && !IGNORAR.test(t)) hallazgos.push(`${donde}: ${t}`);
       };
       const rutas = {
         '/hr': ['Empleados', 'Contratos', 'Nómina', 'Asistencias', 'Turnos', 'Vacaciones', 'Cumpleaños'],
-        '/costs': ['Insumos', 'Recetas', 'Inventario', 'Almacenes', 'Familias', 'Justificables', 'Conteo'],
+        '/costs': ['Insumos', 'Recetas', 'Inventario', 'Almacenes', 'Familias', 'Costo de venta'],
         '/purchases': ['Órdenes', 'Facturas'], '/suppliers': [], '/banks': [], '/movements': [], '/transfers': [], '/reconciliation': [],
         '/treasury': ['Resumen', 'Posición Bancaria', 'Traslado de Fondos', 'CxP', 'Cobros', 'Alertas', 'Antigüedad', 'Depósitos'],
       };
@@ -1221,16 +1237,20 @@ async function main() {
         await p.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
         await mirar(ruta);
         for (const nombre of pestanas) {
-          const boton = p.locator('main').getByRole('button', { name: nombre, exact: false }).first().or(p.locator('main').getByRole('tab', { name: nombre }).first());
-          if (await boton.count()) { await boton.first().click().catch(() => {}); await mirar(`${ruta} › ${nombre}`); }
+          // las pestañas viven en la barra superior; las secciones internas (p. ej. dentro de Inventario) siguen en la página
+          const boton = p.locator('nav.pestanas').getByRole('button', { name: nombre, exact: false }).or(p.locator('main').getByRole('button', { name: nombre, exact: false })).or(p.locator('main').getByRole('tab', { name: nombre }));
+          if (await boton.count()) { await boton.first().click(); await mirar(`${ruta} › ${nombre}`); } else sinPestana.push(`${ruta} › ${nombre}`);
         }
         // El detalle de la primera fila también puede tener acciones.
         const fila = p.locator('main tbody tr').first();
         if (await fila.count()) { await fila.click().catch(() => {}); await mirar(`${ruta} (detalle)`); await p.keyboard.press('Escape'); }
       }
       await p.screenshot({ path: 'test-resultados/contador-tesoreria.png' });
+      if (new URL(p.url()).pathname.startsWith('/login')) throw new Error('la sesión del contador se perdió a media revisión');
       await p.context().close();
       console.log('CONTADOR_BOTONES ' + JSON.stringify([...new Set(hallazgos)]));
+      console.log('CONTADOR_SIN_PESTANA ' + JSON.stringify(sinPestana));
+      if (sinPestana.some((x) => ['/costs', '/treasury', '/purchases'].some((m) => x.startsWith(m)))) throw new Error('no se encontraron pestañas: ' + sinPestana.join(' | '));
       if (hallazgos.length) throw new Error('botones de escritura visibles: ' + [...new Set(hallazgos)].slice(0, 6).join(' | '));
     });
 

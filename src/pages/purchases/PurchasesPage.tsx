@@ -10,6 +10,7 @@ import ReceiveOrderModal from "./ReceiveOrderModal";
 import CreateInvoiceModal from "./CreateInvoiceModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { useAuthStore } from "../../core/store/useAuthStore";
+import { usePestanasPagina } from '../../core/layout/marco';
 
 
 interface PurchaseOrder {
@@ -49,6 +50,13 @@ interface Supplier {
   id: string;
   nombre: string;
 }
+
+const PESTANAS = [
+  { id: 'ordenes', label: 'Órdenes de compra' },
+  { id: 'recepcion', label: 'Recepción' },
+  { id: 'facturas', label: 'Facturas' },
+  { id: 'cuentas-pagar', label: 'Cuentas por pagar' },
+];
 
 export default function PurchasesPage() {
   const puedeEditarCompras = usePuede('compras', 'editar');
@@ -326,15 +334,18 @@ export default function PurchasesPage() {
     return "bg-green-900/40 text-green-300"; // Vigente
   }
 
+  const enMarco = usePestanasPagina(PESTANAS, activeTab, (id) => setActiveTab(id as typeof activeTab));
+
   return (
     <MainLayout>
-        <div className="space-y-6">
-        <div>
+        <div className="pagina-llena space-y-6">
+        <div className="titulo-pagina">
           <h2 className="text-3xl font-bold">Compras</h2>
           <p className="text-slate-400">Gestión de órdenes de compra y facturas</p>
         </div>
 
-        <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
+        {!enMarco && (
+<div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
           <button
             onClick={() => setActiveTab("ordenes")}
             className={`px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
@@ -376,6 +387,8 @@ export default function PurchasesPage() {
             Cuentas por Pagar
           </button>
         </div>
+)}
+<div className="llena rueda space-y-4">
 
         {error && (
           <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">
@@ -999,6 +1012,7 @@ export default function PurchasesPage() {
           </div>
         )}
       </div>
+</div>
     </MainLayout>
   );
 }

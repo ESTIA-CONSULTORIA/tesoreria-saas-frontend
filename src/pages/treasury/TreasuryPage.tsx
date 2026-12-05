@@ -4,6 +4,7 @@ import { usePuede } from "../../core/hooks/usePuede";
 import { rutaPagarFactura } from "../purchases/pagarFactura";
 import { api } from "../../core/api/api";
 import MainLayout from "../../core/layout/MainLayout";
+import { FilaTitulo, usePestanasPagina } from "../../core/layout/marco";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 import ExecutiveKPI from "../../components/ExecutiveKPI";
 import { pesosKpi, tendenciaMes } from "../../core/utils/dinero";
@@ -17,6 +18,17 @@ import { filasDeAlertas } from './alertasTesoreria';
 
 type TabType = "resumen" | "posicion" | "traslados" | "cxp" | "cxc" | "alertas" | "antiguedad" | "depositos";
 type PeriodType = "week" | "month" | "quarter";
+
+const PESTANAS = [
+  { id: 'resumen', label: 'Resumen' },
+  { id: 'posicion', label: 'Posición Bancaria' },
+  { id: 'traslados', label: 'Traslado de Fondos' },
+  { id: 'cxp', label: 'CxP' },
+  { id: 'cxc', label: 'Cobros' },
+  { id: 'alertas', label: 'Alertas' },
+  { id: 'antiguedad', label: 'Antigüedad' },
+  { id: 'depositos', label: 'Depósitos' },
+];
 
 export default function TreasuryPage() {
   const navigate = useNavigate();
@@ -222,14 +234,17 @@ export default function TreasuryPage() {
     }
   }
 
+  const enMarco = usePestanasPagina(PESTANAS, activeTab, (id) => setActiveTab(id as TabType));
+
   return (
     <MainLayout>
-        <div className="space-y-6 px-6 py-4">
-        <div className="flex items-center justify-between">
+        <div className="pagina-llena space-y-6 px-6 py-4">
+        <FilaTitulo className="flex items-center justify-between" titulo={(
           <div>
             <h1 className="text-3xl font-bold text-content-1">Tesorería</h1>
             <p className="text-content-2" style={{ fontSize: '14px' }}>Gestión financiera integral</p>
           </div>
+        )}>
           <select
             aria-label="Periodo"
             value={period}
@@ -246,7 +261,7 @@ export default function TreasuryPage() {
             <option value="month">Mes</option>
             <option value="quarter">Trimestre</option>
           </select>
-        </div>
+        </FilaTitulo>
 
       {error && (
         <div style={{ backgroundColor: '#2D2D2D', border: '1px solid #C53030', borderRadius: '6px', padding: '16px', color: '#F5F5F5' }}>
@@ -254,18 +269,10 @@ export default function TreasuryPage() {
         </div>
       )}
 
-      {/* Tabs */}
+      {/* Tabs: con el marco nuevo van en la barra de arriba */}
+      {!enMarco && (
       <div className="flex gap-2 border-b overflow-x-auto" style={{ borderColor: '#2D2D2D' }}>
-        {[
-          { id: 'resumen', label: 'Resumen' },
-          { id: 'posicion', label: 'Posición Bancaria' },
-          { id: 'traslados', label: 'Traslado de Fondos' },
-          { id: 'cxp', label: 'CxP' },
-          { id: 'cxc', label: 'Cobros' },
-          { id: 'alertas', label: 'Alertas' },
-          { id: 'antiguedad', label: 'Antigüedad' },
-          { id: 'depositos', label: 'Depósitos' },
-        ].map((tab) => (
+        {PESTANAS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as TabType)}
@@ -276,7 +283,9 @@ export default function TreasuryPage() {
           </button>
         ))}
       </div>
+      )}
 
+      <div className="llena rueda">
       {loading ? (
         <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px', color: '#A3A3A3' }}>
           Cargando...
@@ -285,7 +294,7 @@ export default function TreasuryPage() {
         <>
           {/* TAB 1: Resumen - 4 KPIs + Gráfica + Próximos vencimientos + Alertas */}
           {activeTab === "resumen" && executiveSummary && (
-            <div className="space-y-6">
+            <div className="space-y-6 llena-col h-full">
               {/* Executive KPIs */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <ExecutiveKPI
@@ -313,11 +322,13 @@ export default function TreasuryPage() {
                 />
               </div>
 
+              <div className="llena grid grid-cols-1 lg:grid-cols-3 gap-3">
               {/* Gráfica flujo proyectado */}
               {cashFlow && (
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
+                <div className="lg:col-span-2 flex flex-col min-h-0" style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '16px' }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Flujo de Caja Proyectado (30 días)</h3>
-                  <ResponsiveContainer width="100%" height={300}>
+                  <div className="llena" style={enMarco ? { minHeight: 220 } : { height: 300 }}>
+                  <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={cashFlow.dailyForecast}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#2D2D2D" />
                       <XAxis 
@@ -326,7 +337,7 @@ export default function TreasuryPage() {
                         tick={{ fill: '#A3A3A3' }}
                         tickFormatter={(value) => new Date(value).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}
                       />
-                      <YAxis 
+                      <YAxis width={72} 
                         stroke="#A3A3A3"
                         tick={{ fill: '#A3A3A3' }}
                         tickFormatter={(value) => `$${value}`}
@@ -365,9 +376,11 @@ export default function TreasuryPage() {
                       />
                     </AreaChart>
                   </ResponsiveContainer>
+                  </div>
                 </div>
               )}
 
+              <div className="rueda space-y-3">
               {/* Próximos 5 vencimientos CxP */}
               {alerts?.upcomingAlerts?.length > 0 && (
                 <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
@@ -418,7 +431,7 @@ export default function TreasuryPage() {
               {alerts && (
                 <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Alertas Activas</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-2">
                     {alerts.lowBalanceAccounts?.length > 0 && (
                       <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: '#0F0F0F', border: '1px solid #C53030' }}>
                         <p style={{ color: '#E5736F', fontWeight: 600 }}>🏦 Saldo Bajo: {alerts.lowBalanceAccounts.length}</p>
@@ -440,6 +453,8 @@ export default function TreasuryPage() {
                   )}
                 </div>
               )}
+              </div>
+              </div>
             </div>
           )}
 
@@ -455,9 +470,9 @@ export default function TreasuryPage() {
               </div>
 
               {/* Tabla de cuentas */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', overflow: 'hidden' }}>
+              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', overflow: 'hidden' }} className="sin-recorte">
                 <h3 style={{ padding: '16px 24px', fontSize: '16px', fontWeight: 600, color: '#F5F5F5' }}>Posición por Cuenta</h3>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto sin-recorte">
                   <table className="w-full min-w-[700px]">
                     <thead style={{ backgroundColor: '#0F0F0F', borderBottom: '1px solid #2D2D2D' }}>
                       <tr>
@@ -836,7 +851,7 @@ export default function TreasuryPage() {
                   </div>
                 ) : (
                   <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px' }}>
-                    <div style={{ overflowX: 'auto' }}>
+                    <div className="sin-recorte" style={{ overflowX: 'auto' }}>
                     <table className="w-full" style={{ minWidth: '700px' }}>
                       <thead style={{ backgroundColor: '#0F0F0F', borderBottom: '1px solid #2D2D2D' }}>
                         <tr>
@@ -946,7 +961,7 @@ export default function TreasuryPage() {
                 </div>
               ) : (
                 <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px' }}>
-                  <div style={{ overflowX: 'auto' }}>
+                  <div className="sin-recorte" style={{ overflowX: 'auto' }}>
                   <table className="w-full" style={{ minWidth: '600px' }}>
                     <thead style={{ backgroundColor: '#0F0F0F', borderBottom: '1px solid #2D2D2D' }}>
                       <tr>
@@ -1185,7 +1200,7 @@ export default function TreasuryPage() {
           {activeTab === "depositos" && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Lista de turnos con efectivo pendiente */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', overflow: 'hidden' }}>
+              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', overflow: 'hidden' }} className="sin-recorte">
                 <h3 style={{ padding: '16px 24px', fontSize: '14px', fontWeight: 600, color: '#F5F5F5', borderBottom: '1px solid #2D2D2D' }}>Turnos con efectivo pendiente</h3>
                 {pendingDeposits.length === 0 ? (
                   <div style={{ padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>Sin depósitos pendientes</div>
@@ -1312,6 +1327,7 @@ export default function TreasuryPage() {
           )}
         </>
       )}
+      </div>
     </div>
     </MainLayout>
   );

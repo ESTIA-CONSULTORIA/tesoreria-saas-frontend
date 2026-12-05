@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { api } from '../../core/api/api';
 import MainLayout from '../../core/layout/MainLayout';
 import { useAlturaRestante } from '../../core/hooks/useAlturaRestante';
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Patient {
   id: string;
@@ -112,13 +113,14 @@ export default function PatientsPage() {
   return (
     <MainLayout>
       <div ref={refPagina} style={{ display: 'flex', flexDirection: 'column', height: alturaPagina ?? 'calc(100vh - 52px)', padding: '0 0 20px', boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <FilaTitulo style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }} titulo={(
           <div>
             <h1 style={{ fontSize: 18, fontWeight: 500, color: 'rgb(var(--text-1))', marginBottom: 2 }}>Pacientes</h1>
             <div style={{ fontSize: 12, color: 'rgb(var(--text-3))' }}>{patients.length} pacientes registrados</div>
           </div>
+        )}>
           <button style={s.btnGreen} onClick={() => { setSelected(null); setView('new-patient'); }}>+ Nuevo Paciente</button>
-        </div>
+        </FilaTitulo>
 
         <div style={s.container}>
           {/* Panel izquierdo */}

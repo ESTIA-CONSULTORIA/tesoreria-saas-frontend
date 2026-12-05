@@ -5,6 +5,8 @@ import useDebounce from "../../core/hooks/useDebounce";
 import ImportModal from "./ImportModal";
 import ExecutiveKPI from "../../components/ExecutiveKPI";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
+import { FilaTitulo } from '../../core/layout/marco';
+import { usePuede } from "../../core/hooks/usePuede";
 
 interface Invoice {
   id: string;
@@ -41,6 +43,7 @@ interface ReconciliationData {
 }
 
 export default function ReconciliationPage() {
+  const puedeCrearConciliacion = usePuede('conciliacion', 'crear');
   const { activeCompany } = useCompanyStore();
   const [reconciliationData, setReconciliationData] = useState<ReconciliationData | null>(null);
   const [summary, setSummary] = useState<any>(null);
@@ -175,14 +178,15 @@ export default function ReconciliationPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <div>
+        <div className="pagina-llena space-y-6">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
+<div>
             <h2 className="text-3xl font-bold" style={{ color: 'rgb(var(--text-1))' }}>Conciliación Bancaria</h2>
             <p style={{ color: 'rgb(var(--text-2))', fontSize: '14px' }}>Cruce de movimientos bancarios con facturas</p>
           </div>
-          <div className="flex gap-2">
-            <button
+)}>
+<div className="flex gap-2">
+            {puedeCrearConciliacion && <button
               onClick={() => setImportModalOpen(true)}
               className="px-4 py-2 font-medium text-sm"
               style={{
@@ -195,8 +199,8 @@ export default function ReconciliationPage() {
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#2D2D2D'}
             >
               Importar Facturas
-            </button>
-            <button
+            </button>}
+            {puedeCrearConciliacion && <button
               onClick={() => setModalOpen(true)}
               className="px-4 py-2 font-medium text-sm"
               style={{
@@ -209,9 +213,10 @@ export default function ReconciliationPage() {
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
             >
               + Captura Manual
-            </button>
+            </button>}
           </div>
-        </div>
+</FilaTitulo>
+<div className="llena rueda space-y-4">
 
         {error && (
           <div style={{ backgroundColor: '#2D2D2D', border: '1px solid #C53030', borderRadius: '6px', padding: '16px', color: '#F5F5F5' }}>
@@ -783,6 +788,7 @@ export default function ReconciliationPage() {
           onImported={loadData}
         />
       </div>
+</div>
       )}
     </MainLayout>
   );

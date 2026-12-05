@@ -52,9 +52,9 @@ export default function SolutionsCenter() {
 
   return (
     <MainLayout>
-      <div style={{ padding: '20px 0', maxWidth: 1100 }}>
+      <div className="pagina-llena soluciones" style={{ padding: '20px 0', maxWidth: 1100 }}>
         {/* Header */}
-        <div style={{ marginBottom: 32 }}>
+        <div className="titulo-pagina" style={{ marginBottom: 32 }}>
           <div style={{ fontSize: 12, letterSpacing: '0.2em', color: 'rgb(var(--accent))', textTransform: 'uppercase', marginBottom: 8 }}>
             ESTIA ERP
           </div>
@@ -83,7 +83,7 @@ export default function SolutionsCenter() {
         {loading ? (
           <div style={{ color: 'rgb(var(--veil) / max(0.5, var(--alfa-texto-min)))', fontSize: 13, textAlign: 'center', padding: 60 }}>Cargando...</div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+          <div className="llena rueda tarjetas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
             {filtered.map(m => {
               const isActive = activeModules.includes(m.code);
               return (

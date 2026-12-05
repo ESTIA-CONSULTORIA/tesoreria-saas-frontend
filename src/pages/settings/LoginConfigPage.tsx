@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import MainLayout from "../../core/layout/MainLayout";
 import { useLoginConfigStore, LoginConfig } from "../../core/store/useLoginConfigStore";
 import { useAuthStore } from "../../core/store/useAuthStore";
+import { FilaTitulo } from '../../core/layout/marco';
 
 export default function LoginConfigPage() {
   const { config, setConfig, loadConfig, saveConfig, resetConfig } = useLoginConfigStore();
@@ -132,7 +133,7 @@ export default function LoginConfigPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <FilaTitulo className="flex items-center justify-between" titulo={(
           <div>
             <h2 className="text-3xl font-bold" style={{ color: 'rgb(var(--text-1))' }}>
               Configuración de Login
@@ -141,6 +142,7 @@ export default function LoginConfigPage() {
               Personaliza la página de inicio de sesión
             </p>
           </div>
+        )}>
           <div className="flex gap-2">
             <button
               onClick={() => setPreviewMode(true)}
@@ -186,9 +188,9 @@ export default function LoginConfigPage() {
               🔄 Restablecer
             </button>
           </div>
-        </div>
+        </FilaTitulo>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="en-rejilla-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Configuración Visual */}
           <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>

@@ -4,6 +4,7 @@ import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import CreateCompanyModal from "./CreateCompanyModal";
 import { useAuthStore } from "../../core/store/useAuthStore";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Company {
   id: string;
@@ -119,7 +120,7 @@ export default function CompaniesPage() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+        <FilaTitulo style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }} titulo={(
           <div>
             <h2 style={{ fontSize: '24px', fontWeight: 400, color: 'rgb(var(--text-1))', marginBottom: '4px', letterSpacing: '0.01em' }}>
               Empresas
@@ -128,6 +129,7 @@ export default function CompaniesPage() {
               Administración de empresas
             </p>
           </div>
+        )}>
 
           <button
             onClick={handleCreate}
@@ -146,7 +148,7 @@ export default function CompaniesPage() {
           >
             + Nueva Empresa
           </button>
-        </div>
+        </FilaTitulo>
 
         {error && (
           <div style={{ padding: '16px', backgroundColor: '#2D2D2D', border: '1px solid #9B3A3A', borderRadius: '8px', color: '#F5F5F5' }}>

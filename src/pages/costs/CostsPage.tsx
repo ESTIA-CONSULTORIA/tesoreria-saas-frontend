@@ -9,6 +9,7 @@ import CreateInsumoModal from "./CreateInsumoModal";
 import CreateRecipeModal from "./CreateRecipeModal";
 import ReplaceInsumoModal from "./ReplaceInsumoModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
+import { usePestanasPagina } from '../../core/layout/marco';
 
 interface Insumo {
   id: string;
@@ -109,7 +110,17 @@ interface FamiliaInsumo {
   isActive: boolean;
 }
 
+const PESTANAS = [
+  { id: 'insumos', label: 'Insumos' },
+  { id: 'recetas', label: 'Recetas' },
+  { id: 'inventario', label: 'Inventario' },
+  { id: 'almacenes', label: 'Almacenes' },
+  { id: 'familias', label: 'Familias' },
+  { id: 'costo-venta', label: 'Costo de venta' },
+];
+
 export default function CostsPage() {
+  const puedeCrearCostos = usePuede('costos', 'crear');
   const puedeEliminarCostos = usePuede('costos', 'eliminar');
   const puedeEditarCostos = usePuede('costos', 'editar');
   const { activeCompany } = useCompanyStore();
@@ -640,6 +651,8 @@ export default function CostsPage() {
     }
   }
 
+  const enMarco = usePestanasPagina(PESTANAS, activeTab, (id) => setActiveTab(id as typeof activeTab));
+
   return (
     <MainLayout>
       {!activeCompany ? (
@@ -647,13 +660,14 @@ export default function CostsPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="space-y-6">
-        <div>
+        <div className="pagina-llena space-y-6">
+        <div className="titulo-pagina">
           <h2 className="text-3xl font-bold">Costos y Producción</h2>
           <p className="text-slate-400">Gestión de insumos, recetas y costos de venta</p>
         </div>
 
-        <div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
+        {!enMarco && (
+<div className="flex gap-2 border-b border-slate-800 overflow-x-auto">
           <button
             onClick={() => setActiveTab("insumos")}
             className={`px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
@@ -715,6 +729,8 @@ export default function CostsPage() {
             Costo de Venta
           </button>
         </div>
+)}
+<div className="llena rueda space-y-4">
 
         {error && (
           <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">
@@ -732,12 +748,12 @@ export default function CostsPage() {
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold">Insumos</h3>
                   <div className="flex gap-2">
-                    <button className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-medium text-white hover:bg-slate-600" onClick={() => { setInsumoImportModalOpen(true); }}>
+                    {puedeCrearCostos && <button className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-medium text-white hover:bg-slate-600" onClick={() => { setInsumoImportModalOpen(true); }}>
                       Importar CSV
-                    </button>
-                    <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => { setSelectedInsumo(null); setInsumoModalOpen(true); }}>
+                    </button>}
+                    {puedeCrearCostos && <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => { setSelectedInsumo(null); setInsumoModalOpen(true); }}>
                       + Nuevo Insumo
-                    </button>
+                    </button>}
                   </div>
                 </div>
                 <div className="hidden md:block overflow-x-auto">
@@ -779,7 +795,7 @@ export default function CostsPage() {
                                 Editar
                               </button>}
                               {insumo.isActive && (
-                                <button className="rounded bg-amber-700 px-2 py-1 text-xs text-white hover:bg-amber-600" onClick={() => { setInsumoToReplace(insumo); setReplaceInsumoModalOpen(true); }}>
+                                puedeCrearCostos && <button className="rounded bg-amber-700 px-2 py-1 text-xs text-white hover:bg-amber-600" onClick={() => { setInsumoToReplace(insumo); setReplaceInsumoModalOpen(true); }}>
                                   Reemplazar
                                 </button>
                               )}
@@ -815,7 +831,7 @@ export default function CostsPage() {
                           Editar
                         </button>}
                         {insumo.isActive && (
-                          <button className="flex-1 rounded bg-amber-700 px-2 py-1 text-xs text-white hover:bg-amber-600" onClick={() => { setInsumoToReplace(insumo); setReplaceInsumoModalOpen(true); }}>
+                          puedeCrearCostos && <button className="flex-1 rounded bg-amber-700 px-2 py-1 text-xs text-white hover:bg-amber-600" onClick={() => { setInsumoToReplace(insumo); setReplaceInsumoModalOpen(true); }}>
                             Reemplazar
                           </button>
                         )}
@@ -832,12 +848,12 @@ export default function CostsPage() {
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold">Recetas</h3>
                   <div className="flex gap-2">
-                    <button className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-medium text-white hover:bg-slate-600" onClick={() => { setRecipeImportModalOpen(true); }}>
+                    {puedeCrearCostos && <button className="rounded-lg bg-slate-700 px-4 py-2 text-sm font-medium text-white hover:bg-slate-600" onClick={() => { setRecipeImportModalOpen(true); }}>
                       Importar CSV
-                    </button>
-                    <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => { setSelectedRecipe(null); setRecipeModalOpen(true); }}>
+                    </button>}
+                    {puedeCrearCostos && <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" onClick={() => { setSelectedRecipe(null); setRecipeModalOpen(true); }}>
                       + Nueva Receta
-                    </button>
+                    </button>}
                   </div>
                 </div>
                 <div className="hidden md:block overflow-x-auto">
@@ -963,12 +979,12 @@ export default function CostsPage() {
                 <div className="mt-8 border-t border-slate-800 pt-6">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-xl font-semibold">Conteo Físico</h3>
-                    <button
+                    {puedeCrearCostos && <button
                       onClick={() => setPhysicalCountConfigOpen(true)}
                       className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
                     >
                       + Nuevo Conteo
-                    </button>
+                    </button>}
                   </div>
                   <div className="hidden md:block overflow-x-auto">
                     <table className="min-w-full text-left text-sm">
@@ -1026,12 +1042,12 @@ export default function CostsPage() {
                 <InventarioAlmacenPanel />
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold">Almacenes</h3>
-                  <button
+                  {puedeCrearCostos && <button
                     onClick={() => { setSelectedAlmacen(null); setAlmacenModalOpen(true); }}
                     className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
                   >
                     + Nuevo Almacén
-                  </button>
+                  </button>}
                 </div>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="min-w-full text-left text-sm">
@@ -1058,18 +1074,18 @@ export default function CostsPage() {
                             </span>
                           </td>
                           <td className="p-2">
-                            <button
+                            {puedeEditarCostos && <button
                               onClick={() => { setSelectedAlmacen(alm); setAlmacenModalOpen(true); }}
                               className="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700 mr-2"
                             >
                               Editar
-                            </button>
-                            <button
+                            </button>}
+                            {puedeEliminarCostos && <button
                               onClick={() => deleteAlmacen(alm.id)}
                               className="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
                             >
                               Eliminar
-                            </button>
+                            </button>}
                           </td>
                         </tr>
                       ))}
@@ -1091,18 +1107,18 @@ export default function CostsPage() {
                         <p><span className="text-slate-500">Responsable:</span> {alm.responsable || '-'}</p>
                       </div>
                       <div className="flex gap-2">
-                        <button
+                        {puedeEditarCostos && <button
                           onClick={() => { setSelectedAlmacen(alm); setAlmacenModalOpen(true); }}
                           className="flex-1 rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700"
                         >
                           Editar
-                        </button>
-                        <button
+                        </button>}
+                        {puedeEliminarCostos && <button
                           onClick={() => deleteAlmacen(alm.id)}
                           className="flex-1 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
                         >
                           Eliminar
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   ))}
@@ -1115,12 +1131,12 @@ export default function CostsPage() {
               <div>
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-semibold">Familias de Insumos</h3>
-                  <button
+                  {puedeCrearCostos && <button
                     onClick={() => { setSelectedFamilia(null); setFamiliaModalOpen(true); }}
                     className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
                   >
                     + Nueva Familia
-                  </button>
+                  </button>}
                 </div>
                 <div className="hidden md:block overflow-x-auto">
                   <table className="min-w-full text-left text-sm">
@@ -1152,18 +1168,18 @@ export default function CostsPage() {
                             </span>
                           </td>
                           <td className="p-2">
-                            <button
+                            {puedeEditarCostos && <button
                               onClick={() => { setSelectedFamilia(fam); setFamiliaModalOpen(true); }}
                               className="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700 mr-2"
                             >
                               Editar
-                            </button>
-                            <button
+                            </button>}
+                            {puedeEliminarCostos && <button
                               onClick={() => deleteFamilia(fam.id)}
                               className="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
                             >
                               Eliminar
-                            </button>
+                            </button>}
                           </td>
                         </tr>
                       ))}
@@ -1187,18 +1203,18 @@ export default function CostsPage() {
                         <p><span className="text-slate-500">Descripción:</span> {fam.descripcion || '-'}</p>
                       </div>
                       <div className="flex gap-2">
-                        <button
+                        {puedeEditarCostos && <button
                           onClick={() => { setSelectedFamilia(fam); setFamiliaModalOpen(true); }}
                           className="flex-1 rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700"
                         >
                           Editar
-                        </button>
-                        <button
+                        </button>}
+                        {puedeEliminarCostos && <button
                           onClick={() => deleteFamilia(fam.id)}
                           className="flex-1 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
                         >
                           Eliminar
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   ))}
@@ -2170,6 +2186,7 @@ export default function CostsPage() {
           </div>
         )}
       </div>
+</div>
       )}
     </MainLayout>
   );

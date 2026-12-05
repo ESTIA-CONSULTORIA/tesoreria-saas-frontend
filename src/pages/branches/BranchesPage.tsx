@@ -4,6 +4,7 @@ import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import CreateBranchModal from "./CreateBranchModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Branch {
   id: string;
@@ -109,7 +110,7 @@ export default function BranchesPage() {
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+        <FilaTitulo style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }} titulo={(
           <div>
             <h2 style={{ fontSize: '24px', fontWeight: 400, color: 'rgb(var(--text-1))', marginBottom: '4px', letterSpacing: '0.01em' }}>
               Sucursales
@@ -118,6 +119,7 @@ export default function BranchesPage() {
               Administración de sucursales
             </p>
           </div>
+        )}>
 
           <button
             onClick={handleCreate}
@@ -136,7 +138,7 @@ export default function BranchesPage() {
           >
             + Nueva Sucursal
           </button>
-        </div>
+        </FilaTitulo>
 
         {error && (
           <div style={{ padding: '16px', backgroundColor: '#2D2D2D', border: '1px solid #9B3A3A', borderRadius: '8px', color: '#F5F5F5' }}>
@@ -149,7 +151,7 @@ export default function BranchesPage() {
             Cargando sucursales...
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '16px' }}>
+          <div className="tarjetas" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(400px, 1fr))', gap: '16px' }}>
             {branches.length === 0 ? (
               <div style={{ padding: '24px', backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '8px', color: '#BDBDBD' }}>
                 No existen sucursales registradas

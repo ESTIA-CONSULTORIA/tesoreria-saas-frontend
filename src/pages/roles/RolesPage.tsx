@@ -3,6 +3,7 @@ import MainLayout from "../../core/layout/MainLayout";
 import MatrizPermisos from '../permisos/MatrizPermisos';
 import { api } from "../../core/api/api";
 import CreateRoleModal from "./CreateRoleModal";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface Permission {
   id: string;
@@ -73,12 +74,13 @@ export default function RolesPage() {
         onCreated={loadRoles}
       />
 
-      <div className="space-y-6 px-6 py-4">
-        <div className="flex items-center justify-between gap-4">
+      <div className="pagina-llena space-y-6 px-6 py-4">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold">Roles</h2>
             <p className="text-slate-400">Administración de roles y permisos</p>
           </div>
+        )}>
 
           <div className="flex gap-2">
             <button
@@ -94,7 +96,8 @@ export default function RolesPage() {
               + Nuevo Rol
             </button>
           </div>
-        </div>
+        </FilaTitulo>
+<div className="llena rueda space-y-4">
 
         {error && (
           <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">
@@ -153,6 +156,7 @@ export default function RolesPage() {
           </div>
         )}
       </div>
+</div>
     </MainLayout>
   );
 }

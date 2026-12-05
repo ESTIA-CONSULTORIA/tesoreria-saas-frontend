@@ -100,8 +100,8 @@ export default function IntegrationsPage() {
 
   return (
     <MainLayout>
-      <div style={{ padding: "24px", color: "#c8cdd8" }}>
-        <div style={{ marginBottom: 20 }}>
+      <div className="compacta por-columnas" style={{ padding: "24px", color: "#c8cdd8" }}>
+        <div className="titulo-pagina" style={{ marginBottom: 20 }}>
           <h1 style={{ fontSize: 15, fontWeight: 600, color: "#c8cdd8", marginBottom: 2 }}>Integraciones</h1>
           <p style={{ fontSize: 12, color: "#6b7280" }}>Conecta ESTIA con sistemas externos</p>
         </div>
@@ -112,7 +112,7 @@ export default function IntegrationsPage() {
           <div style={{ fontSize: 12, color: "#6b7280" }}>No hay integraciones disponibles.</div>
         ) : (
           categories.map((cat) => (
-            <div key={cat} style={{ marginBottom: 28 }}>
+            <div key={cat} className="grupo" style={{ marginBottom: 28 }}>
               <div style={{
                 fontSize: 12, fontWeight: 600, letterSpacing: "0.1em",
                 textTransform: "uppercase", color: "#4b5563", marginBottom: 10,

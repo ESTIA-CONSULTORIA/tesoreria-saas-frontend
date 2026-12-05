@@ -31,6 +31,19 @@ export function claveActivaLateral(pathname: string, claveAnterior: string | nul
 /** Pestañas de módulo arriba: sin las que la pantalla ya trae (RH), sin «Usuarios» (está en la lateral) y sin barras de una sola. */
 export function pestanasLaterales<T extends { path: string }>(clave: string | null, items: T[]): T[] {
   if (!clave || ['dashboard', 'empresas', 'sucursales', 'usuarios', 'rh'].includes(clave)) return [];
-  const r = items.filter((i) => i.path !== '/users');
+  // En Tesorería, «Vista General» va primero: sus pestañas internas ocupan ese lugar y las demás no cambian de sitio.
+  const r = items.filter((i) => i.path !== '/users').sort((a, b) => Number(b.path === '/treasury') - Number(a.path === '/treasury'));
   return r.length > 1 ? r : [];
+}
+
+export type ElementoBarra = { tipo: 'ruta'; indice: number } | { tipo: 'pagina'; indice: number };
+/** Una sola barra: las pestañas internas ocupan el lugar de la pestaña de módulo en la que estás; las demás se quedan. */
+export function fundirPestanas(rutas: { path: string }[], pagina: number, pathname: string): ElementoBarra[] {
+  const internas: ElementoBarra[] = Array.from({ length: pagina }, (_, indice) => ({ tipo: 'pagina', indice }));
+  const externas: ElementoBarra[] = rutas.map((_, indice) => ({ tipo: 'ruta', indice }));
+  if (!pagina) return externas;
+  const aqui = rutas.findIndex((r) => r.path.split('?')[0] === pathname);
+  if (aqui < 0) return [...internas, ...externas];
+  externas.splice(aqui, 1, ...internas);
+  return externas;
 }

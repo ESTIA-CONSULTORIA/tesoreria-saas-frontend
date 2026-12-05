@@ -6,6 +6,7 @@ import CreateBankModal from "./CreateBankModal";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { pesosOGuion } from "../../core/utils/dinero";
 import { useConfirm } from "../../core/components/confirmContext";
+import { FilaTitulo } from '../../core/layout/marco';
 
 interface BankAccount {
   id: string;
@@ -26,6 +27,8 @@ interface Branch {
 }
 
 export default function BanksPage() {
+  const puedeEditarBancos = usePuede('bancos', 'editar');
+  const puedeEliminarBancos = usePuede('bancos', 'eliminar');
   const puedeCrearBancos = usePuede('bancos', 'crear');
   const confirmar = useConfirm();
   const { activeBranch, activeCompany } = useCompanyStore();
@@ -109,16 +112,18 @@ export default function BanksPage() {
           Selecciona una empresa para ver los datos
         </div>
       ) : (
-        <div className="p-6 space-y-6">
-        <div className="flex items-center justify-between gap-4">
+        <div className="pagina-llena p-6 space-y-6">
+        <FilaTitulo className="flex items-center justify-between gap-4" titulo={(
           <div>
             <h2 className="text-3xl font-bold">Bancos</h2>
             <p className="text-slate-400">Cuentas bancarias por sucursal</p>
           </div>
+        )}>
           {puedeCrearBancos && <button onClick={handleCreateBankAccount} className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
             + Nueva Cuenta
           </button>}
-        </div>
+        </FilaTitulo>
+<div className="llena rueda space-y-4">
         {error && <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">{error}</div>}
         {loading ? (
           <div className="rounded-xl bg-slate-900 p-6">Cargando cuentas...</div>
@@ -146,15 +151,15 @@ export default function BanksPage() {
                       <span className={`rounded-full px-3 py-1 text-sm ${account.isActive ? 'bg-surface-2 !text-content-1' : 'bg-surface-2 !text-content-2'}`}>
                         {account.isActive ? "Activa" : "Inactiva"}
                       </span>
-                      <button 
+                      {puedeEditarBancos && <button 
                         onClick={() => handleEditBankAccount(account)} 
                         className="rounded-lg bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600"
                       >
                         Editar
-                      </button>
-                      <button onClick={() => deleteBank(account.id)} className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700">
+                      </button>}
+                      {puedeEliminarBancos && <button onClick={() => deleteBank(account.id)} className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700">
                         Eliminar
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </div>
@@ -163,6 +168,7 @@ export default function BanksPage() {
           </div>
         )}
       </div>
+</div>
       )}
     </MainLayout>
   );

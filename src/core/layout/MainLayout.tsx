@@ -11,7 +11,7 @@ interface Props {
 }
 
 // Pantallas sin margen propio: con el marco nuevo reciben el mismo que las demás.
-const SIN_MARGEN_PROPIO = ['/purchases', '/reconciliation', '/costs', '/companies', '/branches', '/solutions', '/settings/login-config', '/settings/corte-fields'];
+const SIN_MARGEN_PROPIO = ['/companies', '/branches', '/solutions', '/settings/login-config', '/settings/corte-fields'];
 
 export default function MainLayout({ children }: Props) {
   const navigate = useNavigate();

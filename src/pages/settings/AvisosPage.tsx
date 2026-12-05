@@ -57,7 +57,7 @@ export default function AvisosPage() {
     <MainLayout>
       <div className="mx-auto grid w-full max-w-[1366px] gap-3 px-4 py-2 text-content-1 lg:grid-cols-2">
         <section aria-label="Configuración de avisos" className="rounded border border-line p-3">
-          <h1 className="text-lg font-bold">Avisos al dueño</h1>
+          <h1 className="titulo-pagina text-lg font-bold">Avisos al dueño</h1>
           <p className="mb-2 text-xs text-content-3">Alertas de lo que pide tu atención y el resumen del día, directo a tu correo.</p>
           {cfg ? (
             <form onSubmit={guardar} className="grid gap-2">
