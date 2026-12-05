@@ -147,7 +147,7 @@ export default function VentasOfflineFallidas() {
               )}
 
               <details className="mt-3 text-xs !text-content-3">
-                <summary className="cursor-pointer">Venta guardada en el dispositivo (payload)</summary>
+                <summary className="cursor-pointer">Detalle de la venta guardada en este equipo</summary>
                 <pre className="mt-2 max-h-64 overflow-auto rounded-lg !bg-bg p-2">{JSON.stringify(op.payload, null, 2)}</pre>
               </details>
 

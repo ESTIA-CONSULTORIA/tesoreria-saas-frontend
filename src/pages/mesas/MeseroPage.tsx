@@ -77,7 +77,7 @@ export default function MeseroPage() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 !bg-bg p-6 !text-content-1">
       <SalidaKiosco flotante />
       <h1 className="text-xl font-bold">Mesas · NIP</h1>
-      {!tenantId && <p className="max-w-xs text-center text-sm text-tono-amber-300">Abre esta pantalla desde el enlace de tu negocio (con ?tenant=…).</p>}
+      {!tenantId && <p className="max-w-xs text-center text-sm text-tono-amber-300">Abre esta pantalla desde el enlace que te dio tu negocio.</p>}
       <div className="flex gap-3" aria-label="NIP">
         {[0, 1, 2, 3].map((i) => <span key={i} className={`h-4 w-4 rounded-full ${i < pin.length ? '!bg-btn' : '!bg-surface-2'}`} />)}
       </div>

@@ -335,7 +335,7 @@ export default function GestionClientes() {
         <FilaTitulo className="flex items-start justify-between" titulo={(
           <div>
             <h1 className="text-3xl font-bold">Gestión de Clientes</h1>
-            <p className="text-slate-400">Administra todos los tenants del sistema</p>
+            <p className="text-slate-400">Administra todos los negocios del sistema</p>
           </div>
         )}>
           <button
@@ -491,7 +491,7 @@ export default function GestionClientes() {
                     <label className="block text-xs text-slate-400 mb-1">Nombre</label>
                     <input
                       value={editName} onChange={e => setEditName(e.target.value)}
-                      placeholder="Nombre del tenant"
+                      placeholder="Nombre del negocio"
                       required
                       className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
                     />
@@ -527,7 +527,7 @@ export default function GestionClientes() {
                 </form>
 
                 <div className="border-t border-slate-700 pt-4 mt-2 space-y-3">
-                  <div className="text-xs text-slate-400">Crear usuario para este tenant</div>
+                  <div className="text-xs text-slate-400">Crear usuario para este negocio</div>
                   {newUserError && (
                     <div className="rounded-lg border border-red-700 bg-red-900/30 p-2 text-xs text-red-300">{newUserError}</div>
                   )}
@@ -807,7 +807,7 @@ export default function GestionClientes() {
                     </div>
 
                     <input
-                      placeholder="Slug amigable (ej: bocatta)"
+                      placeholder="Nombre corto para el enlace (ej: bocatta)"
                       value={wizardData.slug}
                       onChange={e => setWizardData(p => ({ ...p, slug: e.target.value.toLowerCase().replace(/\s+/g, '-') }))}
                       style={{ width: '100%', borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.04)', padding: '10px 12px', color: '#e8edf5', fontSize: 13, marginBottom: 4, outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace' }}
@@ -842,7 +842,7 @@ export default function GestionClientes() {
                         { label: 'Ubicación', value: [wizardData.city, wizardData.state].filter(Boolean).join(', ') },
                         { label: 'Plan', value: wizardData.plan },
                         { label: 'Facturación', value: wizardData.billingCycle === 'annual' ? 'Anual (1 mes gratis)' : 'Mensual' },
-                        { label: 'Slug', value: wizardData.slug },
+                        { label: 'Nombre corto', value: wizardData.slug },
                       ].map(item => (
                         <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
                           <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>{item.label}</span>
@@ -942,7 +942,7 @@ export default function GestionClientes() {
               <div className="flex-shrink-0 p-6 border-b border-slate-800">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-2xl font-bold text-white">Detalle del Tenant</h3>
+                    <h3 className="text-2xl font-bold text-white">Detalle del negocio</h3>
                     <p className="text-sm text-slate-400">{selectedTenant.tradeName || selectedTenant.legalName}</p>
                   </div>
                   <button

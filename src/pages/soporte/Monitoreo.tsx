@@ -94,7 +94,7 @@ export default function Monitoreo() {
         {/* Estadísticas generales */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="mb-2 text-sm text-slate-400">Total Tenants</h3>
+            <h3 className="mb-2 text-sm text-slate-400">Negocios en total</h3>
             <p className="text-3xl font-bold text-white">{stats.totalTenants}</p>
             <p className="text-xs text-green-400 mt-1">{stats.activeTenants} activos</p>
           </div>
@@ -141,7 +141,7 @@ export default function Monitoreo() {
 
         {/* Lista de tenants con último acceso */}
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-          <h3 className="mb-4 text-lg font-semibold">Último Acceso por Tenant</h3>
+          <h3 className="mb-4 text-lg font-semibold">Último acceso por negocio</h3>
           <div className="space-y-2">
             {sessions.slice(0, 10).map((session) => (
               <div key={session.userId} className="flex justify-between items-center p-3 rounded-lg bg-slate-800">
@@ -198,7 +198,7 @@ export default function Monitoreo() {
               <tr>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-white">Timestamp</th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-white">Nivel</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Tenant</th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-white">Negocio</th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-white">Usuario</th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-white">Acción</th>
               </tr>

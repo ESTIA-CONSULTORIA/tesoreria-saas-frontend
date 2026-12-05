@@ -109,7 +109,7 @@ export default function CreateCompanyModal({
                 {company ? "Editar Empresa" : "Nueva Empresa"}
               </h3>
               <p className="text-sm text-slate-400">
-                {company ? "Modifica los datos de la empresa" : "Registra una empresa para el tenant actual"}
+                {company ? "Modifica los datos de la empresa" : "Registra una empresa en tu negocio"}
               </p>
             </div>
 

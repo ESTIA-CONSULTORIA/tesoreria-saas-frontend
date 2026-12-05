@@ -43,7 +43,7 @@ export default function SoporteDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Dashboard de Soporte</h1>
-        <p className="text-slate-400">Vista general del sistema de tenants</p>
+        <p className="text-slate-400">Vista general de los negocios</p>
       </div>
 
       {loading ? (
@@ -53,11 +53,11 @@ export default function SoporteDashboard() {
           {/* KPIs */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-              <div className="text-sm text-slate-400">Total de Tenants</div>
+              <div className="text-sm text-slate-400">Negocios en total</div>
               <div className="text-3xl font-bold text-white mt-2">{totalTenants}</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-              <div className="text-sm text-slate-400">Tenants Activos</div>
+              <div className="text-sm text-slate-400">Negocios activos</div>
               <div className="text-3xl font-bold text-green-400 mt-2">{activeTenants}</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
@@ -72,7 +72,7 @@ export default function SoporteDashboard() {
 
           {/* Tenants por plan */}
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="text-xl font-semibold mb-4">Tenants por Plan</h3>
+            <h3 className="text-xl font-semibold mb-4">Negocios por plan</h3>
             <div className="space-y-3">
               {Object.entries(tenantsByPlan).map(([plan, count]) => (
                 <div key={plan} className="flex items-center justify-between">
@@ -85,9 +85,9 @@ export default function SoporteDashboard() {
 
           {/* Últimos tenants */}
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="text-xl font-semibold mb-4">Últimos Tenants Registrados</h3>
+            <h3 className="text-xl font-semibold mb-4">Últimos negocios registrados</h3>
             {recentTenants.length === 0 ? (
-              <p className="text-slate-400">No hay tenants registrados</p>
+              <p className="text-slate-400">No hay negocios registrados</p>
             ) : (
               <div className="space-y-3">
                 {recentTenants.map((tenant) => (
@@ -107,20 +107,6 @@ export default function SoporteDashboard() {
             )}
           </div>
 
-          {/* Alertas del sistema */}
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <h3 className="text-xl font-semibold mb-4">Alertas del Sistema</h3>
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-yellow-900/20 border border-yellow-700">
-                <span className="text-yellow-400">⚠️</span>
-                <span className="text-yellow-200">3 tenants con pagos pendientes</span>
-              </div>
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-900/20 border border-blue-700">
-                <span className="text-blue-400">ℹ️</span>
-                <span className="text-blue-200">5 nuevos tenants registrados esta semana</span>
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>

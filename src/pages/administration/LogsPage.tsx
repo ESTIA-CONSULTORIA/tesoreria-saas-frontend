@@ -123,7 +123,7 @@ export default function LogsPage() {
       <div>
         <h1 className="text-3xl font-bold">Logs de Auditoría</h1>
         <p className="text-slate-400">
-          {isSoporte ? "Logs de todos los tenants" : "Logs de tu tenant"}
+          {isSoporte ? "Actividad de todos los negocios" : "Actividad de tu negocio"}
         </p>
       </div>
 

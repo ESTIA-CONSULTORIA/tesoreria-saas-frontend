@@ -248,7 +248,7 @@ export default function SettingsPage() {
                   value={settings.systemName}
                   onChange={(e) => setSettings({ ...settings, systemName: e.target.value })}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-white outline-none focus:border-blue-500"
-                  placeholder="Mi Empresa SaaS"
+                  placeholder="Nombre de tu negocio"
                 />
               </div>
 

@@ -106,7 +106,7 @@ export default function CreateBranchModal({ open, onClose, onCreated, branch }: 
             <div>
               <h3 className="text-2xl font-bold text-white">{branch ? "Editar Sucursal" : "Nueva Sucursal"}</h3>
               <p className="text-sm text-slate-400">
-                {branch ? "Modifica los datos de la sucursal" : "Registra una sucursal para el tenant actual"}
+                {branch ? "Modifica los datos de la sucursal" : "Registra una sucursal en tu negocio"}
               </p>
             </div>
 

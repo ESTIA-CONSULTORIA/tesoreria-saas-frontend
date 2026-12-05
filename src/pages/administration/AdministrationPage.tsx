@@ -77,7 +77,7 @@ export default function AdministrationPage() {
       await api.put(`/administration/tenants/${id}`, data);
       loadData();
     } catch (err: any) {
-      setError(err.response?.data?.message || "No fue posible actualizar el tenant");
+      setError(err.response?.data?.message || "No fue posible actualizar el negocio");
     }
   }
 
@@ -146,7 +146,7 @@ export default function AdministrationPage() {
         {activeTab === "tenants" && (
           <div className="space-y-6">
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-              <h3 className="mb-3 text-lg font-semibold">Tenants del Sistema</h3>
+              <h3 className="mb-3 text-lg font-semibold">Negocios registrados</h3>
               {loading ? (
                 <p className="text-slate-400">Cargando...</p>
               ) : (
