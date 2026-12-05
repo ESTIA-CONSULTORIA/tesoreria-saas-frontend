@@ -1,6 +1,7 @@
 import { IMPRESION } from './impresionClara';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
+import SalidaKiosco from '../../core/components/SalidaKiosco';
 
 const API = ((import.meta.env.VITE_API_URL as string) ||
   'https://api.estiaconsultoria.com') + '/api/v1';
@@ -186,6 +187,7 @@ export default function NotasCocinaLite() {
 
   if (screen === 'urlInvalida') return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgb(var(--papel-navy))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <SalidaKiosco flotante />
       <div style={{ fontSize: 13, color: 'rgb(var(--tinta-3))', letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'center', padding: 24 }}>
         URL incorrecta — falta ?estacion=COCINA o ?estacion=BARRA<br />Contacta a tu administrador
       </div>
@@ -196,6 +198,7 @@ export default function NotasCocinaLite() {
 
   if (screen === 'pin') return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgb(var(--papel-navy))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <SalidaKiosco flotante />
       <div style={{ width: '100%', maxWidth: 420, background: 'rgb(var(--papel))', borderRadius: 20, padding: '32px 32px 40px', boxShadow: '0 4px 40px rgb(var(--scrim) / 0.2)' }}>
         <div style={{ fontSize: 12, letterSpacing: '0.35em', color: 'rgb(var(--tinta-3))', textTransform: 'uppercase', marginBottom: 8 }}>ESTIA ERP · {estacion}</div>
         <div style={{ fontSize: 22, fontWeight: 600, color: 'rgb(var(--tinta-1))', marginBottom: 32 }}>Ingresa tu NIP</div>
@@ -229,9 +232,12 @@ export default function NotasCocinaLite() {
           <div style={{ fontSize: 12, letterSpacing: '0.2em', color: 'rgb(var(--tinta-navy-tx))', textTransform: 'uppercase' }}>ESTIA ERP</div>
           <div style={{ fontSize: 24, fontWeight: 700, color: 'rgb(var(--papel))' }}>{estacion}</div>
         </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+        <SalidaKiosco />
         <button onClick={handleBloquear} style={{ background: 'none', border: '1px solid rgb(var(--veil) / 0.2)', color: 'rgb(var(--veil) / max(0.5, var(--alfa-texto-min)))', fontSize: 12, padding: '6px 14px', borderRadius: 8, cursor: 'pointer', letterSpacing: '0.08em' }}>
           BLOQUEAR
         </button>
+        </div>
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>

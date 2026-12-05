@@ -10,6 +10,7 @@ import { ModalFooter } from '../../core/components/ModalFooter';
 import { NipPad } from '../../core/components/NipPad';
 import { TecladoNumerico } from '../../core/components/TecladoNumerico';
 import { ZONA_NEGOCIO, formatoHora } from '../../core/utils/tiempo';
+import SalidaKiosco from '../../core/components/SalidaKiosco';
 
 const API = ((import.meta.env.VITE_API_URL as string) ||
   'https://api.estiaconsultoria.com') + '/api/v1';
@@ -416,6 +417,7 @@ export default function CorteCajaLite() {
 
   if (!tenantId) return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgb(var(--papel-bg))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <SalidaKiosco flotante />
       <div style={{ fontSize: 13, color: 'rgb(var(--tinta-3))', letterSpacing: '0.1em', textTransform: 'uppercase' }}>URL incorrecta · Contacta a tu administrador</div>
     </div>
   );
@@ -436,6 +438,7 @@ export default function CorteCajaLite() {
       {/* PANTALLA: Empresa */}
       {screen === 'empresa' && (
         <div style={shared.outer}>
+          <SalidaKiosco flotante />
           <div style={shared.wrap}>
             <div style={shared.header}>
               <div style={shared.logo}>ESTIA ERP</div>
@@ -464,6 +467,7 @@ export default function CorteCajaLite() {
       {/* PANTALLA: PIN */}
       {screen === 'pin' && (
         <div style={shared.outer}>
+          <SalidaKiosco flotante />
           <div style={shared.wrap}>
             <div style={shared.header}>
               <div style={shared.logo}>ESTIA ERP</div>
@@ -521,6 +525,7 @@ export default function CorteCajaLite() {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8 }}>
+                <SalidaKiosco />
                 <button onClick={handleBloquear} style={{
                   background: 'none', border: '1px solid rgb(var(--papel-linea))',
                   color: 'rgb(var(--tinta-3))', fontSize: 12, padding: '4px 10px',
@@ -718,6 +723,7 @@ export default function CorteCajaLite() {
       {/* PANTALLA: Confirmación */}
       {screen === 'confirmacion' && (
         <div style={shared.outer}>
+          <SalidaKiosco flotante />
           <div style={shared.wrap}>
             <div style={shared.header}>
               <div style={shared.logo}>ESTIA ERP</div>

@@ -99,7 +99,7 @@ export default function MesasScreen({ client, tenantId, sucursalId, usuario, pue
   if (habilitado === null) return <div className="p-6 !text-content-2">Cargando…</div>;
   if (!habilitado) {
     return (
-      <div className="mx-auto max-w-md p-8 text-center !text-content-2">
+      <div className="flex min-h-screen w-full flex-col items-center justify-center p-8 text-center !text-content-2">
         <h1 className="mb-2 text-xl font-bold !text-content-1">Mesas no habilitadas</h1>
         <p className="text-sm">Este negocio no tiene activa la capacidad de cuentas abiertas por mesa. Pídele a un administrador que la active.</p>
         {onSalir && <button className="mt-4 rounded-lg !bg-surface-1 px-4 py-3 text-sm" onClick={onSalir}>Salir</button>}

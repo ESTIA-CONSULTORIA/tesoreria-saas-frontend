@@ -7,6 +7,7 @@ import ExecutiveReport from "./ExecutiveReport";
 import ExecutiveConfig from "./ExecutiveConfig";
 import { execApi, execPublicApi } from "./execApi";
 import type { ExecTheme } from "./theme";
+import SalidaKiosco from '../../core/components/SalidaKiosco';
 
 export interface ExecConfig {
   theme: ExecTheme;
@@ -209,9 +210,10 @@ export default function ExecutivePage() {
         backgroundImage: BG[displayTheme],
       }}
     >
+      <SalidaKiosco flotante antes={authenticated ? doLogout : async () => undefined} />
       <div
         style={{
-          maxWidth: 430,
+          maxWidth: window.innerWidth >= 900 ? 980 : 430,
           margin: "0 auto",
           height: "100%",
           display: "flex",

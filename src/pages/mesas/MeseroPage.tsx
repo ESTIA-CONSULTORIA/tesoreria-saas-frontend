@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { liteClient } from './mesasApi';
 import MesasScreen from './MesasScreen';
 import { mensajeError } from './mesasLogic';
+import SalidaKiosco from '../../core/components/SalidaKiosco';
 
 // Ruta /mesero: POS Lite. NIP de 4 dígitos (mismo mecanismo que /corte y /cocina: cookie httpOnly pos_access_token
 // + x-session-scope: pos-lite). El tenant viene de ?tenant=<slug o id> y se recuerda en el dispositivo.
@@ -74,6 +75,7 @@ export default function MeseroPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 !bg-bg p-6 !text-content-1">
+      <SalidaKiosco flotante />
       <h1 className="text-xl font-bold">Mesas · NIP</h1>
       {!tenantId && <p className="max-w-xs text-center text-sm text-tono-amber-300">Abre esta pantalla desde el enlace de tu negocio (con ?tenant=…).</p>}
       <div className="flex gap-3" aria-label="NIP">
