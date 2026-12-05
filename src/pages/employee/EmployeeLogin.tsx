@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { LogoNegocio, PieEstia } from "../../core/branding/LogoNegocio";
+import { useLogoNegocio } from "../../core/branding/useLogos";
 import { employeeApi } from "../../core/api/employeeApi";
 
 export default function EmployeeLogin() {
@@ -8,6 +10,17 @@ export default function EmployeeLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Con ?tenant= (nombre corto o id) la entrada del portal muestra el logo de esa empresa.
+  const [params] = useSearchParams();
+  const enlace = params.get("tenant") || "";
+  const esId = /^[0-9a-f-]{36}$/i.test(enlace);
+  const [resuelto, setResuelto] = useState("");
+  useEffect(() => {
+    if (!enlace || esId) return;
+    employeeApi.get(`/tenants/resolve/${encodeURIComponent(enlace)}`).then((r) => setResuelto(r.data?.id || "")).catch(() => {});
+  }, [enlace, esId]);
+  const negocio = esId ? enlace : resuelto;
+  const conLogoCliente = !!useLogoNegocio(negocio)?.logo;
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -45,7 +58,14 @@ export default function EmployeeLogin() {
     >
       {/* Centrado que, si no cabe (teléfono acostado), deja desplazar en vez de cortar arriba. */}
       <div style={{ margin: "auto 0", width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <img src="/logo-estia-erp.png" alt="ESTIA ERP" style={{ width: 200, height: "auto", marginBottom: 12, mixBlendMode: "screen" }} />
+      {conLogoCliente ? (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 16 }}>
+          <LogoNegocio tenantId={negocio} alto={72} anchoMax={260} respaldo={null} />
+          <p className="powered">Powered by ESTIA</p>
+        </div>
+      ) : (
+        <img src="/logo-estia-erp.png" alt="ESTIA ERP" style={{ width: 200, height: "auto", marginBottom: 12, mixBlendMode: "screen" }} />
+      )}
 
       <div style={{ width: "100%", maxWidth: 360 }}>
         <h1

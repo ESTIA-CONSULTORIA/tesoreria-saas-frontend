@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api } from "../api/api";
+import { useLogos } from "../branding/useLogos";
 import { fijarSkinNegocio } from "../theme/aplicarSkin";
 import { esTasaIva, type TasaIva } from "../utils/iva";
 
@@ -39,7 +40,7 @@ interface BrandingState {
 
 const defaults = {
   systemName: lsGet("system_name", "ESTIA ERP"),
-  logoUrl: lsGet("system_logo"),
+  logoUrl: "", // el logo no se recuerda en el navegador: es de un negocio en particular (ver core/branding)
   accentColor: lsGet("system_accent", "#8fafd4"),
   backgroundImage: lsGet("system_bg"),
   splashBg: '#0f1117',
@@ -78,11 +79,13 @@ export const useBrandingStore = create<BrandingState>((set) => ({
         lsSet("iva_tasa_default", ivaTasaDefault);
         lsSet("iva_precios_incluyen", preciosIncluyenIva ? "1" : "0");
         lsSet("system_name", systemName);
-        lsSet("system_logo", logoUrl);
         lsSet("system_accent", accentColor);
         lsSet("system_bg", backgroundImage);
         fijarSkinNegocio(theme);
+        useLogos.getState().fijar(tenantId, { logo: logoUrl, nombre: res.data.name || "" });
         set({ systemName, logoUrl, accentColor, backgroundImage, splashBg, fontFamily, theme, companyDisplayName, stockPolicy, ivaTasaDefault, preciosIncluyenIva, membresiasOn, loaded: true });
+      } else {
+        set({ logoUrl: "", loaded: true });
       }
     } catch {
       set((s) => ({ ...s, loaded: true }));
@@ -91,7 +94,6 @@ export const useBrandingStore = create<BrandingState>((set) => ({
 
   update: (systemName, logoUrl, accentColor, backgroundImage = "") => {
     lsSet("system_name", systemName);
-    lsSet("system_logo", logoUrl);
     lsSet("system_accent", accentColor);
     lsSet("system_bg", backgroundImage);
     set({ systemName, logoUrl, accentColor, backgroundImage });

@@ -1,3 +1,4 @@
+import { LogoImpreso } from '../../../core/branding/LogoImpreso';
 import { formatoFechaHora } from '../../../core/utils/tiempo';
 import { conSigno, etiquetaDiferencia, ESTADOS_CORTE, money, NOMBRE_FORMA, nombreDenominacion, ordenDenominaciones, valorDenominacion, type DetalleCorte } from './tipos';
 
@@ -9,7 +10,7 @@ export function CorteImpreso({ d }: { d: DetalleCorte }) {
   const filasDif = [['efectivo', 'Efectivo'], ['tarjeta', 'Tarjeta'], ['transferencia', 'Transferencia']] as const;
   return (
     <div>
-      <img src="/marca/logo-estia-systems.png" alt="ESTIA Systems" className="imp-logo" />
+      <LogoImpreso />
       <div className="imp-centro imp-negrita">{d.encabezado.nombreComercial ?? d.encabezado.sucursal ?? 'Negocio'}</div>
       {d.encabezado.sucursal ? <div className="imp-centro">{d.encabezado.sucursal}</div> : null}
       {d.encabezado.direccion ? <div className="imp-centro">{d.encabezado.direccion}</div> : null}

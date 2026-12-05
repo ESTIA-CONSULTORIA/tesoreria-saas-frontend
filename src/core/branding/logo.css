@@ -1,0 +1,12 @@
+/* Logo del cliente: alto fijo y ancho automático, nunca deformado. */
+.logo-negocio { display: inline-flex; align-items: center; flex-shrink: 0; min-width: 0; border-radius: 6px; padding: 2px 4px; }
+.logo-negocio img { width: auto; object-fit: contain; display: block; }
+.logo-negocio.claro { background: whitesmoke; }
+
+/* ESTIA ERP recortado de la imagen de la portada (trae mucho margen alrededor). */
+.logo-estia { display: inline-block; position: relative; overflow: hidden; flex-shrink: 0; border-radius: 6px; background: black; }
+.logo-estia img { position: absolute; width: 130%; max-width: none; left: -16%; top: -59%; }
+
+.pie-estia { display: flex; justify-content: center; padding: 6px 0; }
+.pie-estia img { height: 16px; width: auto; }
+.powered { font-size: 12px; color: gray; text-align: center; margin: 6px 0 0; }

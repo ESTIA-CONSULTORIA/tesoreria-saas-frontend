@@ -1,3 +1,4 @@
+import { LogoImpreso } from '../../../core/branding/LogoImpreso';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../../core/api/api';
 import { Boton } from '../../../core/components/Boton';
@@ -108,7 +109,7 @@ export function ReportesCaja() {
       </div>
       {imprimir && datos ? (
         <Impresion formato="carta" onFin={() => setImprimir(false)}>
-          <img src="/marca/logo-estia-systems.png" alt="ESTIA Systems" className="imp-logo" />
+          <LogoImpreso />
           <div className="imp-centro imp-negrita imp-titulo">Reporte de caja · {formatoDiaYmd(desde)} a {formatoDiaYmd(hasta)}</div>
           {VISTAS.filter(([v]) => (datos[v] ?? []).length).map(([v, n]) => (<div key={v}><div className="imp-seccion">{n}</div><Tabla vista={v} filas={datos[v]} conDolares={!!datos.resumen?.dolares} /></div>))}
           <div className="imp-centro imp-pie">Documento interno sin validez fiscal</div>

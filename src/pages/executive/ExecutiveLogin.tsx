@@ -3,6 +3,8 @@ import { execPublicApi } from "./execApi";
 import type { ExecConfig } from "./ExecutivePage";
 import { getTheme } from "./theme";
 import { puedeEnviar, puntosVisibles, siguientePin } from "./pinEjecutivo";
+import { LogoEstia, LogoNegocio } from "../../core/branding/LogoNegocio";
+import { useLogoNegocio } from "../../core/branding/useLogos";
 
 interface Props {
   onLogin: (name?: string, tenantId?: string) => void;
@@ -15,7 +17,6 @@ const isUUID = (v: string) => /^[0-9a-f-]{36}$/.test(v);
 
 export default function ExecutiveLogin({ onLogin, config }: Props) {
   const t = getTheme(config?.theme || "dark");
-  const [brandLogo, setBrandLogo] = useState("");
   const [brandName, setBrandName] = useState("Vista Ejecutiva");
 
   const [tenantId, setTenantId] = useState(() => {
@@ -63,13 +64,13 @@ export default function ExecutiveLogin({ onLogin, config }: Props) {
       .get(`/tenant-settings/${tenantId}`)
       .then((r) => {
         if (r.data) {
-          const lu = r.data.logoUrl || r.data.logo_url || r.data.logoURL || "";
-          setBrandLogo(lu);
           setBrandName(r.data.name || "Vista Ejecutiva");
         }
       })
       .catch(() => {});
   }, []);
+  const negocio = isUUID(tenantId) ? tenantId : "";
+  const conLogoCliente = !!useLogoNegocio(negocio)?.logo;
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -132,13 +133,10 @@ export default function ExecutiveLogin({ onLogin, config }: Props) {
           gap: 12,
         }}
       >
-        {brandLogo ? (
+        {conLogoCliente ? (
           <>
-            <img
-              src={brandLogo}
-              alt="logo"
-              style={{ maxHeight: 80, maxWidth: "80%", objectFit: "contain" }}
-            />
+            <LogoNegocio tenantId={negocio} alto={72} anchoMax={280} respaldo={null} />
+            <p className="powered" style={{ color: t.secondary }}>Powered by ESTIA</p>
             {brandName && (
               <p
                 style={{
@@ -154,18 +152,21 @@ export default function ExecutiveLogin({ onLogin, config }: Props) {
             )}
           </>
         ) : (
-          <p
-            style={{
-              color: t.text,
-              fontSize: "1.8rem",
-              fontWeight: 200,
-              letterSpacing: "0.08em",
-              textAlign: "center",
-              lineHeight: 1.25,
-            }}
-          >
-            {brandName}
-          </p>
+          <>
+            <LogoEstia alto={48} />
+            <p
+              style={{
+                color: t.text,
+                fontSize: "1.8rem",
+                fontWeight: 200,
+                letterSpacing: "0.08em",
+                textAlign: "center",
+                lineHeight: 1.25,
+              }}
+            >
+              {brandName}
+            </p>
+          </>
         )}
       </div>
 

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { api } from '../../core/api/api';
 import { useAuthStore } from '../../core/store/useAuthStore';
 import { pidePin } from './ejecutivoLogic';
+import { LogoNegocio, PieEstia, useNegocioActual } from '../../core/branding/LogoNegocio';
 
 export const CLAVE_PIN_OK = 'ejecutivo_pin_ok';
 
@@ -9,6 +10,7 @@ export const CLAVE_PIN_OK = 'ejecutivo_pin_ok';
 // con su sesión para consultar. Vale mientras la pestaña esté abierta.
 export default function PuertaPin({ children }: { children: ReactNode }) {
   const user = useAuthStore((s) => s.user);
+  const tenantId = useNegocioActual();
   const [ok, setOk] = useState(() => !pidePin(user?.roleCode) || sessionStorage.getItem(CLAVE_PIN_OK) === String(user?.id));
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -27,7 +29,7 @@ export default function PuertaPin({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 bg-bg p-6 text-content-1">
-      <img src="/marca/logo-estia-systems.png" alt="ESTIA Systems" className="h-10 w-auto" />
+      <LogoNegocio tenantId={tenantId} alto={56} anchoMax={240} />
       <h1 className="text-lg">Vista ejecutiva</h1>
       <form onSubmit={entrar} className="grid w-full max-w-xs gap-3">
         <label className="text-sm text-content-3">PIN ejecutivo
@@ -35,8 +37,9 @@ export default function PuertaPin({ children }: { children: ReactNode }) {
         </label>
         {error ? <p role="alert" className="text-sm !text-danger">{error}</p> : null}
         <button type="submit" disabled={ocupado} className="min-h-[48px] rounded-lg border border-line bg-surface-1 text-sm font-semibold disabled:opacity-60">{ocupado ? 'Validando…' : 'Entrar'}</button>
-        <button type="button" onClick={() => { sessionStorage.removeItem(CLAVE_PIN_OK); useAuthStore.getState().logout(); }} className="min-h-[44px] text-sm text-content-3 underline">Salir</button>
+        <button type="button" onClick={() => { sessionStorage.removeItem(CLAVE_PIN_OK); useAuthStore.getState().logout(); }} className="min-h-[44px] rounded-lg border border-line text-sm font-semibold text-content-2">Salir</button>
       </form>
+      <PieEstia />
     </div>
   );
 }

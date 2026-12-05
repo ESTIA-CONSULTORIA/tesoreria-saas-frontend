@@ -323,6 +323,7 @@ html { height: 100%; }
   .hoja-carta { font-size: 12px; }
   /* El logo de ESTIA Systems tiene letras blancas: va sobre una franja oscura, sin cambiar sus colores (manual de marca). */
   .hoja-impresion .imp-logo { display: block; margin: 0 auto 4px; width: 70%; max-width: 240px; padding: 6px; border-radius: 4px; background: midnightblue !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hoja-impresion .imp-logo.imp-logo-sin-franja { background: transparent !important; width: auto; max-height: 22mm; object-fit: contain; }
   .hoja-impresion .imp-centro { text-align: center; }
   .hoja-impresion .imp-negrita { font-weight: 700; }
   .hoja-impresion .imp-titulo { font-size: 1.2em; margin: 4px 0; }

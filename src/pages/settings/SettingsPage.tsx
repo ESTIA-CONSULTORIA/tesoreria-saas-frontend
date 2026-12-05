@@ -3,6 +3,7 @@ import MainLayout from "../../core/layout/MainLayout";
 import { api } from "../../core/api/api";
 import { useBrandingStore } from "../../core/store/useBrandingStore";
 import { negocioDeAjustes } from "../../core/api/negocioActivo";
+import { useLogos } from "../../core/branding/useLogos";
 import { FilaTitulo, usePestanasPagina } from '../../core/layout/marco';
 
 interface AppearanceSettings {
@@ -145,6 +146,7 @@ export default function SettingsPage() {
         buttonBorderRadius: settings.buttonBorderRadius,
       });
 
+      useLogos.getState().fijar(tenantId, { logo: settings.logoUrl, nombre: settings.systemName });
       updateBranding(settings.systemName, settings.logoUrl, settings.accentColor, settings.backgroundImage);
       // Re-fetch from server so MainLayout picks up the latest logo/name
       await useBrandingStore.getState().load();
@@ -160,6 +162,12 @@ export default function SettingsPage() {
   function handleLogoFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!["image/png", "image/jpeg", "image/svg+xml"].includes(file.type) || file.size > 500 * 1024) {
+      e.target.value = "";
+      setError("El logo debe ser PNG, JPG o SVG de máximo 500 KB.");
+      return;
+    }
+    setError("");
     const reader = new FileReader();
     reader.onload = (ev) => {
       setSettings((s) => ({ ...s, logoUrl: ev.target?.result as string }));
@@ -256,7 +264,7 @@ export default function SettingsPage() {
                 <label className="block text-sm text-slate-400 mb-2">Logo del sistema</label>
                 <input aria-label="Logo del sistema"
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/svg+xml"
                   onChange={handleLogoFile}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 p-2 text-slate-300 outline-none focus:border-blue-500 file:mr-3 file:rounded file:border-0 file:bg-slate-700 file:px-3 file:py-1 file:text-sm file:text-slate-200"
                 />
