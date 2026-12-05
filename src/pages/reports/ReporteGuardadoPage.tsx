@@ -70,7 +70,7 @@ export default function ReporteGuardadoPage() {
               </div>
             )}
           </>
-        ) : error ? null : <p className="text-sm text-content-2">Generando…</p>}
+        ) : error ? null : <p className="text-sm text-content-2">{id ? 'Generando…' : 'No elegiste ningún reporte. Entra a «Centro de reportes» y abre uno de «Mis reportes».'}</p>}
       </div>
     </LayoutAdaptable>
   );
