@@ -27,6 +27,8 @@ interface Branch {
 }
 
 export default function BanksPage() {
+  const puedeEditarBancos = usePuede('bancos', 'editar');
+  const puedeEliminarBancos = usePuede('bancos', 'eliminar');
   const puedeCrearBancos = usePuede('bancos', 'crear');
   const confirmar = useConfirm();
   const { activeBranch, activeCompany } = useCompanyStore();
@@ -149,15 +151,15 @@ export default function BanksPage() {
                       <span className={`rounded-full px-3 py-1 text-sm ${account.isActive ? 'bg-surface-2 !text-content-1' : 'bg-surface-2 !text-content-2'}`}>
                         {account.isActive ? "Activa" : "Inactiva"}
                       </span>
-                      <button 
+                      {puedeEditarBancos && <button 
                         onClick={() => handleEditBankAccount(account)} 
                         className="rounded-lg bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600"
                       >
                         Editar
-                      </button>
-                      <button onClick={() => deleteBank(account.id)} className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700">
+                      </button>}
+                      {puedeEliminarBancos && <button onClick={() => deleteBank(account.id)} className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700">
                         Eliminar
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 </div>

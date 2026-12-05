@@ -6,6 +6,7 @@ import ImportModal from "./ImportModal";
 import ExecutiveKPI from "../../components/ExecutiveKPI";
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { FilaTitulo } from '../../core/layout/marco';
+import { usePuede } from "../../core/hooks/usePuede";
 
 interface Invoice {
   id: string;
@@ -42,6 +43,7 @@ interface ReconciliationData {
 }
 
 export default function ReconciliationPage() {
+  const puedeCrearConciliacion = usePuede('conciliacion', 'crear');
   const { activeCompany } = useCompanyStore();
   const [reconciliationData, setReconciliationData] = useState<ReconciliationData | null>(null);
   const [summary, setSummary] = useState<any>(null);
@@ -184,7 +186,7 @@ export default function ReconciliationPage() {
           </div>
 )}>
 <div className="flex gap-2">
-            <button
+            {puedeCrearConciliacion && <button
               onClick={() => setImportModalOpen(true)}
               className="px-4 py-2 font-medium text-sm"
               style={{
@@ -197,8 +199,8 @@ export default function ReconciliationPage() {
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#2D2D2D'}
             >
               Importar Facturas
-            </button>
-            <button
+            </button>}
+            {puedeCrearConciliacion && <button
               onClick={() => setModalOpen(true)}
               className="px-4 py-2 font-medium text-sm"
               style={{
@@ -211,7 +213,7 @@ export default function ReconciliationPage() {
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
             >
               + Captura Manual
-            </button>
+            </button>}
           </div>
 </FilaTitulo>
 <div className="llena rueda space-y-4">

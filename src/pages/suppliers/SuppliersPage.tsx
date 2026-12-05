@@ -27,6 +27,7 @@ interface Supplier {
 }
 
 export default function SuppliersPage() {
+  const puedeEditarCompras = usePuede('compras', 'editar');
   const puedeCrearCompras = usePuede('compras', 'crear');
   const { activeCompany } = useCompanyStore();
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -182,14 +183,14 @@ export default function SuppliersPage() {
                           >
                             Ver
                           </button>
-                          <button
+                          {puedeEditarCompras && <button
                             onClick={() => handleEdit(supplier)}
                             className="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700"
                           >
                             Editar
-                          </button>
+                          </button>}
                           {supplier.isActive && (
-                            <button
+                            puedeEditarCompras && <button
                               onClick={() => handleDeactivate(supplier.id)}
                               className="rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
                             >
@@ -232,14 +233,14 @@ export default function SuppliersPage() {
                     >
                       Ver
                     </button>
-                    <button
+                    {puedeEditarCompras && <button
                       onClick={() => handleEdit(supplier)}
                       className="flex-1 rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700"
                     >
                       Editar
-                    </button>
+                    </button>}
                     {supplier.isActive && (
-                      <button
+                      puedeEditarCompras && <button
                         onClick={() => handleDeactivate(supplier.id)}
                         className="flex-1 rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
                       >
