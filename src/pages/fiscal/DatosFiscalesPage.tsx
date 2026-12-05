@@ -10,6 +10,7 @@ import ProductosTab from './ProductosTab';
 import ReceptoresTab from './ReceptoresTab';
 import FacturasTab from './FacturasTab';
 import ActivarFacturacion from './ActivarFacturacion';
+import { usePestanasPagina } from '../../core/layout/marco';
 
 interface Catalogos {
   regimenesFiscales: Record<string, string>;
@@ -60,6 +61,8 @@ export default function DatosFiscalesPage() {
   }, []);
 
   const pasos = useMemo(() => pasosPreparacion(resumen), [resumen]);
+  // Con el marco nuevo las secciones van en la barra de Configuración (una sola barra); los atajos Alt+Shift+número siguen igual.
+  const enMarco = usePestanasPagina(PESTANAS.map((p) => ({ id: p, label: ETIQUETA_PESTANA[p] })), tab, (id) => setTab(id as Pestana));
 
   if (!user || !['ADMIN', 'GERENTE'].includes(user.roleCode ?? '')) {
     return (
@@ -73,12 +76,13 @@ export default function DatosFiscalesPage() {
     <MainLayout>
       <div ref={refPagina} className="mx-auto flex w-full max-w-[1366px] flex-col gap-2 overflow-hidden px-4 py-2 text-white" style={{ height: alturaPagina ?? 'calc(100vh - 92px)' }}>
         <div className="flex items-baseline justify-between gap-4">
-          <h1 className="text-lg font-bold leading-tight">Datos fiscales</h1>
+          <h1 className="titulo-pagina">Datos fiscales</h1>
           <p className="truncate text-xs text-slate-400">Los datos deben coincidir con tu Constancia de Situación Fiscal. Confírmalos con tu contador.</p>
           {['ADMIN', 'SOPORTE'].includes(user.roleCode ?? '') ? <ActivarFacturacion /> : null}
         </div>
 
         <div className="flex items-center justify-between gap-3">
+          {!enMarco && (
           <div
             ref={lista}
             role="tablist"
@@ -110,6 +114,7 @@ export default function DatosFiscalesPage() {
               </button>
             ))}
           </div>
+          )}
           <ul className="flex min-w-0 flex-wrap justify-end gap-x-3 text-xs leading-tight" aria-label="Preparación para facturar">
             {pasos.map((p) => (
               <li key={p.clave} className={COLOR_PASO[p.estado]}>
@@ -127,7 +132,7 @@ export default function DatosFiscalesPage() {
 
         {error ? <p role="alert" className="rounded bg-red-900/30 px-2 py-1 text-xs text-red-200">{error}</p> : null}
 
-        <div id="fiscal-panel" role="tabpanel" aria-labelledby={`fiscal-tab-${tab}`} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div id="fiscal-panel" role="tabpanel" aria-label={ETIQUETA_PESTANA[tab]} className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {!catalogos ? (
             <p className="text-sm text-slate-400">Cargando…</p>
           ) : tab === 'emisor' ? (

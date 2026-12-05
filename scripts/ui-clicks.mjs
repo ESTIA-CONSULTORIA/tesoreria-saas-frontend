@@ -248,7 +248,7 @@ async function main() {
       await page.getByText('Estado de Resultados Integral').waitFor({ timeout: 20000 });
     });
     await abrir('/settings/fiscal', /Datos fiscales/i, 'Datos fiscales y facturas (aviso sin validez fiscal)', async () => {
-      await page.getByRole('tab', { name: /Facturas/ }).click();
+      await page.locator('nav.pestanas').getByRole('button', { name: 'Facturas' }).click();
       await page.getByText(/no tienen validez fiscal/i).first().waitFor({ timeout: 10000 });
       await page.getByText(/Factura global de público en general/).click();
       await page.getByRole('button', { name: 'Calcular simulación' }).click();
