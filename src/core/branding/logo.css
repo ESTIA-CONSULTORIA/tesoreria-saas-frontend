@@ -5,7 +5,7 @@
 
 /* ESTIA ERP recortado de la imagen de la portada (trae mucho margen alrededor). */
 .logo-estia { display: inline-block; position: relative; overflow: hidden; flex-shrink: 0; border-radius: 6px; background: black; }
-.logo-estia img { position: absolute; width: 130%; max-width: none; left: -16%; top: -59%; }
+.logo-estia img { position: absolute; width: 130% !important; height: auto !important; max-width: none; left: -16%; top: -59%; }
 
 .pie-estia { display: flex; justify-content: center; padding: 6px 0; }
 .pie-estia img { height: 16px; width: auto; }

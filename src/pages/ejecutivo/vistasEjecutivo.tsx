@@ -15,6 +15,8 @@ export interface Resumen {
   alertas: AlertaVista[];
   inventario: { bajoMinimo: number; top: Array<{ nombre: string; existencia: number; minimo: number }> };
   facturacion: { modo: string; conValidezFiscal: boolean; pedirFacturaDisponible: boolean; facturasHoy: number };
+  // Solo cuando hoy no hay ventas. Puede faltar si el servidor aún no lo envía.
+  ultimoDia?: { fecha: string; neta: number; tickets: number } | null;
 }
 
 const tarjeta = 'min-w-0 break-words rounded-lg border border-line bg-surface-1 p-3';
@@ -25,19 +27,35 @@ function Dato({ titulo, valor, sub }: { titulo: string; valor: string; sub?: str
   return <div className="min-w-0 break-words rounded-lg border border-line bg-surface-1 px-3 py-2"><p className="text-xs text-content-3">{titulo}</p><p className="text-lg font-bold tabular-nums text-content-1">{valor}</p>{sub ? <p className="text-xs text-content-3">{sub}</p> : null}</div>;
 }
 
+// Para que una pantalla sin datos de hoy no quede vacía: el último día que sí hubo ventas y a dónde ir.
+function UltimoDia({ r, alVerTickets }: { r: Resumen; alVerTickets: (fecha: string) => void }) {
+  const u = r.ultimoDia;
+  return (
+    <section className={tarjeta} aria-label="Último día con ventas">
+      <h2 className="mb-1 text-sm font-semibold">{u ? `Último día con ventas: ${fechaCorta(u.fecha)}` : 'Mientras tanto'}</h2>
+      {u ? <p className="mb-2 text-sm"><strong className="text-lg tabular-nums">{dinero(u.neta)}</strong> en {entero(u.tickets)} ticket(s)</p> : null}
+      <div className="grid grid-cols-1 gap-2">
+        {u ? <button type="button" className={boton} onClick={() => alVerTickets(u.fecha)}>Ver tickets de ese día</button> : null}
+        <Link className={`${boton} flex items-center justify-center`} to="/reports">Centro de reportes</Link>
+      </div>
+    </section>
+  );
+}
+
 // ───────── HOY ─────────
-export function VistaHoy({ r, alAlertas, alCortes }: { r: Resumen; alAlertas: () => void; alCortes: () => void }) {
+export function VistaHoy({ r, alAlertas, alCortes, alVerTickets }: { r: Resumen; alAlertas: () => void; alCortes: () => void; alVerTickets: (fecha: string) => void }) {
   const maximo = Math.max(1, ...r.hoy.formasPago.map((f) => f.monto));
   return (
     <div className="grid grid-cols-1 gap-3">
       <p className="text-xs text-content-3">Hoy {fechaCorta(r.fecha)} · actualizado a las {r.hora}{r.sucursalId ? ` · ${r.sucursales.find((s) => s.id === r.sucursalId)?.name ?? ''}` : ' · todas las sucursales'}</p>
       {r.alertas.length > 0 ? <button type="button" onClick={alAlertas} className={`${tarjeta} text-left !border-danger`}><span className="font-semibold !text-danger">{r.alertas.length} alerta(s) que piden tu atención</span><span className="block text-xs text-content-3">{r.alertas[0].titulo}</span></button> : null}
       {r.cortesPendientes.length > 0 ? <button type="button" onClick={alCortes} className={`${tarjeta} min-h-[44px] text-left font-semibold`}>{r.cortesPendientes.length} corte(s) por aprobar →</button> : null}
+      {r.hoy.tickets === 0 ? <UltimoDia r={r} alVerTickets={alVerTickets} /> : null}
       <div className="grid grid-cols-2 gap-2">
         <Dato titulo="Ventas netas" valor={dinero(r.hoy.neta)} sub={r.hoy.devoluciones ? `Devoluciones ${dinero(r.hoy.devoluciones)}` : undefined} />
         <Dato titulo="Tickets" valor={entero(r.hoy.tickets)} sub={`Promedio ${dinero(r.hoy.ticketPromedio)}`} />
         <Dato titulo="Propinas" valor={dinero(r.hoy.propinas)} />
-        <Dato titulo="Food cost de hoy" valor={`${r.hoy.foodCost.porcentaje.toLocaleString('es-MX', { maximumFractionDigits: 1 })} %`} sub={`Costo ${dinero(r.hoy.foodCost.costo)}`} />
+        <Dato titulo="Costo de insumos hoy" valor={`${r.hoy.foodCost.porcentaje.toLocaleString('es-MX', { maximumFractionDigits: 1 })} %`} sub={`Costo ${dinero(r.hoy.foodCost.costo)}`} />
       </div>
       <section className={tarjeta} aria-label="Comparativos">
         <h2 className="mb-1 text-sm font-semibold">Comparado a esta misma hora</h2>
@@ -70,7 +88,7 @@ export function VistaHoy({ r, alAlertas, alCortes }: { r: Resumen; alAlertas: ()
 }
 
 // ───────── SUCURSALES ─────────
-export function VistaSucursales({ r, alFiltrar }: { r: Resumen; alFiltrar: (id: string) => void }) {
+export function VistaSucursales({ r, alFiltrar, alVerTickets }: { r: Resumen; alFiltrar: (id: string) => void; alVerTickets: (fecha: string) => void }) {
   return (
     <div className="grid grid-cols-1 gap-3">
       {r.sucursales.length > 1 ? (
@@ -81,13 +99,14 @@ export function VistaSucursales({ r, alFiltrar }: { r: Resumen; alFiltrar: (id: 
         </label>
       ) : null}
       <ol className="grid grid-cols-1 gap-2" aria-label="Ranking de sucursales">
-        {r.ranking.map((s, i) => (
+        {r.ranking.map((s) => (
           <li key={s.sucursalId} className={tarjeta}>
-            <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{i + 1}. {s.nombre}</span><strong className="tabular-nums">{dinero(s.ventas)}</strong></div>
+            <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">{s.nombre}</span><strong className="tabular-nums">{dinero(s.ventas)}</strong></div>
             <p className="text-xs text-content-3">{entero(s.tickets)} tickets · promedio {dinero(s.ticketPromedio)} · {s.turnosAbiertos} turno(s) abierto(s) · {s.cuentasAbiertas} cuenta(s) abierta(s)</p>
           </li>
         ))}
       </ol>
+      {r.ranking.every((s) => s.tickets === 0) ? <UltimoDia r={r} alVerTickets={alVerTickets} /> : null}
     </div>
   );
 }
@@ -96,11 +115,12 @@ export function VistaSucursales({ r, alFiltrar }: { r: Resumen; alFiltrar: (id: 
 interface Mensaje { id: string; userName?: string; role?: string; message: string; createdAt: string; adjuntoNombre?: string; adjuntoTipo?: string }
 interface DetalleCorte { folioCorte?: string | null; esperado?: { total: number }; declarado?: { total: number } | null; diferencias?: { total: number } | null; revision?: { estado: string } }
 
-export function VistaCortes({ r, puedeRevisar, alCambiar }: { r: Resumen; puedeRevisar: boolean; alCambiar: () => void }) {
+export function VistaCortes({ r, puedeRevisar, alCambiar, alVerTickets }: { r: Resumen; puedeRevisar: boolean; alCambiar: () => void; alVerTickets: (fecha: string) => void }) {
   const [abierto, setAbierto] = useState<string | null>(null);
   return (
     <div className="grid grid-cols-1 gap-2">
       {r.cortesPendientes.length === 0 ? <p className="text-sm text-content-3">No hay cortes pendientes de revisar. 👌</p> : null}
+      {r.cortesPendientes.length === 0 ? <UltimoDia r={r} alVerTickets={alVerTickets} /> : null}
       {r.cortesPendientes.map((c) => (
         <div key={c.turnoId} className={tarjeta}>
           <button type="button" className="min-h-[44px] w-full text-left" onClick={() => setAbierto(abierto === c.turnoId ? null : c.turnoId)} aria-expanded={abierto === c.turnoId}>
@@ -170,10 +190,11 @@ interface Ticket { id: string; folio: string; fecha: string; hora: string; estad
 interface DetalleTicket extends Ticket { items: Array<{ nombre: string; cantidad: number; subtotal: number }>; pagos: Array<{ forma: string; monto: number; propina: number }>; motivoCancelacion: string | null }
 const TIPOS = [['todos', 'Todos'], ['cancelada', 'Cancelados'], ['descuento', 'Con descuento'], ['cortesia', 'Cortesías'], ['devolucion', 'Devoluciones']];
 
-export function VistaTickets({ sucursalId, hoy }: { sucursalId: string | null; hoy: string }) {
+export function VistaTickets({ r, fechaInicial = '' }: { r: Resumen; fechaInicial?: string }) {
+  const { sucursalId, fecha: hoy } = r;
   const [tipo, setTipo] = useState('todos');
   const [q, setQ] = useState('');
-  const [fecha, setFecha] = useState('');
+  const [fecha, setFecha] = useState(fechaInicial);
   const [lista, setLista] = useState<Ticket[] | null>(null);
   const [det, setDet] = useState<DetalleTicket | null>(null);
   const [error, setError] = useState('');
@@ -213,6 +234,7 @@ export function VistaTickets({ sucursalId, hoy }: { sucursalId: string | null; h
       {error ? <p role="alert" className="text-sm !text-danger">{error}</p> : null}
       {lista === null && !error ? <p className="text-sm text-content-3">Cargando…</p> : null}
       {lista?.length === 0 ? <div className={`${tarjeta} py-8 text-center`}><p className="font-semibold">{!fecha || fecha === hoy ? 'Ningún ticket hoy' : `Ningún ticket el ${fechaCorta(fecha)}`}{q || tipo !== 'todos' ? ' con ese filtro' : ''}</p><p className="mt-1 text-sm text-content-3">Cambia la fecha o el filtro de arriba.</p></div> : null}
+      {lista?.length === 0 && (!fecha || fecha === hoy) && tipo === 'todos' && !q ? <UltimoDia r={r} alVerTickets={setFecha} /> : null}
       <ul className="grid grid-cols-1 gap-2">
         {(lista ?? []).map((t) => (
           <li key={t.id}><button type="button" onClick={() => void abrir(t.id)} className={`${tarjeta} min-h-[44px] w-full text-left`}>
@@ -267,7 +289,7 @@ export function VistaMas({ r, notificaciones, alActivarAvisos }: { r: Resumen; n
       </section>
       <section className={tarjeta} aria-label="Pregúntale a la IA">
         <h2 className="mb-1 text-sm font-semibold">Pregúntale a la IA</h2>
-        <form onSubmit={preguntar} className="flex gap-2"><input aria-label="Pregunta" className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-line bg-surface-1 px-3 text-sm text-content-1" value={pregunta} maxLength={400} onChange={(e) => setPregunta(e.target.value)} placeholder="¿Cuánto vendí por sucursal este mes?" /><button className={boton} disabled={ocupado || pregunta.trim().length < 5}>{ocupado ? '…' : 'Preguntar'}</button></form>
+        <form onSubmit={preguntar} className="flex gap-2"><input aria-label="Pregunta" className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-line bg-surface-1 px-3 text-sm text-content-1" value={pregunta} maxLength={400} onChange={(e) => setPregunta(e.target.value)} placeholder="Ej.: ventas del mes" /><button className={boton} disabled={ocupado || pregunta.trim().length < 5}>{ocupado ? '…' : 'Preguntar'}</button></form>
         {errorIa ? <p role="alert" className="mt-1 text-sm !text-danger">{errorIa}</p> : null}
         {ia ? <div className="mt-2"><p className="text-sm font-semibold">{ia.titulo}</p>{ia.filas.slice(0, 12).map((f) => <p key={f.etiqueta} className="flex justify-between text-sm"><span>{f.etiqueta}</span><span className="tabular-nums">{f.valor.toLocaleString('es-MX')}</span></p>)}</div> : null}
         <p className="mt-1 text-xs text-content-3">La IA solo arma el reporte con los datos permitidos de tu negocio; nunca ve otros negocios ni escribe consultas libres.</p>

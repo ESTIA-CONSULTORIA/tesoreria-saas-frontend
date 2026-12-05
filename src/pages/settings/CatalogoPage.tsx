@@ -16,7 +16,7 @@ export default function CatalogoPage() {
         <Pestanas etiqueta="Secciones del catálogo" activa={tab} alElegir={setTab} opciones={[['datos', 'Datos y tabla'], ['vacio', 'Estado vacío']]} />
         {tab === 'datos' ? (
           <div className="grid min-h-0 flex-1 grid-cols-12 gap-5 pt-4">
-            <div className="col-span-4 flex flex-col gap-5"><Dato titulo="Ventas netas" valor="$12,480" apoyo="86 tickets" /><Dato titulo="Propinas" valor="$1,020" /><Dato titulo="Food cost" valor="31.4 %" apoyo="Costo $3,918" /></div>
+            <div className="col-span-4 flex flex-col gap-5"><Dato titulo="Ventas netas" valor="$12,480" apoyo="86 tickets" /><Dato titulo="Propinas" valor="$1,020" /><Dato titulo="Costo de insumos" valor="31.4 %" apoyo="Costo $3,918" /></div>
             <Panel titulo="Tabla con encabezado fijo" className="col-span-8">
               <div className="tabla-fija"><table><thead><tr><th>Folio</th><th>Origen</th><th>Total</th></tr></thead><tbody>{FILAS.map((f) => <tr key={f.folio}><td>{f.folio}</td><td>{f.quien}</td><td className="tabular-nums">${f.total}.00</td></tr>)}</tbody></table></div>
             </Panel>

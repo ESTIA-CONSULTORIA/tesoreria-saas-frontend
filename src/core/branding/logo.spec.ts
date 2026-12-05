@@ -38,6 +38,7 @@ describe('logo del cliente', () => {
     expect(useLogos.getState().porId.c).toEqual({ logo: '', nombre: '' });
     await useLogos.getState().cargar('d');
     expect(useLogos.getState().porId.d).toBeUndefined();
+    expect(useLogos.getState().fallidos.d).toBe(true); // la pantalla muestra ESTIA en vez de quedarse en blanco
   });
 
   it('no acepta direcciones que no sean imagen', () => {

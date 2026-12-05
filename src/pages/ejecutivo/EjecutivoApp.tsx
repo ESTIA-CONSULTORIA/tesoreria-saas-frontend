@@ -18,6 +18,7 @@ export default function EjecutivoApp() {
   const user = useAuthStore((s) => s.user);
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [sucursalId, setSucursalId] = useState('');
+  const [fechaTickets, setFechaTickets] = useState('');
   const [r, setR] = useState<Resumen | null>(null);
   const [error, setError] = useState('');
   const [avisos, setAvisos] = useState(estadoAvisos());
@@ -47,16 +48,18 @@ export default function EjecutivoApp() {
 
   const pestanas: Array<[Pestana, string]> = [['hoy', 'Hoy'], ['sucursales', 'Sucursales'], ['cortes', `Cortes${r?.cortesPendientes.length ? ` (${r.cortesPendientes.length})` : ''}`], ['tickets', 'Tickets'], ['mas', `Más${r?.alertas.length ? ` (${r.alertas.length})` : ''}`]];
 
+  const verTickets = (fecha: string) => { setFechaTickets(fecha); setPestana('tickets'); };
+
   return (
-    <MarcoEjecutivo nombre={user?.name ?? user?.email ?? ''} pestanas={pestanas} activa={pestana} alElegir={(p) => setPestana(p as Pestana)}>
+    <MarcoEjecutivo nombre={user?.name ?? user?.email ?? ''} pestanas={pestanas} activa={pestana} alElegir={(p) => { setFechaTickets(''); setPestana(p as Pestana); }}>
       {error && !r ? <p role="alert" className="p-3 text-sm !text-danger">{error}</p> : null}
       {!r ? (error ? null : <p className="p-3 text-sm text-content-3">Cargando…</p>) : (
         <div className="p-3">
           {error ? <p role="alert" className="mb-2 text-xs !text-danger">{error}</p> : null}
-          {pestana === 'hoy' ? <VistaHoy r={r} alAlertas={() => setPestana('mas')} alCortes={() => setPestana('cortes')} /> : null}
-          {pestana === 'sucursales' ? <VistaSucursales r={r} alFiltrar={setSucursalId} /> : null}
-          {pestana === 'cortes' ? <VistaCortes r={r} puedeRevisar={puedeRevisarCortes(user?.roleCode)} alCambiar={() => void cargar()} /> : null}
-          {pestana === 'tickets' ? <VistaTickets sucursalId={r.sucursalId} hoy={r.fecha} /> : null}
+          {pestana === 'hoy' ? <VistaHoy r={r} alAlertas={() => setPestana('mas')} alCortes={() => setPestana('cortes')} alVerTickets={verTickets} /> : null}
+          {pestana === 'sucursales' ? <VistaSucursales r={r} alFiltrar={setSucursalId} alVerTickets={verTickets} /> : null}
+          {pestana === 'cortes' ? <VistaCortes r={r} puedeRevisar={puedeRevisarCortes(user?.roleCode)} alCambiar={() => void cargar()} alVerTickets={verTickets} /> : null}
+          {pestana === 'tickets' ? <VistaTickets r={r} fechaInicial={fechaTickets} /> : null}
           {pestana === 'mas' ? <VistaMas r={r} notificaciones={avisos} alActivarAvisos={() => void activarAvisos()} /> : null}
         </div>
       )}
