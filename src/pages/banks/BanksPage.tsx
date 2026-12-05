@@ -7,6 +7,8 @@ import { useCompanyStore } from "../../core/store/useCompanyStore";
 import { pesosOGuion } from "../../core/utils/dinero";
 import { useConfirm } from "../../core/components/confirmContext";
 import { FilaTitulo } from '../../core/layout/marco';
+import { Link } from 'react-router-dom';
+import { Panel, Renglon, Tablero } from '../../core/layout/relleno';
 
 interface BankAccount {
   id: string;
@@ -26,6 +28,15 @@ interface Branch {
   name: string;
 }
 
+interface Reciente { id: string; accountId: string; type: string; category: string; concept: string; amount: number; createdAt: string }
+const ultimos = (datos: unknown): Reciente[] => {
+  const lista = (Array.isArray(datos) ? datos : (datos as { data?: unknown })?.data) as Reciente[] | undefined;
+  return Array.isArray(lista) ? [...lista].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 20) : [];
+};
+const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
+const totalesPorMoneda = (cuentas: BankAccount[]): Array<[string, number]> =>
+  [...cuentas.reduce((m, c) => m.set(c.currency || 'MXN', (m.get(c.currency || 'MXN') ?? 0) + (Number(c.balance) || 0)), new Map<string, number>())];
+
 export default function BanksPage() {
   const puedeEditarBancos = usePuede('bancos', 'editar');
   const puedeEliminarBancos = usePuede('bancos', 'eliminar');
@@ -36,12 +47,14 @@ export default function BanksPage() {
   const [branches, setBranches] = useState<Branch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [recientes, setRecientes] = useState<Reciente[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedBankAccount, setSelectedBankAccount] = useState<BankAccount | null>(null);
 
   useEffect(() => {
     loadBanks();
     loadBranches();
+    api.get("/movements").then((r) => setRecientes(ultimos(r.data))).catch(() => setRecientes([]));
   }, [activeBranch?.id, activeCompany?.id]);
 
   async function loadBanks() {
@@ -123,51 +136,52 @@ export default function BanksPage() {
             + Nueva Cuenta
           </button>}
         </FilaTitulo>
-<div className="llena rueda space-y-4">
         {error && <div className="rounded-xl border border-red-700 bg-red-900/30 p-4 text-red-300">{error}</div>}
-        {loading ? (
-          <div className="rounded-xl bg-slate-900 p-6">Cargando cuentas...</div>
-        ) : (
-          <div className="space-y-4">
-            {banks.length === 0 ? (
-              <div className="rounded-xl bg-slate-900 p-6">No existen cuentas registradas</div>
-            ) : (
-              banks.map((account) => (
-                <div key={account.id} className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                    <div>
-                      <h3 className="text-lg font-semibold">{account.name}</h3>
-                      <p className="text-sm text-slate-400">
-                        {account.bank} · {account.accountNumber}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Sucursal: {getBranchName(account.branchId)} · Tipo: {account.type || '—'} · Moneda: {account.currency || '—'}
-                      </p>
-                      <p className="text-xs text-slate-400">
-                        Saldo inicial: {pesosOGuion(account.initialBalance)} · Saldo actual: {pesosOGuion(account.balance)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`rounded-full px-3 py-1 text-sm ${account.isActive ? 'bg-surface-2 !text-content-1' : 'bg-surface-2 !text-content-2'}`}>
-                        {account.isActive ? "Activa" : "Inactiva"}
-                      </span>
-                      {puedeEditarBancos && <button 
-                        onClick={() => handleEditBankAccount(account)} 
-                        className="rounded-lg bg-slate-700 px-3 py-2 text-sm text-white hover:bg-slate-600"
-                      >
-                        Editar
-                      </button>}
-                      {puedeEliminarBancos && <button onClick={() => deleteBank(account.id)} className="rounded-lg bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700">
-                        Eliminar
-                      </button>}
-                    </div>
-                  </div>
-                </div>
-              ))
+        <Tablero lateral={<>
+          <Panel titulo="Resumen">
+            <Renglon etiqueta="Cuentas" valor={banks.length} />
+            <Renglon etiqueta="Activas" valor={banks.filter((b) => b.isActive).length} />
+            {totalesPorMoneda(banks).map(([moneda, total]) => <Renglon key={moneda} etiqueta={`Saldo actual (${moneda})`} valor={pesosOGuion(total)} />)}
+          </Panel>
+          <Panel titulo="Últimos movimientos" crece accion={<Link to="/movements" className="text-xs underline text-content-2">Ver todos</Link>}>
+            {recientes.length === 0 ? <p className="py-3 text-xs text-content-2">Todavía no hay movimientos.</p> : recientes.map((m) => (
+              <Renglon key={m.id} etiqueta={m.concept || m.category} nota={`${fechaCorta(m.createdAt)} · ${banks.find((b) => b.id === m.accountId)?.name ?? 'Otra cuenta'}`}
+                valor={`${m.type === 'EXPENSE' ? '−' : '+'}${pesosOGuion(m.amount)}`} />
+            ))}
+          </Panel>
+          <Panel titulo="Accesos">
+            <Link to="/transfers" className="block py-1 text-xs underline text-content-1">Transferencias entre cuentas</Link>
+            <Link to="/reconciliation" className="block py-1 text-xs underline text-content-1">Conciliación bancaria</Link>
+          </Panel>
+        </>}>
+          <Panel titulo="Cuentas" crece>
+            {loading ? <p className="py-3 text-sm">Cargando cuentas...</p> : banks.length === 0 ? <p className="py-3 text-sm">No existen cuentas registradas</p> : (
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs text-content-2">
+                  <tr>{['Cuenta', 'Sucursal', 'Tipo', 'Saldo inicial', 'Saldo actual', 'Estado', ''].map((h) => <th key={h} scope="col" className="px-2 py-2 font-medium">{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {banks.map((account) => (
+                    <tr key={account.id} className="border-t border-line">
+                      <td className="px-2 py-2"><span className="block font-semibold">{account.name}</span><span className="text-xs text-content-2">{account.bank} · {account.accountNumber}</span></td>
+                      <td className="px-2 py-2">{getBranchName(account.branchId)}</td>
+                      <td className="px-2 py-2">{account.type || '—'} · {account.currency || '—'}</td>
+                      <td className="px-2 py-2 tabular-nums">{pesosOGuion(account.initialBalance)}</td>
+                      <td className="px-2 py-2 font-semibold tabular-nums">{pesosOGuion(account.balance)}</td>
+                      <td className="px-2 py-2">{account.isActive ? 'Activa' : 'Inactiva'}</td>
+                      <td className="px-2 py-2">
+                        <div className="flex justify-end gap-2">
+                          {puedeEditarBancos && <button onClick={() => handleEditBankAccount(account)} className="rounded-lg bg-slate-700 px-3 py-1 text-xs text-white hover:bg-slate-600">Editar</button>}
+                          {puedeEliminarBancos && <button onClick={() => deleteBank(account.id)} className="rounded-lg bg-red-600 px-3 py-1 text-xs text-white hover:bg-red-700">Eliminar</button>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
-          </div>
-        )}
-      </div>
+          </Panel>
+        </Tablero>
 </div>
       )}
     </MainLayout>
