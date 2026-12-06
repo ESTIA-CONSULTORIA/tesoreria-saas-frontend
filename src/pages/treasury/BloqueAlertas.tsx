@@ -18,17 +18,17 @@ interface Props {
 // (nada de hex fijos), así cumple el contraste AA en las cuatro. No tiene elementos enfocables: no cambia el orden del teclado.
 export default function BloqueAlertas({ titulo, subtitulo, tono, singular, plural, adjetivo, vacio, filas }: Props) {
   const { cuenta, total } = resumenDeFilas(filas);
-  const borde = tono === 'danger' ? 'border-l-danger' : 'border-l-warn';
+  const punto = tono === 'danger' ? 'bg-danger' : 'bg-warn';
   const textoTono = tono === 'danger' ? 'text-danger' : 'text-warn';
 
   return (
     <section
       data-bloque-alertas={tono}
       aria-label={titulo}
-      className={`rounded-md border border-line border-l-4 ${borde} bg-surface-1`}
+      className={`rounded-xl border border-line bg-surface-1`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-4 pt-3">
-        <h3 className="text-sm font-semibold text-content-1">{titulo}</h3>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-content-1"><span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full ${punto}`} />{titulo}</h3>
         <p className="text-xs tabular-nums text-content-2">
           {conteoTexto(cuenta, singular, plural)}
           {cuenta > 0 && <> · Total {formatoMonto(total)}</>}

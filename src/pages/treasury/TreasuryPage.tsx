@@ -251,10 +251,10 @@ export default function TreasuryPage() {
             onChange={(e) => setPeriod(e.target.value as PeriodType)}
             className="px-4 py-2 text-sm font-medium"
             style={{
-              backgroundColor: '#2D2D2D',
-              color: '#F5F5F5',
+              backgroundColor: 'rgb(var(--border))',
+              color: 'rgb(var(--text-1))',
               borderRadius: '4px',
-              border: '1px solid #2D2D2D',
+              border: '1px solid rgb(var(--border))',
             }}
           >
             <option value="week">Semana</option>
@@ -264,14 +264,14 @@ export default function TreasuryPage() {
         </FilaTitulo>
 
       {error && (
-        <div style={{ backgroundColor: '#2D2D2D', border: '1px solid #C53030', borderRadius: '6px', padding: '16px', color: '#F5F5F5' }}>
+        <div style={{ backgroundColor: 'rgb(var(--border))', border: '1px solid rgb(var(--danger))', borderRadius: '6px', padding: '16px', color: 'rgb(var(--text-1))' }}>
           {error}
         </div>
       )}
 
       {/* Tabs: con el marco nuevo van en la barra de arriba */}
       {!enMarco && (
-      <div className="flex gap-2 border-b overflow-x-auto" style={{ borderColor: '#2D2D2D' }}>
+      <div className="flex gap-2 border-b overflow-x-auto" style={{ borderColor: 'rgb(var(--border))' }}>
         {PESTANAS.map((tab) => (
           <button
             key={tab.id}
@@ -287,7 +287,7 @@ export default function TreasuryPage() {
 
       <div className="llena rueda">
       {loading ? (
-        <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px', color: '#A3A3A3' }}>
+        <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px', color: 'rgb(var(--text-2))' }}>
           Cargando...
         </div>
       ) : (
@@ -325,26 +325,26 @@ export default function TreasuryPage() {
               <div className="llena grid grid-cols-1 lg:grid-cols-3 gap-3">
               {/* Gráfica flujo proyectado */}
               {cashFlow && (
-                <div className="lg:col-span-2 flex flex-col min-h-0" style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '16px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Flujo de Caja Proyectado (30 días)</h3>
+                <div className="lg:col-span-2 flex flex-col min-h-0" style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '16px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Flujo de Caja Proyectado (30 días)</h3>
                   <div className="llena" style={enMarco ? { minHeight: 220 } : { height: 300 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={cashFlow.dailyForecast}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#2D2D2D" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border))" />
                       <XAxis 
                         dataKey="date" 
-                        stroke="#A3A3A3"
-                        tick={{ fill: '#A3A3A3' }}
+                        stroke="rgb(var(--text-2))"
+                        tick={{ fill: 'rgb(var(--text-2))' }}
                         tickFormatter={(value) => new Date(value).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}
                       />
                       <YAxis width={72} 
-                        stroke="#A3A3A3"
-                        tick={{ fill: '#A3A3A3' }}
+                        stroke="rgb(var(--text-2))"
+                        tick={{ fill: 'rgb(var(--text-2))' }}
                         tickFormatter={(value) => `$${value}`}
                       />
                       <Tooltip 
-                        contentStyle={{ backgroundColor: '#1F1F1F', border: '1px solid #2D2D2D', borderRadius: '4px', color: '#F5F5F5' }}
-                        labelStyle={{ color: '#F5F5F5' }}
+                        contentStyle={{ backgroundColor: 'rgb(var(--surface-2))', border: '1px solid rgb(var(--border))', borderRadius: '4px', color: 'rgb(var(--text-1))' }}
+                        labelStyle={{ color: 'rgb(var(--text-1))' }}
                         formatter={(value: number) => `$${value.toFixed(2)}`}
                         labelFormatter={(value) => new Date(value).toLocaleDateString('es-ES')}
                       />
@@ -352,8 +352,8 @@ export default function TreasuryPage() {
                         type="monotone" 
                         dataKey="income" 
                         stackId="1"
-                        stroke="#C0C0C0" 
-                        fill="#C0C0C0" 
+                        stroke="rgb(var(--text-2))" 
+                        fill="rgb(var(--text-2))" 
                         fillOpacity={0.2}
                         name="Ingresos"
                       />
@@ -361,15 +361,15 @@ export default function TreasuryPage() {
                         type="monotone" 
                         dataKey="expense" 
                         stackId="2"
-                        stroke="#C53030" 
-                        fill="#C53030" 
+                        stroke="rgb(var(--danger))" 
+                        fill="rgb(var(--danger))" 
                         fillOpacity={0.2}
                         name="Egresos"
                       />
                       <Line 
                         type="monotone" 
                         dataKey="balance" 
-                        stroke="#2F855A" 
+                        stroke="rgb(var(--ok))" 
                         strokeWidth={2}
                         name="Saldo"
                         dot={false}
@@ -383,8 +383,8 @@ export default function TreasuryPage() {
               <div className="rueda space-y-3">
               {/* Próximos 5 vencimientos CxP */}
               {alerts?.upcomingAlerts?.length > 0 && (
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Próximos 5 Vencimientos (CxP)</h3>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Próximos 5 Vencimientos (CxP)</h3>
                   <div className="space-y-2">
                     {alerts.upcomingAlerts
                       .sort((a: any, b: any) => a.daysUntil - b.daysUntil)
@@ -393,20 +393,20 @@ export default function TreasuryPage() {
                         <div 
                           key={index} 
                           className="flex items-center justify-between p-3 transition-colors"
-                          style={{ backgroundColor: '#0F0F0F', borderRadius: '4px', border: '1px solid #2D2D2D' }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1F1F1F'}
-                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#0F0F0F'}
+                          style={{ backgroundColor: 'rgb(var(--bg))', borderRadius: '4px', border: '1px solid rgb(var(--border))' }}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--surface-2))'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--bg))'}
                         >
                           <div className="flex items-center gap-3">
                             <div style={{
                               width: '12px',
                               height: '12px',
                               borderRadius: '50%',
-                              backgroundColor: alert.daysUntil < 7 ? '#C53030' : alert.daysUntil < 15 ? '#B7791F' : '#2F855A'
+                              backgroundColor: alert.daysUntil < 7 ? 'rgb(var(--danger))' : alert.daysUntil < 15 ? 'rgb(var(--warn))' : 'rgb(var(--ok))'
                             }} />
                             <div>
-                              <p style={{ fontWeight: 500, color: '#F5F5F5' }}>{alert.concept || alert.message}</p>
-                              <p style={{ fontSize: '13px', color: '#A3A3A3' }}>
+                              <p style={{ fontWeight: 500, color: 'rgb(var(--text-1))' }}>{alert.concept || alert.message}</p>
+                              <p style={{ fontSize: '13px', color: 'rgb(var(--text-2))' }}>
                                 ${Number(alert.amount).toFixed(2)} - En {alert.daysUntil} días
                               </p>
                             </div>
@@ -416,8 +416,8 @@ export default function TreasuryPage() {
                             fontWeight: 600,
                             padding: '4px 8px',
                             borderRadius: '4px',
-                            backgroundColor: alert.daysUntil < 7 ? '#2D2D2D' : alert.daysUntil < 15 ? '#2D2D2D' : '#2D2D2D',
-                            color: alert.daysUntil < 7 ? '#E5736F' : alert.daysUntil < 15 ? '#D9A441' : '#4CAF7A',
+                            backgroundColor: alert.daysUntil < 7 ? 'rgb(var(--border))' : alert.daysUntil < 15 ? 'rgb(var(--border))' : 'rgb(var(--border))',
+                            color: alert.daysUntil < 7 ? 'rgb(var(--danger))' : alert.daysUntil < 15 ? 'rgb(var(--warn))' : 'rgb(var(--ok))',
                           }}>
                             {alert.daysUntil < 7 ? "CRÍTICO" : alert.daysUntil < 15 ? "ADVERTENCIA" : "PROGRAMADO"}
                           </span>
@@ -429,27 +429,27 @@ export default function TreasuryPage() {
 
               {/* Alertas activas */}
               {alerts && (
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Alertas Activas</h3>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Alertas Activas</h3>
                   <div className="grid grid-cols-1 gap-2">
                     {alerts.lowBalanceAccounts?.length > 0 && (
-                      <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: '#0F0F0F', border: '1px solid #C53030' }}>
-                        <p style={{ color: '#E5736F', fontWeight: 600 }}>🏦 Saldo Bajo: {alerts.lowBalanceAccounts.length}</p>
+                      <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: 'rgb(var(--bg))', border: '1px solid rgb(var(--danger))' }}>
+                        <p style={{ color: 'rgb(var(--danger))', fontWeight: 600 }}>🏦 Saldo Bajo: {alerts.lowBalanceAccounts.length}</p>
                       </div>
                     )}
                     {alerts.overdueAlerts?.length > 0 && (
-                      <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: '#0F0F0F', border: '1px solid #C53030' }}>
-                        <p style={{ color: '#E5736F', fontWeight: 600 }}>📄 Vencidos: {alerts.overdueAlerts.length}</p>
+                      <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: 'rgb(var(--bg))', border: '1px solid rgb(var(--danger))' }}>
+                        <p style={{ color: 'rgb(var(--danger))', fontWeight: 600 }}>📄 Vencidos: {alerts.overdueAlerts.length}</p>
                       </div>
                     )}
                     {alerts.pendingAlerts?.length > 0 && (
-                      <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: '#0F0F0F', border: '1px solid #B7791F' }}>
-                        <p style={{ color: '#B7791F', fontWeight: 600 }}>💸 Pendientes: {alerts.pendingAlerts.length}</p>
+                      <div style={{ padding: '16px', borderRadius: '4px', backgroundColor: 'rgb(var(--bg))', border: '1px solid rgb(var(--warn))' }}>
+                        <p style={{ color: 'rgb(var(--warn))', fontWeight: 600 }}>💸 Pendientes: {alerts.pendingAlerts.length}</p>
                       </div>
                     )}
                   </div>
                   {alerts.totalAlerts === 0 && (
-                    <p style={{ color: '#2F855A', textAlign: 'center', padding: '16px' }}>✅ No hay alertas activas</p>
+                    <p style={{ color: 'rgb(var(--ok))', textAlign: 'center', padding: '16px' }}>✅ No hay alertas activas</p>
                   )}
                 </div>
               )}
@@ -462,26 +462,26 @@ export default function TreasuryPage() {
           {activeTab === "posicion" && bankPosition && (
             <div className="space-y-6">
               {/* Resumen */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
-                <p style={{ fontSize: '12px', color: '#9A9A9A', marginBottom: '8px', letterSpacing: '0.05em' }}>TOTAL CONSOLIDADO</p>
-                <p style={{ fontSize: '36px', fontWeight: 600, color: '#F5F5F5', fontFamily: 'monospace' }}>
+              <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
+                <p style={{ fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '8px', letterSpacing: '0.05em' }}>TOTAL CONSOLIDADO</p>
+                <p style={{ fontSize: '36px', fontWeight: 600, color: 'rgb(var(--text-1))', fontFamily: 'monospace' }}>
                   ${Number(bankPosition.totalBalance || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               </div>
 
               {/* Tabla de cuentas */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', overflow: 'hidden' }} className="sin-recorte">
-                <h3 style={{ padding: '16px 24px', fontSize: '16px', fontWeight: 600, color: '#F5F5F5' }}>Posición por Cuenta</h3>
+              <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', overflow: 'hidden' }} className="sin-recorte">
+                <h3 style={{ padding: '16px 24px', fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))' }}>Posición por Cuenta</h3>
                 <div className="overflow-x-auto sin-recorte">
                   <table className="w-full min-w-[700px]">
-                    <thead style={{ backgroundColor: '#0F0F0F', borderBottom: '1px solid #2D2D2D' }}>
+                    <thead style={{ backgroundColor: 'rgb(var(--bg))', borderBottom: '1px solid rgb(var(--border))' }}>
                       <tr>
-                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Cuenta</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Banco</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Saldo</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Variación Hoy</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Status</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Acciones</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Cuenta</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Banco</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Saldo</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Variación Hoy</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Status</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Acciones</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -489,18 +489,18 @@ export default function TreasuryPage() {
                         <tr 
                           key={account.id} 
                           style={{ 
-                            backgroundColor: index % 2 === 0 ? '#0A0A0A' : '#0F0F0F',
-                            borderBottom: index < bankPosition.accounts.length - 1 ? '1px solid #2D2D2D' : 'none',
+                            backgroundColor: index % 2 === 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))',
+                            borderBottom: index < bankPosition.accounts.length - 1 ? '1px solid rgb(var(--border))' : 'none',
                           }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1F1F1F'}
-                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? '#0A0A0A' : '#0F0F0F'}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--surface-2))'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))'}
                         >
                           <td style={{ padding: '12px 16px' }}>
-                            <p style={{ fontWeight: 500, color: '#F5F5F5', fontSize: '13px' }}>{account.name}</p>
-                            <p style={{ fontSize: '12px', color: '#9A9A9A' }}>{account.accountNumber}</p>
+                            <p style={{ fontWeight: 500, color: 'rgb(var(--text-1))', fontSize: '13px' }}>{account.name}</p>
+                            <p style={{ fontSize: '12px', color: 'rgb(var(--text-3))' }}>{account.accountNumber}</p>
                           </td>
-                          <td style={{ padding: '12px 16px', fontSize: '13px', color: '#A3A3A3' }}>{account.bank}</td>
-                          <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: '#F5F5F5', fontSize: '13px' }}>
+                          <td style={{ padding: '12px 16px', fontSize: '13px', color: 'rgb(var(--text-2))' }}>{account.bank}</td>
+                          <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'rgb(var(--text-1))', fontSize: '13px' }}>
                             ${Number(account.balance).toFixed(2)}
                           </td>
                           <td style={{ 
@@ -508,7 +508,7 @@ export default function TreasuryPage() {
                             textAlign: 'right', 
                             fontSize: '13px', 
                             fontWeight: 600,
-                            color: account.todayNet >= 0 ? '#4CAF7A' : '#E5736F'
+                            color: account.todayNet >= 0 ? 'rgb(var(--ok))' : 'rgb(var(--danger))'
                           }}>
                             {account.todayNet >= 0 ? "+" : ""}${Number(account.todayNet).toFixed(2)}
                           </td>
@@ -518,9 +518,9 @@ export default function TreasuryPage() {
                               borderRadius: '4px',
                               fontSize: '12px',
                               fontWeight: 600,
-                              backgroundColor: account.balance >= 0 ? '#0F0F0F' : '#0F0F0F',
-                              color: account.balance >= 0 ? '#2F855A' : '#C53030',
-                              border: `1px solid ${account.balance >= 0 ? '#2F855A' : '#C53030'}`
+                              backgroundColor: account.balance >= 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))',
+                              color: account.balance >= 0 ? 'rgb(var(--ok))' : 'rgb(var(--danger))',
+                              border: `1px solid ${account.balance >= 0 ? 'rgb(var(--ok))' : 'rgb(var(--danger))'}`
                             }}>
                               {account.balance >= 0 ? "ACTIVO" : "NEGATIVO"}
                             </span>
@@ -533,12 +533,12 @@ export default function TreasuryPage() {
                                 borderRadius: '4px',
                                 fontSize: '12px',
                                 fontWeight: 600,
-                                backgroundColor: '#C0C0C0',
-                                color: '#0A0A0A',
-                                border: '1px solid #C0C0C0',
+                                backgroundColor: 'rgb(var(--btn))',
+                                color: 'rgb(var(--on-solid))',
+                                border: '1px solid rgb(var(--btn))',
                               }}
-                              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#E8E8E8'}
-                              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
+                              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn-hover))'}
+                              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn))'}
                             >
                               Transferir
                             </button>
@@ -546,10 +546,10 @@ export default function TreasuryPage() {
                         </tr>
                       ))}
                     </tbody>
-                    <tfoot style={{ backgroundColor: '#0F0F0F', borderTop: '1px solid #2D2D2D' }}>
+                    <tfoot style={{ backgroundColor: 'rgb(var(--bg))', borderTop: '1px solid rgb(var(--border))' }}>
                       <tr>
-                        <td colSpan={2} style={{ padding: '12px 16px', fontWeight: 600, color: '#F5F5F5', fontSize: '13px' }}>Total</td>
-                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 700, color: '#F5F5F5', fontSize: '14px' }}>
+                        <td colSpan={2} style={{ padding: '12px 16px', fontWeight: 600, color: 'rgb(var(--text-1))', fontSize: '13px' }}>Total</td>
+                        <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 700, color: 'rgb(var(--text-1))', fontSize: '14px' }}>
                           ${Number(bankPosition.totalBalance || 0).toFixed(2)}
                         </td>
                         <td style={{ 
@@ -557,7 +557,7 @@ export default function TreasuryPage() {
                           textAlign: 'right', 
                           fontWeight: 700, 
                           fontSize: '14px',
-                          color: (bankPosition.totalTodayIncome - bankPosition.totalTodayExpense) >= 0 ? '#2F855A' : '#C53030'
+                          color: (bankPosition.totalTodayIncome - bankPosition.totalTodayExpense) >= 0 ? 'rgb(var(--ok))' : 'rgb(var(--danger))'
                         }}>
                           ${(bankPosition.totalTodayIncome - bankPosition.totalTodayExpense).toFixed(2)}
                         </td>
@@ -575,23 +575,23 @@ export default function TreasuryPage() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Formulario de traslado */}
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Nuevo Traslado</h3>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Nuevo Traslado</h3>
                   <form onSubmit={handleTransferSubmit} className="space-y-4">
                     {/* Mismo criterio que CreateTransferModal.tsx: solo ADMIN/SOPORTE puede
                         siquiera elegir INTERCOMPAÑIA — el resto de los roles solo hace
                         traslados internos. */}
                     {isAdminOrSoporte && (
                       <div>
-                        <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Tipo de Traslado</label>
+                        <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Tipo de Traslado</label>
                         <select
                           value={transferForm.tipo}
                           onChange={(e) => setTransferForm({ ...transferForm, tipo: e.target.value as any })}
                           className="w-full" style={{
-                          backgroundColor: '#0F0F0F',
-                          color: '#F5F5F5',
+                          backgroundColor: 'rgb(var(--bg))',
+                          color: 'rgb(var(--text-1))',
                           borderRadius: '4px',
-                          border: '1px solid #2D2D2D',
+                          border: '1px solid rgb(var(--border))',
                           padding: '10px 12px',
                           fontSize: '13px',
                         }}>
@@ -603,16 +603,16 @@ export default function TreasuryPage() {
                     {transferForm.tipo === "INTERCOMPAÑIA" && isAdminOrSoporte && (
                       <>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Empresa Origen</label>
+                          <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Empresa Origen</label>
                           <select
                             value={transferForm.empresaOrigenId}
                             onChange={(e) => setTransferForm({ ...transferForm, empresaOrigenId: e.target.value })}
                             required
                             className="w-full" style={{
-                            backgroundColor: '#0F0F0F',
-                            color: '#F5F5F5',
+                            backgroundColor: 'rgb(var(--bg))',
+                            color: 'rgb(var(--text-1))',
                             borderRadius: '4px',
-                            border: '1px solid #2D2D2D',
+                            border: '1px solid rgb(var(--border))',
                             padding: '10px 12px',
                             fontSize: '13px',
                           }}>
@@ -623,16 +623,16 @@ export default function TreasuryPage() {
                           </select>
                         </div>
                         <div>
-                          <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Empresa Destino</label>
+                          <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Empresa Destino</label>
                           <select
                             value={transferForm.empresaDestinoId}
                             onChange={(e) => setTransferForm({ ...transferForm, empresaDestinoId: e.target.value })}
                             required
                             className="w-full" style={{
-                            backgroundColor: '#0F0F0F',
-                            color: '#F5F5F5',
+                            backgroundColor: 'rgb(var(--bg))',
+                            color: 'rgb(var(--text-1))',
                             borderRadius: '4px',
-                            border: '1px solid #2D2D2D',
+                            border: '1px solid rgb(var(--border))',
                             padding: '10px 12px',
                             fontSize: '13px',
                           }}>
@@ -645,15 +645,15 @@ export default function TreasuryPage() {
                       </>
                     )}
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Cuenta Origen</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Cuenta Origen</label>
                       <select 
                         value={transferForm.cuentaOrigenId}
                         onChange={(e) => setTransferForm({ ...transferForm, cuentaOrigenId: e.target.value })}
                         className="w-full" style={{
-                        backgroundColor: '#0F0F0F',
-                        color: '#F5F5F5',
+                        backgroundColor: 'rgb(var(--bg))',
+                        color: 'rgb(var(--text-1))',
                         borderRadius: '4px',
-                        border: '1px solid #2D2D2D',
+                        border: '1px solid rgb(var(--border))',
                         padding: '10px 12px',
                         fontSize: '13px',
                       }}>
@@ -666,15 +666,15 @@ export default function TreasuryPage() {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Cuenta Destino</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Cuenta Destino</label>
                       <select 
                         value={transferForm.cuentaDestinoId}
                         onChange={(e) => setTransferForm({ ...transferForm, cuentaDestinoId: e.target.value })}
                         className="w-full" style={{
-                        backgroundColor: '#0F0F0F',
-                        color: '#F5F5F5',
+                        backgroundColor: 'rgb(var(--bg))',
+                        color: 'rgb(var(--text-1))',
                         borderRadius: '4px',
-                        border: '1px solid #2D2D2D',
+                        border: '1px solid rgb(var(--border))',
                         padding: '10px 12px',
                         fontSize: '13px',
                       }}>
@@ -687,7 +687,7 @@ export default function TreasuryPage() {
                       </select>
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Monto</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Monto</label>
                       <input
                         type="number"
                         step="0.01"
@@ -697,17 +697,17 @@ export default function TreasuryPage() {
                         required
                         style={{
                           width: '100%',
-                          backgroundColor: '#0F0F0F',
-                          color: '#F5F5F5',
+                          backgroundColor: 'rgb(var(--bg))',
+                          color: 'rgb(var(--text-1))',
                           borderRadius: '4px',
-                          border: '1px solid #2D2D2D',
+                          border: '1px solid rgb(var(--border))',
                           padding: '10px 12px',
                           fontSize: '13px',
                         }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Concepto</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Concepto</label>
                       <input
                         type="text"
                         value={transferForm.concept}
@@ -716,17 +716,17 @@ export default function TreasuryPage() {
                         required
                         style={{
                           width: '100%',
-                          backgroundColor: '#0F0F0F',
-                          color: '#F5F5F5',
+                          backgroundColor: 'rgb(var(--bg))',
+                          color: 'rgb(var(--text-1))',
                           borderRadius: '4px',
-                          border: '1px solid #2D2D2D',
+                          border: '1px solid rgb(var(--border))',
                           padding: '10px 12px',
                           fontSize: '13px',
                         }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Referencia (opcional)</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Referencia (opcional)</label>
                       <input
                         type="text"
                         value={transferForm.referencia}
@@ -734,10 +734,10 @@ export default function TreasuryPage() {
                         placeholder="Número de referencia"
                         style={{
                           width: '100%',
-                          backgroundColor: '#0F0F0F',
-                          color: '#F5F5F5',
+                          backgroundColor: 'rgb(var(--bg))',
+                          color: 'rgb(var(--text-1))',
                           borderRadius: '4px',
-                          border: '1px solid #2D2D2D',
+                          border: '1px solid rgb(var(--border))',
                           padding: '10px 12px',
                           fontSize: '13px',
                         }}
@@ -745,7 +745,7 @@ export default function TreasuryPage() {
                     </div>
                     {transferForm.tipo === "INTERCOMPAÑIA" && (
                       <div>
-                        <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Motivo del traslado (opcional)</label>
+                        <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Motivo del traslado (opcional)</label>
                         <input
                           type="text"
                           value={transferForm.motivo}
@@ -753,10 +753,10 @@ export default function TreasuryPage() {
                           placeholder="Motivo del traslado intercompañía"
                           style={{
                             width: '100%',
-                            backgroundColor: '#0F0F0F',
-                            color: '#F5F5F5',
+                            backgroundColor: 'rgb(var(--bg))',
+                            color: 'rgb(var(--text-1))',
                             borderRadius: '4px',
-                            border: '1px solid #2D2D2D',
+                            border: '1px solid rgb(var(--border))',
                             padding: '10px 12px',
                             fontSize: '13px',
                           }}
@@ -769,14 +769,14 @@ export default function TreasuryPage() {
                         width: '100%',
                         padding: '12px',
                         borderRadius: '4px',
-                        backgroundColor: '#C0C0C0',
-                        color: '#0A0A0A',
-                        border: '1px solid #C0C0C0',
+                        backgroundColor: 'rgb(var(--btn))',
+                        color: 'rgb(var(--on-solid))',
+                        border: '1px solid rgb(var(--btn))',
                         fontSize: '14px',
                         fontWeight: 600,
                       }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#E8E8E8'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn-hover))'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn))'}
                     >
                       Realizar Traslado
                     </button>)}
@@ -784,34 +784,34 @@ export default function TreasuryPage() {
                 </div>
 
                 {/* Historial reciente */}
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Historial de Traslados</h3>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Historial de Traslados</h3>
                   <div className="space-y-2">
                     {transferHistory.length === 0 ? (
-                      <p style={{ color: '#9A9A9A', textAlign: 'center', padding: '32px' }}>No hay traslados recientes</p>
+                      <p style={{ color: 'rgb(var(--text-3))', textAlign: 'center', padding: '32px' }}>No hay traslados recientes</p>
                     ) : (
                       transferHistory.map((t: any) => (
-                        <div key={t.id} style={{ padding: '12px', borderRadius: '4px', border: '1px solid #2D2D2D', backgroundColor: '#0F0F0F' }}>
+                        <div key={t.id} style={{ padding: '12px', borderRadius: '4px', border: '1px solid rgb(var(--border))', backgroundColor: 'rgb(var(--bg))' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <div>
-                              <span style={{ color: '#F5F5F5', fontSize: '14px', fontWeight: 500 }}>
+                              <span style={{ color: 'rgb(var(--text-1))', fontSize: '14px', fontWeight: 500 }}>
                                 ${Number(t.amount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                               </span>
-                              <span style={{ marginLeft: '8px', fontSize: '12px', padding: '2px 6px', borderRadius: '4px', backgroundColor: t.tipo === 'INTERNA' ? '#1e3a5f' : '#3b1f5e', color: t.tipo === 'INTERNA' ? '#60a5fa' : '#c084fc' }}>
+                              <span style={{ marginLeft: '8px', fontSize: '12px', padding: '2px 6px', borderRadius: '4px', backgroundColor: t.tipo === 'INTERNA' ? 'rgb(var(--chip))' : 'rgb(var(--surface-2))', color: t.tipo === 'INTERNA' ? 'rgb(var(--link))' : 'rgb(var(--text-2))' }}>
                                 {t.tipo === 'INTERNA' ? 'Interno' : 'Intercompañía'}
                               </span>
                             </div>
                             <span style={{ fontSize: '12px', padding: '2px 8px', borderRadius: '4px',
-                              backgroundColor: t.status === 'AUTORIZADA' ? '#14532d' : t.status === 'RECHAZADA' ? '#450a0a' : '#422006',
-                              color: t.status === 'AUTORIZADA' ? '#4ade80' : t.status === 'RECHAZADA' ? '#f87171' : '#fb923c'
+                              backgroundColor: t.status === 'AUTORIZADA' ? 'rgb(var(--ok-soft))' : t.status === 'RECHAZADA' ? 'rgb(var(--danger-soft))' : 'rgb(var(--warn) / 0.14)',
+                              color: t.status === 'AUTORIZADA' ? 'rgb(var(--ok))' : t.status === 'RECHAZADA' ? 'rgb(var(--danger))' : 'rgb(var(--warn))'
                             }}>
                               {t.status}
                             </span>
                           </div>
-                          <p style={{ color: '#9A9A9A', fontSize: '12px', marginTop: '4px' }}>
+                          <p style={{ color: 'rgb(var(--text-3))', fontSize: '12px', marginTop: '4px' }}>
                             {getTransferAccountName(t.fromAccountId)} → {getTransferAccountName(t.toAccountId)}
                           </p>
-                          <p style={{ color: '#9A9A9A', fontSize: '12px', marginTop: '2px' }}>
+                          <p style={{ color: 'rgb(var(--text-3))', fontSize: '12px', marginTop: '2px' }}>
                             {t.concept || 'Sin concepto'} · {new Date(t.createdAt).toLocaleDateString('es-MX')}
                           </p>
                         </div>
@@ -826,17 +826,17 @@ export default function TreasuryPage() {
           {/* TAB 4: CxP - Facturas por pagar con sub-secciones */}
           {activeTab === "cxp" && (
             <div className="space-y-6">
-              <div className="flex gap-4 border-b" style={{ borderColor: '#2D2D2D' }}>
+              <div className="flex gap-4 border-b" style={{ borderColor: 'rgb(var(--border))' }}>
                 <button 
                   onClick={() => setShowScheduledPayments(!showScheduledPayments)}
                   className="px-4 py-2 font-medium transition-colors text-sm"
                   style={{
-                    color: '#A3A3A3',
+                    color: 'rgb(var(--text-2))',
                     borderBottom: '2px solid transparent',
                     backgroundColor: 'transparent',
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#F5F5F5'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#A3A3A3'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = 'rgb(var(--text-1))'}
+                  onMouseLeave={(e) => e.currentTarget.style.color = 'rgb(var(--text-2))'}
                 >
                   Pagos programados {showScheduledPayments ? '▼' : '▶'}
                 </button>
@@ -844,53 +844,53 @@ export default function TreasuryPage() {
 
               {/* SECCIÓN 1: Facturas pendientes de pago */}
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Facturas pendientes de pago</h3>
+                <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Facturas pendientes de pago</h3>
                 {accountsPayable.length === 0 ? (
-                  <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>
+                  <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '32px', textAlign: 'center', color: 'rgb(var(--text-3))' }}>
                     No hay facturas pendientes de pago
                   </div>
                 ) : (
-                  <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px' }}>
+                  <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px' }}>
                     <div className="sin-recorte" style={{ overflowX: 'auto' }}>
                     <table className="w-full" style={{ minWidth: '700px' }}>
-                      <thead style={{ backgroundColor: '#0F0F0F', borderBottom: '1px solid #2D2D2D' }}>
+                      <thead style={{ backgroundColor: 'rgb(var(--bg))', borderBottom: '1px solid rgb(var(--border))' }}>
                         <tr>
-                          <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Proveedor</th>
-                          <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Factura #</th>
-                          <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Saldo pendiente</th>
-                          <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Vencimiento</th>
-                          <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Días restantes</th>
-                          <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Status</th>
-                          <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Acciones</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Proveedor</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Factura #</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Saldo pendiente</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Vencimiento</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Días restantes</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Status</th>
+                          <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Acciones</th>
                         </tr>
                       </thead>
                       <tbody>
                         {accountsPayable.map((cxp: any, index: number) => {
                           const daysRemaining = cxp.diasHastaVencimiento || 0;
-                          const urgencyColor = daysRemaining < 0 ? '#C53030' : daysRemaining < 7 ? '#C53030' : daysRemaining < 15 ? '#B7791F' : '#2F855A';
-                          const urgencyBorder = daysRemaining < 0 ? '#C53030' : daysRemaining < 7 ? '#C53030' : daysRemaining < 15 ? '#B7791F' : '#2F855A';
+                          const urgencyColor = daysRemaining < 0 ? 'rgb(var(--danger))' : daysRemaining < 7 ? 'rgb(var(--danger))' : daysRemaining < 15 ? 'rgb(var(--warn))' : 'rgb(var(--ok))';
+                          const urgencyBorder = daysRemaining < 0 ? 'rgb(var(--danger))' : daysRemaining < 7 ? 'rgb(var(--danger))' : daysRemaining < 15 ? 'rgb(var(--warn))' : 'rgb(var(--ok))';
                           const saldoPendiente = Number(cxp.saldoPendiente || 0).toFixed(2);
                           return (
                             <tr 
                               key={cxp.id}
                               style={{ 
-                                backgroundColor: index % 2 === 0 ? '#0A0A0A' : '#0F0F0F',
-                                borderBottom: index < accountsPayable.length - 1 ? '1px solid #2D2D2D' : 'none',
+                                backgroundColor: index % 2 === 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))',
+                                borderBottom: index < accountsPayable.length - 1 ? '1px solid rgb(var(--border))' : 'none',
                               }}
-                              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1F1F1F'}
-                              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? '#0A0A0A' : '#0F0F0F'}
+                              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--surface-2))'}
+                              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))'}
                             >
-                              <td style={{ padding: '12px 16px', fontSize: '13px', color: '#F5F5F5' }}>{cxp.supplierName || 'N/A'}</td>
-                              <td style={{ padding: '12px 16px', fontSize: '13px', color: '#F5F5F5' }}>{cxp.numero || 'Sin número'}</td>
-                              <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: '#F5F5F5', fontSize: '13px' }}>${saldoPendiente}</td>
-                              <td style={{ padding: '12px 16px', fontSize: '13px', color: '#A3A3A3' }}>{cxp.fechaVencimiento ? new Date(cxp.fechaVencimiento).toLocaleDateString() : 'Sin fecha'}</td>
+                              <td style={{ padding: '12px 16px', fontSize: '13px', color: 'rgb(var(--text-1))' }}>{cxp.supplierName || 'N/A'}</td>
+                              <td style={{ padding: '12px 16px', fontSize: '13px', color: 'rgb(var(--text-1))' }}>{cxp.numero || 'Sin número'}</td>
+                              <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'rgb(var(--text-1))', fontSize: '13px' }}>${saldoPendiente}</td>
+                              <td style={{ padding: '12px 16px', fontSize: '13px', color: 'rgb(var(--text-2))' }}>{cxp.fechaVencimiento ? new Date(cxp.fechaVencimiento).toLocaleDateString() : 'Sin fecha'}</td>
                               <td style={{ padding: '12px 16px', textAlign: 'center' }}>
                                 <span style={{
                                   padding: '4px 8px',
                                   borderRadius: '4px',
                                   fontSize: '12px',
                                   fontWeight: 600,
-                                  backgroundColor: '#0F0F0F',
+                                  backgroundColor: 'rgb(var(--bg))',
                                   color: urgencyColor,
                                   border: `1px solid ${urgencyBorder}`
                                 }}>
@@ -903,9 +903,9 @@ export default function TreasuryPage() {
                                   borderRadius: '4px',
                                   fontSize: '12px',
                                   fontWeight: 600,
-                                  backgroundColor: '#0F0F0F',
-                                  color: '#A3A3A3',
-                                  border: '1px solid #2D2D2D'
+                                  backgroundColor: 'rgb(var(--bg))',
+                                  color: 'rgb(var(--text-2))',
+                                  border: '1px solid rgb(var(--border))'
                                 }}>{cxp.status}</span>
                               </td>
                               <td style={{ padding: '12px 16px', textAlign: 'center' }}>
@@ -916,13 +916,13 @@ export default function TreasuryPage() {
                                     borderRadius: '4px',
                                     fontSize: '12px',
                                     fontWeight: 600,
-                                    backgroundColor: '#C0C0C0',
-                                    color: '#0A0A0A',
-                                    border: '1px solid #C0C0C0',
+                                    backgroundColor: 'rgb(var(--btn))',
+                                    color: 'rgb(var(--on-solid))',
+                                    border: '1px solid rgb(var(--btn))',
                                   }}
                                   onClick={() => navigate(rutaPagarFactura(cxp.id))}
-                                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#E8E8E8'}
-                                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
+                                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn-hover))'}
+                                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn))'}
                                 >
                                   Pagar ahora
                                 </button>)}
@@ -939,9 +939,9 @@ export default function TreasuryPage() {
 
               {/* SECCIÓN 2: Pagos programados (toggle) */}
               {showScheduledPayments && (
-                <div style={{ borderTop: '1px solid #2D2D2D', paddingTop: '24px' }}>
-                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Pagos programados</h3>
-                  <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>
+                <div style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: '24px' }}>
+                  <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Pagos programados</h3>
+                  <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '32px', textAlign: 'center', color: 'rgb(var(--text-3))' }}>
                     No hay pagos programados
                   </div>
                 </div>
@@ -952,24 +952,24 @@ export default function TreasuryPage() {
           {/* TAB 6: ingresos YA cobrados (últimos 90 días). No son cuentas por cobrar pendientes: el sistema aún no tiene facturas de venta a crédito. */}
           {activeTab === "cxc" && (
             <div className="space-y-6">
-              <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '4px' }}>Ingresos cobrados (últimos 90 días)</h3>
+              <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '4px' }}>Ingresos cobrados (últimos 90 días)</h3>
               <p className="text-content-2" style={{ fontSize: '12px', marginTop: 0, marginBottom: '16px' }}>Son cobros que ya entraron a tus cuentas, no saldos pendientes de clientes.</p>
 
               {accountsReceivable.length === 0 ? (
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '32px', textAlign: 'center', color: 'rgb(var(--text-3))' }}>
                   No hay ingresos cobrados en los últimos 90 días
                 </div>
               ) : (
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px' }}>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px' }}>
                   <div className="sin-recorte" style={{ overflowX: 'auto' }}>
                   <table className="w-full" style={{ minWidth: '600px' }}>
-                    <thead style={{ backgroundColor: '#0F0F0F', borderBottom: '1px solid #2D2D2D' }}>
+                    <thead style={{ backgroundColor: 'rgb(var(--bg))', borderBottom: '1px solid rgb(var(--border))' }}>
                       <tr>
-                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Concepto</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Monto</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Fecha de cobro</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Hace</th>
-                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: '#9A9A9A', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Estado</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Concepto</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'right', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Monto</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Fecha de cobro</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Hace</th>
+                        <th style={{ padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text-3))', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Estado</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -977,20 +977,20 @@ export default function TreasuryPage() {
                         <tr 
                           key={cxc.id}
                           style={{ 
-                            backgroundColor: index % 2 === 0 ? '#0A0A0A' : '#0F0F0F',
-                            borderBottom: index < accountsReceivable.length - 1 ? '1px solid #2D2D2D' : 'none',
+                            backgroundColor: index % 2 === 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))',
+                            borderBottom: index < accountsReceivable.length - 1 ? '1px solid rgb(var(--border))' : 'none',
                           }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1F1F1F'}
-                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? '#0A0A0A' : '#0F0F0F'}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--surface-2))'}
+                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? 'rgb(var(--bg))' : 'rgb(var(--bg))'}
                         >
-                          <td style={{ padding: '12px 16px', fontSize: '13px', color: '#F5F5F5' }}>{cxc.concepto}</td>
-                          <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: '#F5F5F5', fontSize: '13px' }}>
+                          <td style={{ padding: '12px 16px', fontSize: '13px', color: 'rgb(var(--text-1))' }}>{cxc.concepto}</td>
+                          <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600, color: 'rgb(var(--text-1))', fontSize: '13px' }}>
                             ${Number(cxc.monto).toFixed(2)}
                           </td>
-                          <td style={{ padding: '12px 16px', fontSize: '13px', color: '#A3A3A3' }}>
+                          <td style={{ padding: '12px 16px', fontSize: '13px', color: 'rgb(var(--text-2))' }}>
                             {new Date(cxc.fechaCobro ?? cxc.fechaEsperada).toLocaleDateString('es-MX')}
                           </td>
-                          <td style={{ padding: '12px 16px', textAlign: 'center', fontSize: '13px', color: '#A3A3A3' }}>
+                          <td style={{ padding: '12px 16px', textAlign: 'center', fontSize: '13px', color: 'rgb(var(--text-2))' }}>
                             {cxc.diasDesdeCobro ?? Math.abs(cxc.diasHastaCobro ?? 0)} días
                           </td>
                           <td style={{ padding: '12px 16px', textAlign: 'center' }}>
@@ -999,9 +999,9 @@ export default function TreasuryPage() {
                               borderRadius: '4px',
                               fontSize: '12px',
                               fontWeight: 600,
-                              backgroundColor: '#0F0F0F',
-                              color: '#A3A3A3',
-                              border: '1px solid #2D2D2D'
+                              backgroundColor: 'rgb(var(--bg))',
+                              color: 'rgb(var(--text-2))',
+                              border: '1px solid rgb(var(--border))'
                             }}>
                               Cobrado
                             </span>
@@ -1020,11 +1020,11 @@ export default function TreasuryPage() {
           {activeTab === "alertas" && (
             <div className="space-y-6">
               {/* Configuración de alertas */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#F5F5F5', marginBottom: '16px' }}>Configuración de Alertas</h3>
+              <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text-1))', marginBottom: '16px' }}>Configuración de Alertas</h3>
                 <form onSubmit={handleAlertConfigSave} className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Saldo Mínimo ($)</label>
+                    <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Saldo Mínimo ($)</label>
                     <input
                       type="number"
                       value={alertForm.saldoMinimo}
@@ -1033,17 +1033,17 @@ export default function TreasuryPage() {
                       required
                       style={{
                         width: '100%',
-                        backgroundColor: '#0F0F0F',
-                        color: '#F5F5F5',
+                        backgroundColor: 'rgb(var(--bg))',
+                        color: 'rgb(var(--text-1))',
                         borderRadius: '4px',
-                        border: '1px solid #2D2D2D',
+                        border: '1px solid rgb(var(--border))',
                         padding: '10px 12px',
                         fontSize: '13px',
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Días Anticipación</label>
+                    <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Días Anticipación</label>
                     <input
                       type="number"
                       value={alertForm.diasAnticipacionAlerta}
@@ -1052,10 +1052,10 @@ export default function TreasuryPage() {
                       required
                       style={{
                         width: '100%',
-                        backgroundColor: '#0F0F0F',
-                        color: '#F5F5F5',
+                        backgroundColor: 'rgb(var(--bg))',
+                        color: 'rgb(var(--text-1))',
                         borderRadius: '4px',
-                        border: '1px solid #2D2D2D',
+                        border: '1px solid rgb(var(--border))',
                         padding: '10px 12px',
                         fontSize: '13px',
                       }}
@@ -1068,14 +1068,14 @@ export default function TreasuryPage() {
                         width: '100%',
                         padding: '12px',
                         borderRadius: '4px',
-                        backgroundColor: '#C0C0C0',
-                        color: '#0A0A0A',
-                        border: '1px solid #C0C0C0',
+                        backgroundColor: 'rgb(var(--btn))',
+                        color: 'rgb(var(--on-solid))',
+                        border: '1px solid rgb(var(--btn))',
                         fontSize: '14px',
                         fontWeight: 600,
                       }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#E8E8E8'}
-                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#C0C0C0'}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn-hover))'}
+                      onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--btn))'}
                     >
                       Guardar Configuración
                     </button>)}
@@ -1087,11 +1087,11 @@ export default function TreasuryPage() {
               {alerts && (
                 <div className="space-y-4">
                   {alerts.lowBalanceAccounts?.length > 0 && (
-                    <div style={{ backgroundColor: '#161616', border: '1px solid #C53030', borderRadius: '6px', padding: '24px' }}>
-                      <h3 style={{ fontSize: '16px', fontWeight: 600, color: '#C53030', marginBottom: '16px' }}>⚠️ Cuentas con Saldo Bajo</h3>
+                    <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--danger))', borderRadius: '6px', padding: '24px' }}>
+                      <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--danger))', marginBottom: '16px' }}>⚠️ Cuentas con Saldo Bajo</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {alerts.lowBalanceAccounts.map((alert: any, index: number) => (
-                          <div key={index} style={{ padding: '16px', borderRadius: '4px', backgroundColor: '#0F0F0F', border: '1px solid #C53030' }}>
+                          <div key={index} style={{ padding: '16px', borderRadius: '4px', backgroundColor: 'rgb(var(--bg))', border: '1px solid rgb(var(--danger))' }}>
                             <div className="flex items-center gap-3 mb-2">
                               <span className="text-2xl">🏦</span>
                               <div>
@@ -1135,7 +1135,7 @@ export default function TreasuryPage() {
           {activeTab === "antiguedad" && (
             <div className="space-y-6">
               {!agingReport ? (
-                <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>
+                <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '32px', textAlign: 'center', color: 'rgb(var(--text-3))' }}>
                   Sin datos de antigüedad disponibles
                 </div>
               ) : (
@@ -1143,13 +1143,13 @@ export default function TreasuryPage() {
                   {/* KPI Cards */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {[
-                      { label: "0–30 días", key: "bucket0_30", color: "#22C55E" },
-                      { label: "31–60 días", key: "bucket31_60", color: "#F59E0B" },
-                      { label: "61–90 días", key: "bucket61_90", color: "#F97316" },
-                      { label: "+90 días", key: "bucket90plus", color: "#EF4444" },
+                      { label: "0–30 días", key: "bucket0_30", color: "rgb(var(--ok))" },
+                      { label: "31–60 días", key: "bucket31_60", color: "rgb(var(--warn))" },
+                      { label: "61–90 días", key: "bucket61_90", color: "rgb(var(--danger) / 0.7)" },
+                      { label: "+90 días", key: "bucket90plus", color: "rgb(var(--danger))" },
                     ].map(({ label, key, color }) => (
-                      <div key={key} style={{ backgroundColor: '#161616', border: `1px solid ${color}44`, borderRadius: '6px', padding: '20px' }}>
-                        <p style={{ fontSize: '12px', color: '#9A9A9A', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</p>
+                      <div key={key} style={{ backgroundColor: 'rgb(var(--surface-1))', border: `1px solid ${color}44`, borderRadius: '6px', padding: '20px' }}>
+                        <p style={{ fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</p>
                         <p style={{ fontSize: '24px', fontWeight: 700, color, fontFamily: 'monospace' }}>
                           ${Number(agingReport[key] ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                         </p>
@@ -1158,32 +1158,32 @@ export default function TreasuryPage() {
                   </div>
 
                   {/* Tabla de detalle */}
-                  <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px' }}>
-                    <h3 style={{ padding: '16px 24px', fontSize: '14px', fontWeight: 600, color: '#F5F5F5', borderBottom: '1px solid #2D2D2D' }}>Detalle de antigüedad</h3>
+                  <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px' }}>
+                    <h3 style={{ padding: '16px 24px', fontSize: '14px', fontWeight: 600, color: 'rgb(var(--text-1))', borderBottom: '1px solid rgb(var(--border))' }}>Detalle de antigüedad</h3>
                     {(agingReport.items ?? []).length === 0 ? (
-                      <div style={{ padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>Sin facturas vencidas</div>
+                      <div style={{ padding: '32px', textAlign: 'center', color: 'rgb(var(--text-3))' }}>Sin facturas vencidas</div>
                     ) : (
                       <table className="w-full text-sm">
-                        <thead style={{ backgroundColor: '#0F0F0F' }}>
+                        <thead style={{ backgroundColor: 'rgb(var(--bg))' }}>
                           <tr>
                             {["Proveedor", "Folio", "Monto", "Días vencido", "Fecha vencimiento"].map((h) => (
-                              <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', color: '#9A9A9A', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+                              <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: '12px', color: 'rgb(var(--text-3))', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
                             ))}
                           </tr>
                         </thead>
                         <tbody>
                           {(agingReport.items ?? []).map((item: any, i: number) => {
                             const days = Number(item.diasVencido ?? 0);
-                            const color = days <= 30 ? '#22C55E' : days <= 60 ? '#F59E0B' : days <= 90 ? '#F97316' : '#EF4444';
+                            const color = days <= 30 ? 'rgb(var(--ok))' : days <= 60 ? 'rgb(var(--warn))' : days <= 90 ? 'rgb(var(--danger) / 0.7)' : 'rgb(var(--danger))';
                             return (
-                              <tr key={i} style={{ borderTop: '1px solid #2D2D2D' }}>
-                                <td style={{ padding: '10px 16px', color: '#F5F5F5' }}>{item.proveedor ?? item.supplierName ?? '—'}</td>
-                                <td style={{ padding: '10px 16px', color: '#A3A3A3' }}>{item.folio ?? item.numero ?? '—'}</td>
-                                <td style={{ padding: '10px 16px', color: '#F5F5F5', fontWeight: 600 }}>${Number(item.monto ?? item.saldoPendiente ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                              <tr key={i} style={{ borderTop: '1px solid rgb(var(--border))' }}>
+                                <td style={{ padding: '10px 16px', color: 'rgb(var(--text-1))' }}>{item.proveedor ?? item.supplierName ?? '—'}</td>
+                                <td style={{ padding: '10px 16px', color: 'rgb(var(--text-2))' }}>{item.folio ?? item.numero ?? '—'}</td>
+                                <td style={{ padding: '10px 16px', color: 'rgb(var(--text-1))', fontWeight: 600 }}>${Number(item.monto ?? item.saldoPendiente ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                                 <td style={{ padding: '10px 16px' }}>
                                   <span style={{ padding: '2px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 600, backgroundColor: color + '22', color }}>{days} días</span>
                                 </td>
-                                <td style={{ padding: '10px 16px', color: '#A3A3A3' }}>{item.fechaVencimiento ? new Date(item.fechaVencimiento).toLocaleDateString('es-MX') : '—'}</td>
+                                <td style={{ padding: '10px 16px', color: 'rgb(var(--text-2))' }}>{item.fechaVencimiento ? new Date(item.fechaVencimiento).toLocaleDateString('es-MX') : '—'}</td>
                               </tr>
                             );
                           })}
@@ -1200,10 +1200,10 @@ export default function TreasuryPage() {
           {activeTab === "depositos" && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Lista de turnos con efectivo pendiente */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', overflow: 'hidden' }} className="sin-recorte">
-                <h3 style={{ padding: '16px 24px', fontSize: '14px', fontWeight: 600, color: '#F5F5F5', borderBottom: '1px solid #2D2D2D' }}>Turnos con efectivo pendiente</h3>
+              <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', overflow: 'hidden' }} className="sin-recorte">
+                <h3 style={{ padding: '16px 24px', fontSize: '14px', fontWeight: 600, color: 'rgb(var(--text-1))', borderBottom: '1px solid rgb(var(--border))' }}>Turnos con efectivo pendiente</h3>
                 {pendingDeposits.length === 0 ? (
-                  <div style={{ padding: '32px', textAlign: 'center', color: '#9A9A9A' }}>Sin depósitos pendientes</div>
+                  <div style={{ padding: '32px', textAlign: 'center', color: 'rgb(var(--text-3))' }}>Sin depósitos pendientes</div>
                 ) : (
                   <div>
                     {pendingDeposits.map((shift: any) => (
@@ -1212,21 +1212,21 @@ export default function TreasuryPage() {
                         onClick={() => { setSelectedShift(shift); setDepositBankId(""); setDepositAmountTreas(String(shift.totalEfectivo ?? shift.montoDepositar ?? "")); }}
                         style={{
                           padding: '16px 24px',
-                          borderBottom: '1px solid #2D2D2D',
+                          borderBottom: '1px solid rgb(var(--border))',
                           cursor: 'pointer',
-                          backgroundColor: selectedShift?.id === shift.id ? '#1F1F1F' : 'transparent',
+                          backgroundColor: selectedShift?.id === shift.id ? 'rgb(var(--surface-2))' : 'transparent',
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1A1A1A'}
-                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = selectedShift?.id === shift.id ? '#1F1F1F' : 'transparent'}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgb(var(--surface-2))'}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = selectedShift?.id === shift.id ? 'rgb(var(--surface-2))' : 'transparent'}
                       >
                         <div className="flex items-center justify-between">
                           <div>
-                            <p style={{ fontWeight: 600, color: '#F5F5F5', fontSize: '13px' }}>{nombreUsuario(shift.cajero, directorioUsuarios, shift.cashierName ?? 'Cajero')}</p>
-                            <p style={{ fontSize: '12px', color: '#9A9A9A' }}>{shift.fecha ? new Date(shift.fecha).toLocaleDateString('es-MX') : '—'}</p>
+                            <p style={{ fontWeight: 600, color: 'rgb(var(--text-1))', fontSize: '13px' }}>{nombreUsuario(shift.cajero, directorioUsuarios, shift.cashierName ?? 'Cajero')}</p>
+                            <p style={{ fontSize: '12px', color: 'rgb(var(--text-3))' }}>{shift.fecha ? new Date(shift.fecha).toLocaleDateString('es-MX') : '—'}</p>
                           </div>
                           <div style={{ textAlign: 'right' }}>
-                            <p style={{ fontWeight: 700, color: '#22C55E', fontFamily: 'monospace' }}>${Number(shift.totalEfectivo ?? shift.montoDepositar ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</p>
-                            <p style={{ fontSize: '12px', color: '#9A9A9A' }}>a depositar</p>
+                            <p style={{ fontWeight: 700, color: 'rgb(var(--ok))', fontFamily: 'monospace' }}>${Number(shift.totalEfectivo ?? shift.montoDepositar ?? 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</p>
+                            <p style={{ fontSize: '12px', color: 'rgb(var(--text-3))' }}>a depositar</p>
                           </div>
                         </div>
                       </div>
@@ -1236,17 +1236,17 @@ export default function TreasuryPage() {
               </div>
 
               {/* Panel derecho: detalle + confirmación */}
-              <div style={{ backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '6px', padding: '24px' }}>
+              <div style={{ backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '24px' }}>
                 {!selectedShift ? (
-                  <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9A9A9A', minHeight: '200px' }}>
+                  <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgb(var(--text-3))', minHeight: '200px' }}>
                     Selecciona un turno para ver el detalle
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <h3 style={{ fontSize: '14px', fontWeight: 600, color: '#F5F5F5' }}>Detalle del turno</h3>
+                    <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'rgb(var(--text-1))' }}>Detalle del turno</h3>
 
                     {/* Arqueo */}
-                    <div style={{ backgroundColor: '#0F0F0F', borderRadius: '6px', padding: '16px' }} className="space-y-2">
+                    <div style={{ backgroundColor: 'rgb(var(--bg))', borderRadius: '6px', padding: '16px' }} className="space-y-2">
                       {[
                         { label: "Cajero", value: nombreUsuario(selectedShift.cajero, directorioUsuarios, selectedShift.cashierName ?? '—') },
                         { label: "Fecha", value: selectedShift.fecha ? new Date(selectedShift.fecha).toLocaleDateString('es-MX') : '—' },
@@ -1255,19 +1255,19 @@ export default function TreasuryPage() {
                         { label: "Efectivo contado", value: `$${Number(selectedShift.totalEfectivo ?? selectedShift.efectivoContado ?? 0).toFixed(2)}` },
                       ].map(({ label, value }) => (
                         <div key={label} className="flex justify-between text-sm">
-                          <span style={{ color: '#9A9A9A' }}>{label}</span>
-                          <span style={{ color: '#F5F5F5', fontWeight: 500 }}>{value}</span>
+                          <span style={{ color: 'rgb(var(--text-3))' }}>{label}</span>
+                          <span style={{ color: 'rgb(var(--text-1))', fontWeight: 500 }}>{value}</span>
                         </div>
                       ))}
                     </div>
 
                     {/* Banco destino */}
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Cuenta bancaria destino</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Cuenta bancaria destino</label>
                       <select
                         value={depositBankId}
                         onChange={(e) => setDepositBankId(e.target.value)}
-                        style={{ width: '100%', backgroundColor: '#0F0F0F', color: '#F5F5F5', borderRadius: '4px', border: '1px solid #2D2D2D', padding: '10px 12px', fontSize: '13px' }}
+                        style={{ width: '100%', backgroundColor: 'rgb(var(--bg))', color: 'rgb(var(--text-1))', borderRadius: '4px', border: '1px solid rgb(var(--border))', padding: '10px 12px', fontSize: '13px' }}
                       >
                         <option value="">Seleccionar cuenta</option>
                         {banks.map((b: any) => (
@@ -1278,13 +1278,13 @@ export default function TreasuryPage() {
 
                     {/* Monto */}
                     <div>
-                      <label style={{ display: 'block', fontSize: '12px', color: '#9A9A9A', marginBottom: '6px' }}>Monto a depositar</label>
+                      <label style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--text-3))', marginBottom: '6px' }}>Monto a depositar</label>
                       <input
                         type="number"
                         step="0.01"
                         value={depositAmount}
                         onChange={(e) => setDepositAmountTreas(e.target.value)}
-                        style={{ width: '100%', backgroundColor: '#0F0F0F', color: '#F5F5F5', borderRadius: '4px', border: '1px solid #2D2D2D', padding: '10px 12px', fontSize: '13px' }}
+                        style={{ width: '100%', backgroundColor: 'rgb(var(--bg))', color: 'rgb(var(--text-1))', borderRadius: '4px', border: '1px solid rgb(var(--border))', padding: '10px 12px', fontSize: '13px' }}
                       />
                     </div>
 
@@ -1311,8 +1311,8 @@ export default function TreasuryPage() {
                         width: '100%',
                         padding: '12px',
                         borderRadius: '4px',
-                        backgroundColor: depositBankId && depositAmount ? '#C0C0C0' : '#2D2D2D',
-                        color: depositBankId && depositAmount ? '#0A0A0A' : '#9A9A9A',
+                        backgroundColor: depositBankId && depositAmount ? 'rgb(var(--text-2))' : 'rgb(var(--border))',
+                        color: depositBankId && depositAmount ? 'rgb(var(--bg))' : 'rgb(var(--text-3))',
                         fontWeight: 600,
                         fontSize: '14px',
                         cursor: depositBankId && depositAmount ? 'pointer' : 'not-allowed',

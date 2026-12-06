@@ -71,3 +71,6 @@ html[data-skin='estia'] .pestanas [aria-current='page'], html[data-skin='estia']
 html[data-skin='estia'] main [style*='border-radius: 99'], html[data-skin='estia'] main [style*='border-radius: 999'] { box-shadow: inset 0 0 0 1px rgb(var(--veil) / .07); }
 
 @media (prefers-reduced-motion: reduce) { html[data-skin='estia'] * { transition: none !important; } }
+
+/* Voz sobria también en el POS (que no lleva barra lateral): sin versalitas con espaciado; el recibo impreso conserva las suyas. */
+html[data-skin='estia']:not([data-nav]) :is([style*="uppercase"], .uppercase):not(input):not(textarea):not(select):not(.hoja-impresion *) { text-transform: none !important; letter-spacing: normal !important; }
