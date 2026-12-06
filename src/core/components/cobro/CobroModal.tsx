@@ -32,6 +32,8 @@ export interface LineaResumen {
   etiqueta: string;
   valor: string;
   tono?: 'ok' | 'peligro' | 'tenue' | 'normal';
+  /** Se muestra grande (el cambio que hay que entregar). */
+  grande?: boolean;
 }
 
 interface Props {
@@ -239,7 +241,7 @@ export function CobroModal(p: Props) {
             <p className="text-4xl font-bold !text-ok" data-testid="cobro-total">{p.totalTexto}</p>
             <div className="mt-2 space-y-1 text-sm">
               {p.lineas.map((l) => (
-                <div key={l.etiqueta} className={TONO[l.tono ?? 'normal']}>{l.etiqueta}: {l.valor}</div>
+                <div key={l.etiqueta} className={l.grande ? TONO[l.tono ?? 'normal'] + ' text-2xl font-bold' : TONO[l.tono ?? 'normal']} data-testid={l.grande ? 'cobro-cambio' : undefined}>{l.etiqueta}: {l.valor}</div>
               ))}
             </div>
           </div>
