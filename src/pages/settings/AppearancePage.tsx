@@ -229,7 +229,7 @@ export default function AppearancePage() {
                 const activa = (FUENTES.find(x => x.nombre === form.fontFamily) ?? FUENTES[0]).nombre === f.nombre;
                 return (
                   <button key={f.nombre} type="button" role="radio" aria-checked={activa}
-                    onClick={() => setForm(x => ({ ...x, fontFamily: f.nombre }))}
+                    onClick={() => { setForm(x => ({ ...x, fontFamily: f.nombre })); document.documentElement.style.setProperty('--fuente', f.pila); document.body.style.fontFamily = f.pila; }}
                     style={{ textAlign: 'left', padding: '12px 14px', borderRadius: 12, cursor: 'pointer', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))', border: `1px solid rgb(var(${activa ? '--accent' : '--border'}))`, fontFamily: f.pila }}>
                     <div style={{ fontSize: 26, lineHeight: 1.1 }}>Aa</div>
                     <div style={{ fontSize: 13, marginTop: 6 }}>{f.nombre}{activa ? ' · en uso' : ''}</div>

@@ -68,7 +68,7 @@ export function SplashScreen({ onDone }: Props) {
   }, []);
 
   const opacity = phase === 'in' ? 0 : phase === 'out' ? 0 : 1;
-  const logoScale = phase === 'in' ? 0.8 : phase === 'out' ? 1.08 : 1;
+  const logoScale = 1; // sin escalado: animar el tamaño de un PNG lo desenfoca
   const transition = 'opacity 0.8s ease, transform 0.8s cubic-bezier(0.34,1.56,0.64,1)';
 
   return (
@@ -129,7 +129,7 @@ export function SplashScreen({ onDone }: Props) {
           alt="Logotipo de ESTIA Systems"
           width={1446}
           height={455}
-          style={{ display: 'block', width: LOGO_ANCHO, maxWidth: '86vw', height: 'auto', position: 'relative', zIndex: 1, animation: 'logo-float 4s ease-in-out infinite' }}
+          style={{ display: 'block', width: LOGO_ANCHO, maxWidth: '86vw', height: 'auto', position: 'relative', zIndex: 1, imageRendering: 'auto' }}
         />
 
         {/* Tipografía destacada */}

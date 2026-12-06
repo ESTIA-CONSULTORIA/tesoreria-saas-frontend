@@ -2141,7 +2141,7 @@ export default function POSPage() {
           </header>
 
           {showTema && <ModalTema onClose={() => setShowTema(false)} />}
-          {verTipoCambio && <TipoCambioModal info={tipoCambio.info} onCambio={tipoCambio.recargar} onClose={() => setVerTipoCambio(false)} />}
+          {verTipoCambio && <TipoCambioModal pidePin={!!tipoCambio.info.pideSupervisor || nipSessionActive} info={tipoCambio.info} onCambio={tipoCambio.recargar} onClose={() => setVerTipoCambio(false)} />}
           {verAgotados && (
             <AgotadosModal productos={products} agotados={agotados.lista} sucursalId={user?.branchId || branchId || ""} rol={user?.roleCode}
               onCambio={agotados.recargar} onClose={() => setVerAgotados(false)} />

@@ -557,9 +557,11 @@ function App() {
         path="/settings/login-config"
         element={
           <ProtectedRoute>
-            <ModuloRoute modulo="configuracion">
-              <LoginConfigPage />
-            </ModuloRoute>
+            <RoleRoute roles={['SOPORTE']}>
+              <ModuloRoute modulo="configuracion">
+                <LoginConfigPage />
+              </ModuloRoute>
+            </RoleRoute>
           </ProtectedRoute>
         }
       />
