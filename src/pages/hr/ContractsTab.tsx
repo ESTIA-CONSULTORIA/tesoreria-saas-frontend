@@ -211,10 +211,10 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
   };
 
   const s = {
-    card: { background: '#141820', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 10, padding: '12px 16px', marginBottom: 10 } as React.CSSProperties,
-    btn: { padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' } as React.CSSProperties,
-    btnPrimary: { padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 12, cursor: 'pointer' } as React.CSSProperties,
-    input: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 } as React.CSSProperties,
+    card: { background: 'rgb(var(--panel))', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 10, padding: '12px 16px', marginBottom: 10 } as React.CSSProperties,
+    btn: { padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 12, cursor: 'pointer' } as React.CSSProperties,
+    btnPrimary: { padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 12, cursor: 'pointer' } as React.CSSProperties,
+    input: { width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 } as React.CSSProperties,
     label: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 4, display: 'block' } as React.CSSProperties,
   };
 
@@ -234,7 +234,7 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {[{ key: 'contratos', label: 'Contratos' }, { key: 'plantillas', label: 'Plantillas' }].map(t => (
           <button key={t.key} onClick={() => setSubTab(t.key as any)}
-            style={{ ...s.btn, ...(subTab === t.key ? { borderColor: 'rgba(123,156,204,0.5)', background: 'rgba(123,156,204,0.15)', color: '#8fafd4' } : {}) }}>
+            style={{ ...s.btn, ...(subTab === t.key ? { borderColor: 'rgba(123,156,204,0.5)', background: 'rgba(123,156,204,0.15)', color: 'rgb(var(--accent))' } : {}) }}>
             {t.label}
           </button>
         ))}
@@ -278,13 +278,13 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
                 <tbody>
                   {contracts.map((c: any) => (
                     <tr key={c.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                      <td style={{ padding: '8px 10px', color: '#c8cdd8' }}>{new Date(c.createdAt).toLocaleDateString('es-MX')}</td>
+                      <td style={{ padding: '8px 10px', color: 'rgb(var(--text-soft))' }}>{new Date(c.createdAt).toLocaleDateString('es-MX')}</td>
                       <td style={{ padding: '8px 10px', color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>{c.signatureLevel}</td>
                       <td style={{ padding: '8px 10px' }}>
                         <span style={{
                           fontSize: 12, padding: '2px 8px', borderRadius: 99,
                           background: c.status === 'FIRMADO' ? 'rgba(74,222,128,0.15)' : 'rgba(255,255,255,0.07)',
-                          color: c.status === 'FIRMADO' ? '#4ade80' : 'rgba(255,255,255,0.5)',
+                          color: c.status === 'FIRMADO' ? 'rgb(var(--ok))' : 'rgba(255,255,255,0.5)',
                         }}>{c.status}</span>
                       </td>
                       <td style={{ padding: '8px 10px' }}>
@@ -348,7 +348,7 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
               {templates.map((t: any) => (
                 <div key={t.id} style={{ display: 'flex', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 13, color: '#c8cdd8' }}>{t.name}</div>
+                    <div style={{ fontSize: 13, color: 'rgb(var(--text-soft))' }}>{t.name}</div>
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>
                       {t.fileType} · {t.detectedFields?.length || 0} campos · {t.isGlobal ? 'ESTIA' : 'Empresa'}
                     </div>
@@ -369,8 +369,8 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
       {/* MODAL: Generar contrato */}
       {showGenerateModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 460 }}>
-            <div style={{ fontSize: 15, fontWeight: 500, color: '#c8cdd8', marginBottom: 20 }}>
+          <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 460 }}>
+            <div style={{ fontSize: 15, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 20 }}>
               Generar contrato — {selectedEmp?.nombre} {selectedEmp?.apellidos}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -388,10 +388,10 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
                     style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8, cursor: 'pointer', marginBottom: 4,
                       background: signLevel === l.value ? 'rgba(123,156,204,0.12)' : 'rgba(255,255,255,0.03)',
                       border: `1px solid ${signLevel === l.value ? 'rgba(123,156,204,0.4)' : 'rgba(255,255,255,0.08)'}` }}>
-                    <div style={{ width: 14, height: 14, borderRadius: '50%', border: `2px solid ${signLevel === l.value ? '#8fafd4' : 'rgba(255,255,255,0.3)'}`,
-                      background: signLevel === l.value ? '#8fafd4' : 'transparent' }} />
+                    <div style={{ width: 14, height: 14, borderRadius: '50%', border: `2px solid ${signLevel === l.value ? 'rgb(var(--accent))' : 'rgba(255,255,255,0.3)'}`,
+                      background: signLevel === l.value ? 'rgb(var(--accent))' : 'transparent' }} />
                     <div>
-                      <div style={{ fontSize: 12, color: '#c8cdd8' }}>{l.label}</div>
+                      <div style={{ fontSize: 12, color: 'rgb(var(--text-soft))' }}>{l.label}</div>
                       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)' }}>{l.desc}</div>
                     </div>
                   </div>
@@ -412,14 +412,14 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
       {/* MODAL: Flujo de firma */}
       {showSignModal && currentContract && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 500, maxHeight: '90vh', overflowY: 'auto' }}>
+          <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 500, maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', gap: 4, marginBottom: 20 }}>
               {signSteps.map((step, i) => (
                 <div key={step.key} style={{ flex: 1, height: 3, borderRadius: 99,
-                  background: i <= signStep ? '#8fafd4' : 'rgba(255,255,255,0.1)' }} />
+                  background: i <= signStep ? 'rgb(var(--accent))' : 'rgba(255,255,255,0.1)' }} />
               ))}
             </div>
-            <div style={{ fontSize: 14, fontWeight: 500, color: '#c8cdd8', marginBottom: 16 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 16 }}>
               {signSteps[signStep]?.label}
             </div>
 
@@ -474,7 +474,7 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
                   onTouchStart={startDraw} onTouchMove={draw} onTouchEnd={stopDraw} />
                 <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
                   <button onClick={clearCanvas} style={{ ...s.btn, fontSize: 12 }}>Limpiar</button>
-                  {signData.lat && <span style={{ fontSize: 12, color: '#4ade80', padding: '6px 0' }}>✓ GPS capturado</span>}
+                  {signData.lat && <span style={{ fontSize: 12, color: 'rgb(var(--ok))', padding: '6px 0' }}>✓ GPS capturado</span>}
                 </div>
               </div>
             )}
@@ -503,8 +503,8 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
       {/* MODAL: Subir plantilla */}
       {showUploadModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 420 }}>
-            <div style={{ fontSize: 15, fontWeight: 500, color: '#c8cdd8', marginBottom: 20 }}>Subir plantilla de contrato</div>
+          <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 420 }}>
+            <div style={{ fontSize: 15, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 20 }}>Subir plantilla de contrato</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div>
                 <label style={s.label}>Nombre de la plantilla</label>
@@ -528,7 +528,7 @@ export function ContractsTab({ employees, tenantId, companyId }: Props) {
               <div>
                 <label style={s.label}>Archivo (.docx o .pdf)</label>
                 <input type="file" accept=".docx,.pdf" onChange={handleFileUpload} style={s.input} />
-                {uploadForm.fileBase64 && <div style={{ fontSize: 12, color: '#4ade80', marginTop: 4 }}>✓ Archivo cargado ({uploadForm.fileType})</div>}
+                {uploadForm.fileBase64 && <div style={{ fontSize: 12, color: 'rgb(var(--ok))', marginTop: 4 }}>✓ Archivo cargado ({uploadForm.fileType})</div>}
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>

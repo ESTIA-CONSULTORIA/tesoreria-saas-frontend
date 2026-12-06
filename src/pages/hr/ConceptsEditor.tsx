@@ -47,7 +47,7 @@ export function ConceptsEditor({ entry, catalog, onSave, onClose }: Props) {
 
   const inputStyle: React.CSSProperties = {
     padding: '6px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)',
-    background: '#0f1117', color: '#c8cdd8', fontSize: 12, width: '100%',
+    background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 12, width: '100%',
   };
 
   const perceptions = concepts.filter(c => c.type === 'P');
@@ -97,7 +97,7 @@ export function ConceptsEditor({ entry, catalog, onSave, onClose }: Props) {
       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.4)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Percepciones</div>
       {perceptions.map(c => renderRow(c, concepts.indexOf(c)))}
       <button onClick={() => addConcept('P')}
-        style={{ fontSize: 12, color: '#8fafd4', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 0', marginBottom: 12 }}>
+        style={{ fontSize: 12, color: 'rgb(var(--accent))', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 0', marginBottom: 12 }}>
         + Agregar percepción
       </button>
 
@@ -113,25 +113,25 @@ export function ConceptsEditor({ entry, catalog, onSave, onClose }: Props) {
       <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', paddingTop: 12, marginBottom: 16 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
           <span style={{ color: 'rgba(255,255,255,0.4)' }}>Total percepciones</span>
-          <span style={{ color: '#4ade80' }}>${totalP.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
+          <span style={{ color: 'rgb(var(--ok))' }}>${totalP.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 8 }}>
           <span style={{ color: 'rgba(255,255,255,0.4)' }}>Total deducciones</span>
           <span style={{ color: 'rgba(252,165,165,0.8)' }}>-${totalD.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15, fontWeight: 500 }}>
-          <span style={{ color: '#c8cdd8' }}>Neto a pagar</span>
-          <span style={{ color: '#4ade80' }}>${net.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
+          <span style={{ color: 'rgb(var(--text-soft))' }}>Neto a pagar</span>
+          <span style={{ color: 'rgb(var(--ok))' }}>${net.toLocaleString('es-MX', { minimumFractionDigits: 2 })}</span>
         </div>
       </div>
 
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={onClose}
-          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 13, cursor: 'pointer' }}>
+          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 13, cursor: 'pointer' }}>
           Cancelar
         </button>
         <button onClick={handleSave} disabled={saving}
-          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer' }}>
+          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer' }}>
           {saving ? 'Guardando...' : 'Guardar conceptos'}
         </button>
       </div>

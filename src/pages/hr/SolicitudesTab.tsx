@@ -16,14 +16,14 @@ interface Respuesta {
 
 const VACIA: Respuesta = { vacaciones: [], permisos: [], totalVacaciones: 0, totalPermisos: 0, total: 0 };
 
-const card: React.CSSProperties = { padding: 14, borderRadius: 10, background: '#141820', border: '1px solid rgba(255,255,255,0.07)' };
+const card: React.CSSProperties = { padding: 14, borderRadius: 10, background: 'rgb(var(--panel))', border: '1px solid rgba(255,255,255,0.07)' };
 const tenue: React.CSSProperties = { fontSize: 12, color: 'rgba(255,255,255,0.62)', margin: 0 };
-const campo: React.CSSProperties = { padding: '5px 8px', fontSize: 12, borderRadius: 6, background: '#0f131a', border: '1px solid rgba(255,255,255,0.12)', color: '#c8cdd8' };
+const campo: React.CSSProperties = { padding: '5px 8px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--bg))', border: '1px solid rgba(255,255,255,0.12)', color: 'rgb(var(--text-soft))' };
 const btn = (verde: boolean): React.CSSProperties => ({
   padding: '4px 12px', fontSize: 12, borderRadius: 5, cursor: 'pointer',
   background: verde ? 'rgba(74,222,128,0.08)' : 'rgba(239,68,68,0.08)',
   border: `1px solid ${verde ? 'rgba(74,222,128,0.2)' : 'rgba(239,68,68,0.2)'}`,
-  color: verde ? '#4ade80' : 'rgba(252,165,165,0.8)',
+  color: verde ? 'rgb(var(--ok))' : 'rgba(252,165,165,0.8)',
 });
 
 export function SolicitudesTab({ headers, employees, onTotalPendientes }: {
@@ -105,7 +105,7 @@ export function SolicitudesTab({ headers, employees, onTotalPendientes }: {
 
   return (
     <div>
-      <h2 style={{ fontSize: 14, fontWeight: 500, marginBottom: 12, color: '#c8cdd8' }}>Solicitudes</h2>
+      <h2 style={{ fontSize: 14, fontWeight: 500, marginBottom: 12, color: 'rgb(var(--text-soft))' }}>Solicitudes</h2>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14, alignItems: 'center' }}>
         <select aria-label="Estado" value={filtros.estado} onChange={(e) => cambiar({ estado: e.target.value as FiltrosUI['estado'] })} style={campo}>
@@ -149,7 +149,7 @@ export function SolicitudesTab({ headers, employees, onTotalPendientes }: {
                   style={{ all: 'unset', cursor: 'pointer', display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center' }}
                 >
                   <span>
-                    <span style={{ fontSize: 13, fontWeight: 500, color: '#c8cdd8' }}>{g.nombre}</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: 'rgb(var(--text-soft))' }}>{g.nombre}</span>
                     {g.puesto && <span style={{ ...tenue, marginLeft: 8 }}>{g.puesto}</span>}
                   </span>
                   <span style={tenue}>

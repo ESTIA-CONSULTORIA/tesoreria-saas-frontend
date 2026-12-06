@@ -656,7 +656,7 @@ export default function CostsPage() {
   return (
     <MainLayout>
       {!activeCompany ? (
-        <div style={{ padding: '24px', backgroundColor: '#161616', border: '1px solid #2D2D2D', borderRadius: '8px', color: '#D9A441', textAlign: 'center' }}>
+        <div style={{ padding: '24px', backgroundColor: 'rgb(var(--surface-1))', border: '1px solid rgb(var(--border))', borderRadius: '8px', color: 'rgb(var(--warn))', textAlign: 'center' }}>
           Selecciona una empresa para ver los datos
         </div>
       ) : (
@@ -1821,13 +1821,13 @@ export default function CostsPage() {
                   <div className="flex gap-2">
                     <input
                       type="color"
-                      defaultValue={selectedFamilia?.color || '#64748B'}
+                      defaultValue={selectedFamilia?.color || 'rgb(var(--text-3))'}
                       id="familia-color"
                       className="w-12 h-10 rounded border border-slate-700 bg-slate-800"
                     />
                     <input
                       type="text"
-                      defaultValue={selectedFamilia?.color || '#64748B'}
+                      defaultValue={selectedFamilia?.color || 'rgb(var(--text-3))'}
                       id="familia-color-text"
                       className="flex-1 rounded-lg border border-slate-700 bg-slate-800 p-2 text-white outline-none focus:border-blue-500"
                     />

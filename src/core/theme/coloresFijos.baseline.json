@@ -120,7 +120,7 @@
   "nombrados": 0
  },
  "pages/costs/CostsPage.tsx": {
-  "hex": 5,
+  "hex": 0,
   "rgb": 0,
   "tw": 527,
   "nombrados": 0
@@ -252,37 +252,37 @@
   "nombrados": 0
  },
  "pages/hr/ConceptsEditor.tsx": {
-  "hex": 8,
+  "hex": 0,
   "rgb": 14,
   "tw": 0,
   "nombrados": 0
  },
  "pages/hr/ContractsTab.tsx": {
-  "hex": 23,
+  "hex": 2,
   "rgb": 42,
   "tw": 0,
   "nombrados": 0
  },
  "pages/hr/HRPage.tsx": {
-  "hex": 175,
+  "hex": 0,
   "rgb": 283,
   "tw": 45,
   "nombrados": 0
  },
  "pages/hr/IncidenceInput.tsx": {
-  "hex": 13,
+  "hex": 0,
   "rgb": 13,
   "tw": 0,
   "nombrados": 0
  },
  "pages/hr/PayrollPrint.tsx": {
-  "hex": 11,
+  "hex": 7,
   "rgb": 2,
   "tw": 0,
   "nombrados": 0
  },
  "pages/hr/SolicitudesTab.tsx": {
-  "hex": 6,
+  "hex": 0,
   "rgb": 11,
   "tw": 0,
   "nombrados": 0
@@ -390,7 +390,7 @@
   "nombrados": 0
  },
  "pages/reports/ReportsPage.tsx": {
-  "hex": 37,
+  "hex": 0,
   "rgb": 0,
   "tw": 121,
   "nombrados": 0

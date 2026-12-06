@@ -16,9 +16,9 @@ const INCIDENCE_KEYS = [
 ];
 
 const KEY_COLORS: Record<string, string> = {
-  A: '#4ade80', F: 'rgba(252,165,165,0.9)', PG: '#60a5fa', PS: '#f59e0b',
-  VG: '#a78bfa', IC: '#f97316', IS: '#fb923c', SU: 'rgba(252,165,165,0.6)',
-  DF: '#94a3b8', DFT: '#4ade80', TE: '#34d399', '7': '#c084fc',
+  A: 'rgb(var(--ok))', F: 'rgba(252,165,165,0.9)', PG: 'rgb(var(--link))', PS: 'rgb(var(--warn))',
+  VG: 'rgb(var(--viz-2))', IC: 'rgb(var(--warn))', IS: 'rgb(var(--warn))', SU: 'rgba(252,165,165,0.6)',
+  DF: 'rgb(var(--text-2))', DFT: 'rgb(var(--ok))', TE: 'rgb(var(--ok))', '7': 'rgb(var(--viz-2))',
 };
 
 interface Props {
@@ -96,7 +96,7 @@ export function IncidenceInput({ value, locked, isWeekend, onChange }: Props) {
           width: '100%', padding: '3px 4px', borderRadius: 6, fontSize: 12,
           textAlign: 'center', fontWeight: 600, textTransform: 'uppercase',
           border: `1px solid ${value ? `${color}44` : 'rgba(255,255,255,0.08)'}`,
-          background: value ? `${color}18` : (isWeekend ? 'rgba(255,255,255,0.02)' : '#141820'),
+          background: value ? `${color}18` : (isWeekend ? 'rgba(255,255,255,0.02)' : 'rgb(var(--panel))'),
           color: value ? color : 'rgba(255,255,255,0.25)',
           outline: 'none', cursor: locked ? 'default' : 'text',
         }}
@@ -104,7 +104,7 @@ export function IncidenceInput({ value, locked, isWeekend, onChange }: Props) {
       {open && filtered.length > 0 && (
         <div style={{
           position: 'absolute', top: '110%', left: '50%', transform: 'translateX(-50%)',
-          background: '#1a2035', border: '1px solid rgba(255,255,255,0.12)',
+          background: 'rgb(var(--surface-2))', border: '1px solid rgba(255,255,255,0.12)',
           borderRadius: 8, zIndex: 100, minWidth: 180, boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
           overflow: 'hidden',
         }}>
@@ -116,7 +116,7 @@ export function IncidenceInput({ value, locked, isWeekend, onChange }: Props) {
                 padding: '7px 12px', cursor: 'pointer', fontSize: 12,
                 display: 'flex', alignItems: 'center', gap: 8,
                 borderBottom: '1px solid rgba(255,255,255,0.05)',
-                color: '#c8cdd8',
+                color: 'rgb(var(--text-soft))',
               }}
               onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.06)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}

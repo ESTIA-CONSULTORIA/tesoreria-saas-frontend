@@ -11,7 +11,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart,
 import { useCompanyStore } from "../../core/store/useCompanyStore";
 
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+const COLORS = ['rgb(var(--accent-alt))', 'rgb(var(--ok))', 'rgb(var(--warn))', 'rgb(var(--danger))', 'rgb(var(--viz-2))', 'rgb(var(--viz-4))'];
 
 export default function ReportsPage() {
   const { activeCompany } = useCompanyStore();
@@ -230,14 +230,14 @@ export default function ReportsPage() {
                   {cashFlow?.weekly && cashFlow.weekly.length > 0 && (
                     <ResponsiveContainer width="100%" height={300}>
                       <LineChart data={cashFlow.weekly}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis dataKey="week" stroke="#94a3b8" />
-                        <YAxis stroke="#94a3b8" />
-                        <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155' }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--surface-3))" />
+                        <XAxis dataKey="week" stroke="rgb(var(--text-2))" />
+                        <YAxis stroke="rgb(var(--text-2))" />
+                        <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--surface-2))', border: '1px solid rgb(var(--surface-3))' }} />
                         <Legend />
-                        <Line type="monotone" dataKey="income" stroke="#10b981" name="Ingresos" strokeWidth={2} />
-                        <Line type="monotone" dataKey="expense" stroke="#ef4444" name="Egresos" strokeWidth={2} />
-                        <Line type="monotone" dataKey="net" stroke="#3b82f6" name="Neto" strokeWidth={2} />
+                        <Line type="monotone" dataKey="income" stroke="rgb(var(--ok))" name="Ingresos" strokeWidth={2} />
+                        <Line type="monotone" dataKey="expense" stroke="rgb(var(--danger))" name="Egresos" strokeWidth={2} />
+                        <Line type="monotone" dataKey="net" stroke="rgb(var(--accent-alt))" name="Neto" strokeWidth={2} />
                       </LineChart>
                     </ResponsiveContainer>
                   )}
@@ -253,12 +253,12 @@ export default function ReportsPage() {
                   {categorySummary.length > 0 ? (
                     <ResponsiveContainer width="100%" height={300}>
                       <BarChart data={categorySummary}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis dataKey="category" stroke="#94a3b8" />
-                        <YAxis stroke="#94a3b8" />
-                        <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155' }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--surface-3))" />
+                        <XAxis dataKey="category" stroke="rgb(var(--text-2))" />
+                        <YAxis stroke="rgb(var(--text-2))" />
+                        <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--surface-2))', border: '1px solid rgb(var(--surface-3))' }} />
                         <Legend />
-                        <Bar dataKey="total" fill="#3b82f6" name="Total" />
+                        <Bar dataKey="total" fill="rgb(var(--accent-alt))" name="Total" />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
@@ -412,14 +412,14 @@ export default function ReportsPage() {
                 {cashFlow?.weekly && cashFlow.weekly.length > 0 ? (
                   <ResponsiveContainer width="100%" height={400}>
                     <LineChart data={cashFlow.weekly}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                      <XAxis dataKey="week" stroke="#94a3b8" />
-                      <YAxis stroke="#94a3b8" />
-                      <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--surface-3))" />
+                      <XAxis dataKey="week" stroke="rgb(var(--text-2))" />
+                      <YAxis stroke="rgb(var(--text-2))" />
+                      <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--surface-2))', border: '1px solid rgb(var(--surface-3))' }} />
                       <Legend />
-                      <Line type="monotone" dataKey="income" stroke="#10b981" name="Ingresos" strokeWidth={2} dot={{ fill: '#10b981' }} />
-                      <Line type="monotone" dataKey="expense" stroke="#ef4444" name="Egresos" strokeWidth={2} dot={{ fill: '#ef4444' }} />
-                      <Line type="monotone" dataKey="net" stroke="#3b82f6" name="Saldo Neto" strokeWidth={3} dot={{ fill: '#3b82f6', r: 4 }} />
+                      <Line type="monotone" dataKey="income" stroke="rgb(var(--ok))" name="Ingresos" strokeWidth={2} dot={{ fill: 'rgb(var(--ok))' }} />
+                      <Line type="monotone" dataKey="expense" stroke="rgb(var(--danger))" name="Egresos" strokeWidth={2} dot={{ fill: 'rgb(var(--danger))' }} />
+                      <Line type="monotone" dataKey="net" stroke="rgb(var(--accent-alt))" name="Saldo Neto" strokeWidth={3} dot={{ fill: 'rgb(var(--accent-alt))', r: 4 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
@@ -443,12 +443,12 @@ export default function ReportsPage() {
                     <div className="mb-6">
                       <ResponsiveContainer width="100%" height={300}>
                         <BarChart data={balances}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                          <XAxis dataKey="accountName" stroke="#94a3b8" />
-                          <YAxis stroke="#94a3b8" />
-                          <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155' }} />
+                          <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--surface-3))" />
+                          <XAxis dataKey="accountName" stroke="rgb(var(--text-2))" />
+                          <YAxis stroke="rgb(var(--text-2))" />
+                          <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--surface-2))', border: '1px solid rgb(var(--surface-3))' }} />
                           <Legend />
-                          <Bar dataKey="balance" fill="#3b82f6" name="Saldo" />
+                          <Bar dataKey="balance" fill="rgb(var(--accent-alt))" name="Saldo" />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
