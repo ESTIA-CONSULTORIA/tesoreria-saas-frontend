@@ -8,6 +8,8 @@
 @import './core/theme/isotipo.css';
 /* Marco nuevo (barra lateral) y piezas base */
 @import './core/layout/diseno.css';
+/* Acabado premium de la skin ESTIA (textura, volumen en botones, ventanas y listas) */
+@import './core/layout/premium.css';
 
 @tailwind base;
 @tailwind components;
@@ -198,8 +200,6 @@ th {
   background-color: rgb(var(--field)) !important;
   color: rgb(var(--text-3)) !important;
   font-size: 12px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
 }
 tr:hover td { background-color: rgb(var(--field)) !important; }
 td { border-color: rgb(var(--border)) !important; }

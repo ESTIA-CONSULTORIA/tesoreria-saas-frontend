@@ -52,12 +52,13 @@ export function VistaPreviaTema({ skin }: { skin: SkinId }) {
 }
 
 export function SelectorTemas({ valor, onCambio, ofrecidas }: { valor: string; onCambio: (skin: SkinId) => void; ofrecidas: SkinId[] }) {
-  const familia = familiaDe(valor);
-  const modo = modoDe(valor);
   const hay = (s: string) => ofrecidas.includes(s as SkinId);
+  const deFamilia = new Set(FAMILIAS.flatMap((f) => [f.oscuro, f.claro]));
+  const enFamilia = deFamilia.has(valor);
+  const familia = enFamilia ? familiaDe(valor) : null;
+  const modo = modoDe(valor);
   const familiasVisibles = FAMILIAS.filter((f) => hay(f.oscuro) || hay(f.claro));
   const hayClaros = FAMILIAS.some((f) => hay(f.claro));
-  const deFamilia = new Set(FAMILIAS.flatMap((f) => [f.oscuro, f.claro]));
   const otras = ofrecidas.filter((t) => !deFamilia.has(t)); // Oscuro (azul noche), Alto contraste, Isotipo
   // El modo que se pide puede no estar disponible para este rol: se queda en el que sí.
   const elegir = (id: FamiliaId, m: 'oscuro' | 'claro') => {
@@ -80,8 +81,21 @@ export function SelectorTemas({ valor, onCambio, ofrecidas }: { valor: string; o
             </button>
           );
         })}
+        {otras.map((t) => {
+          const muestra = SKINS[t].tokens;
+          const activa = valor === t;
+          return (
+            <button key={t} type="button" role="radio" aria-checked={activa} onClick={() => onCambio(t)} title={SKINS[t].descripcion}
+              style={{ textAlign: 'left', padding: 8, borderRadius: 8, cursor: 'pointer', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))', border: activa ? '2px solid rgb(var(--focus))' : '1px solid rgb(var(--border-field))' }}>
+              <span aria-hidden="true" style={{ display: 'flex', height: 14, borderRadius: 4, overflow: 'hidden', marginBottom: 6, border: '1px solid rgb(var(--border-field))' }}>
+                {[muestra.bg, muestra.surface2, muestra.accent, muestra.btn, muestra.text1].map((c, i) => <span key={i} style={{ flex: 1, background: c }} />)}
+              </span>
+              <span style={{ fontSize: 12, fontWeight: activa ? 600 : 500 }}>{SKINS[t].nombre}</span>
+            </button>
+          );
+        })}
       </div>
-      <div role="radiogroup" aria-label="Modo del tema" style={{ display: 'inline-flex', gap: 0, marginTop: 8, border: '1px solid rgb(var(--border-field))', borderRadius: 8, overflow: 'hidden' }}>
+      {familia && <div role="radiogroup" aria-label="Modo del tema" style={{ display: 'inline-flex', gap: 0, marginTop: 8, border: '1px solid rgb(var(--border-field))', borderRadius: 8, overflow: 'hidden' }}>
         {(['oscuro', 'claro'] as const).map((m) => {
           const f = FAMILIAS.find((x) => x.id === familia)!;
           const disponible = hay(f[m]);
@@ -94,15 +108,8 @@ export function SelectorTemas({ valor, onCambio, ofrecidas }: { valor: string; o
             </button>
           );
         })}
-      </div>
-      {otras.length > 0 && (
-        <select aria-label="Otros temas" value={otras.includes(valor as SkinId) ? valor : ''} onChange={(e) => e.target.value && onCambio(e.target.value as SkinId)}
-          style={{ marginLeft: 10, padding: '5px 8px', fontSize: 12, borderRadius: 8, border: '1px solid rgb(var(--border-field))', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))' }}>
-          <option value="">Otros temas…</option>
-          {otras.map((t) => <option key={t} value={t}>{SKINS[t].nombre}</option>)}
-        </select>
-      )}
-      {!hayClaros && <span style={{ marginLeft: 10, fontSize: 11, color: 'rgb(var(--text-3))' }}>Los modos claros llegan cuando todas las pantallas estén listas.</span>}
+      </div>}
+      {familia && !hayClaros && <span style={{ marginLeft: 10, fontSize: 11, color: 'rgb(var(--text-3))' }}>Los modos claros llegan cuando todas las pantallas estén listas.</span>}
       <div style={{ marginTop: 10 }}>
         <VistaPreviaTema skin={valor as SkinId} />
       </div>

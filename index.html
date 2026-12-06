@@ -12,8 +12,9 @@
       // que src/core/theme/aplicarSkin.ts; 'claro', 'contraste' e 'isotipo' (en preparación) solo para los roles ADMIN y SOPORTE de la sesión guardada.
       (function () {
         try {
-          var ok = ['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro'];
-          var prep = ['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro'];
+          var ok = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', 'oceano-oscuro', 'pizarra-oscuro', 'arena-oscuro', 'pino-oscuro', 'ciruela-oscuro'];
+          var premium = ['estia', 'grafito', 'bosque', 'borgona', 'espresso'];
+          var prep = ['claro', 'contraste', 'isotipo', 'oceano-claro', 'pizarra-claro', 'arena-claro', 'pino-claro', 'ciruela-claro'];
           var rol = null;
           try { rol = (JSON.parse(localStorage.getItem('user') || 'null') || {}).roleCode; } catch (e) {}
           if (rol === 'ADMIN' || rol === 'SOPORTE') ok = ok.concat(prep);
@@ -24,8 +25,9 @@
             if (ok.indexOf(s) >= 0) { skin = s; break; }
           }
           document.documentElement.setAttribute('data-skin', skin);
+          if (premium.indexOf(skin) >= 0) document.documentElement.setAttribute('data-acabado', 'premium');
           if (localStorage.getItem('ui_pos_hex') === '1') document.documentElement.setAttribute('data-pos-hex', '1');
-        } catch (e) { document.documentElement.setAttribute('data-skin', 'estia'); }
+        } catch (e) { document.documentElement.setAttribute('data-skin', 'estia'); document.documentElement.setAttribute('data-acabado', 'premium'); }
       })();
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">

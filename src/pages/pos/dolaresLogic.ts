@@ -1,5 +1,5 @@
 // Cobro en dólares (lógica pura, con spec). El servidor recalcula todo; aquí solo se muestra lo que va a pasar.
-export interface TipoCambioInfo { activo: boolean; vigente: number | null; ultimo: number | null; fecha: string | null; puedeCapturar: boolean }
+export interface TipoCambioInfo { activo: boolean; vigente: number | null; ultimo: number | null; fecha: string | null; puedeCapturar: boolean; pideSupervisor?: boolean }
 export const SIN_DOLARES: TipoCambioInfo = { activo: false, vigente: null, ultimo: null, fecha: null, puedeCapturar: false };
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

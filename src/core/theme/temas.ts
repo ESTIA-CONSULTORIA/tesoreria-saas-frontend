@@ -6,7 +6,7 @@
 import { aHex, aRgb, colorSobre, razon } from './contraste.ts';
 import type { Tokens } from './skins.ts';
 
-export type FamiliaId = 'estia' | 'oceano' | 'grafito' | 'arena' | 'bosque' | 'ciruela';
+export type FamiliaId = 'estia' | 'oceano' | 'pizarra' | 'arena' | 'pino' | 'ciruela';
 export type ModoTema = 'oscuro' | 'claro';
 export type TemaNuevoId = `${Exclude<FamiliaId, 'estia'>}-${ModoTema}`;
 
@@ -17,11 +17,11 @@ interface Familia { id: Exclude<FamiliaId, 'estia'>; nombre: string; descripcion
 export const FAMILIAS_NUEVAS: Familia[] = [
   { id: 'oceano', nombre: 'Océano', descripcion: 'Azules marinos con acento turquesa.',
     oscuro: { bg: '#071A24', tono: '#7FC4DC', acento: '#38BDF8', boton: '#0E6A8A' }, claro: { bg: '#EAF4F8', tono: '#0B3C52', acento: '#0369A1', boton: '#0369A1' } },
-  { id: 'grafito', nombre: 'Grafito', descripcion: 'Gris azulado con acento violeta suave.',
+  { id: 'pizarra', nombre: 'Pizarra', descripcion: 'Gris azulado con acento violeta suave.',
     oscuro: { bg: '#12141A', tono: '#9AA6BD', acento: '#A5B4FC', boton: '#4F46E5' }, claro: { bg: '#F1F2F5', tono: '#262B36', acento: '#4338CA', boton: '#4338CA' } },
   { id: 'arena', nombre: 'Arena cálida', descripcion: 'Tierras y cobre, cálida y tranquila.',
     oscuro: { bg: '#1A1510', tono: '#D9B88F', acento: '#E0A458', boton: '#9A5B1E' }, claro: { bg: '#F7F1E7', tono: '#4A3520', acento: '#9A4F0B', boton: '#9A4F0B' } },
-  { id: 'bosque', nombre: 'Bosque sobrio', descripcion: 'Verdes profundos, sobria.',
+  { id: 'pino', nombre: 'Pino sobrio', descripcion: 'Verdes profundos, sobria.',
     oscuro: { bg: '#0E1712', tono: '#9CC4A8', acento: '#6FCF97', boton: '#2F7A52' }, claro: { bg: '#EDF3EE', tono: '#1E3B2A', acento: '#1F6B43', boton: '#1F6B43' } },
   { id: 'ciruela', nombre: 'Ciruela', descripcion: 'Vino y ciruela con acento rosa.',
     oscuro: { bg: '#1A0F18', tono: '#C9A0BE', acento: '#F0A3C4', boton: '#8A2D63' }, claro: { bg: '#F7EEF3', tono: '#4A1D3C', acento: '#8A2D63', boton: '#8A2D63' } },

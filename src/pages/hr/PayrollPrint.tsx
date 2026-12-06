@@ -27,10 +27,10 @@ export function PayrollPrint({ run, employees, company, branch }: Props) {
     .company-name { font-size: 16px; font-weight: bold; }
     .periodo { font-size: 12px; margin-top: 4px; }
     .recibo { border: 1px solid #999; margin-bottom: 16px; page-break-inside: avoid; }
-    .recibo-header { background: #f0f0f0; padding: 8px 12px; display: flex; justify-content: space-between; }
+    .recibo-header { background: rgb(var(--text-1)); padding: 8px 12px; display: flex; justify-content: space-between; }
     .recibo-body { padding: 8px 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    th { background: #f0f0f0; padding: 4px 8px; text-align: left; font-size: 12px; border: 1px solid #ccc; }
+    th { background: rgb(var(--text-1)); padding: 4px 8px; text-align: left; font-size: 12px; border: 1px solid #ccc; }
     td { padding: 4px 8px; border: 1px solid #ccc; font-size: 12px; }
     .amount { text-align: right; }
     .neto { font-weight: bold; font-size: 13px; }
@@ -58,7 +58,7 @@ export function PayrollPrint({ run, employees, company, branch }: Props) {
     <div>
       <button
         onClick={handlePrint}
-        style={{ marginBottom: 16, padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer' }}
+        style={{ marginBottom: 16, padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer' }}
       >Imprimir lista de raya completa</button>
 
       <div ref={printRef}>
@@ -105,7 +105,7 @@ export function PayrollPrint({ run, employees, company, branch }: Props) {
                         <td className="amount">{deductions[i] ? `-$${Number(deductions[i].amount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}` : ''}</td>
                       </tr>
                     ))}
-                    <tr style={{ fontWeight: 'bold', background: '#f9f9f9' }}>
+                    <tr style={{ fontWeight: 'bold', background: 'rgb(var(--text-1))' }}>
                       <td>Total percepciones</td>
                       <td className="amount">${Number(entry.totalPerceptions).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                       <td>Total deducciones</td>

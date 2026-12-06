@@ -8,6 +8,7 @@ import { api } from "../api/api";
 import { itemsConfiguracion, PATH_DATOS_FISCALES, rutaConfiguracion, SUBNAV_CONFIGURACION, veConfiguracion } from "./navConfiguracion";
 import { repartirNav } from "./navOverflow";
 import SelectorNegocio from "./SelectorNegocio";
+import SelectorSkin from "./SelectorSkin";
 import EtiquetaCampo from "./EtiquetaCampo";
 import { agruparEmpresas, type NegocioLista } from "./empresasPorNegocio";
 import { etiquetaContexto } from "./etiquetaContexto";
@@ -610,6 +611,7 @@ export default function TopBar() {
           <>
             <span className="cabecera-titulo">{tituloPantalla}</span>
             <div className="cabecera-acciones" ref={(el) => { if (useMarco.getState().acciones !== el) useMarco.setState({ acciones: el }); }} />
+            <SelectorSkin />
             {!esCajero && (
               <button type="button" className="cabecera-buscar" onClick={() => window.dispatchEvent(new Event('estia:buscar'))}>
                 <span>Buscar</span><span className="largo">pantalla o dato</span><kbd>Ctrl K</kbd>

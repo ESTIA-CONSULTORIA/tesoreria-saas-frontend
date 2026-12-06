@@ -5,8 +5,8 @@ import { useAuthStore } from "../../core/store/useAuthStore";
 import { limpiarSesionNip, marcarSesionNip } from "../../core/api/sesionNip";
 import { useLoginConfigStore } from "../../core/store/useLoginConfigStore";
 import { useBrandingStore } from "../../core/store/useBrandingStore";
-import { LogoNegocio } from "../../core/branding/LogoNegocio";
-import { useLogoNegocio } from "../../core/branding/useLogos";
+import MotivoTemporada from "./MotivoTemporada";
+import { motivoElegido } from "./temporada";
 import "./login.css";
 
 // Colores de apoyo del login (siempre oscuro): contraste ≥ 4.5:1 sobre el fondo.
@@ -67,9 +67,10 @@ export default function LoginPage() {
   );
   const [posTenantName, setPosTenantName] = useState('');
   // Logo del cliente en la entrada: solo el del negocio del enlace (?tenant=) o, en Punto de Venta sin enlace, el recordado en este equipo.
-  const [negocioDelEnlace, setNegocioDelEnlace] = useState('');
-  const negocioConMarca = searchParams.get('tenant') ? negocioDelEnlace : mode === 'pos' ? posTenantId : '';
-  const conLogoCliente = !!useLogoNegocio(negocioConMarca)?.logo;
+  const [, setNegocioDelEnlace] = useState('');
+  // El acceso es de ESTIA: solo lleva los logos del ecosistema, nunca el logo del cliente.
+  const conLogoCliente = false;
+  const motivo = motivoElegido(new Date(), window.location.search);
 
   // Selector de empresa manual — solo entra en juego cuando ni la URL (?tenant=) ni
   // localStorage resolvieron un tenant (dispositivo nuevo, sin bookmark provisionado).
@@ -155,18 +156,6 @@ export default function LoginPage() {
     }
   }, [loadConfig]);
 
-  useEffect(() => {
-    if (config.customCSS) {
-      const style = document.createElement('style');
-      style.id = 'white-label-css';
-      style.innerHTML = config.customCSS;
-      document.head.appendChild(style);
-      return () => {
-        const el = document.getElementById('white-label-css');
-        if (el) el.remove();
-      };
-    }
-  }, [config.customCSS]);
 
   async function handleMainLogin() {
     try {
@@ -320,6 +309,7 @@ export default function LoginPage() {
       display: 'flex', height: '100vh', overflow: 'hidden',
       background: '#030712',
     }}>
+      {motivo && <MotivoTemporada motivo={motivo} />}
 
       {/* ══════════ PANEL IZQUIERDO 55% ══════════ */}
       <div className="entrada-mensaje" style={{
@@ -437,12 +427,6 @@ export default function LoginPage() {
 
         <div style={{ width: '100%', maxWidth: 380 }}>
 
-          {conLogoCliente ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 20 }}>
-              <LogoNegocio tenantId={negocioConMarca} alto={72} anchoMax={280} respaldo={null} />
-              <p className="powered">Powered by ESTIA</p>
-            </div>
-          ) : null}
 
           {/* ── Selección inicial ── */}
           {!mode && (
@@ -461,6 +445,7 @@ export default function LoginPage() {
               <h2 style={{ fontSize: 22, fontWeight: 500, color: '#F8FAFC', textAlign: 'center', marginBottom: 8 }}>
                 Bienvenido de regreso
               </h2>
+              {motivo && <p style={{ fontSize: 13, color: 'rgb(var(--accent))', textAlign: 'center', marginBottom: 6 }}>{motivo.saludo}</p>}
               <p style={{ fontSize: 14, color: '#7C8BA1', textAlign: 'center', marginBottom: 36 }}>
                 Selecciona una opción para continuar
               </p>

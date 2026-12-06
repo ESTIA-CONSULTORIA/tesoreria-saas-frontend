@@ -125,15 +125,17 @@ describe('skin contraste: 7:1', () => {
 });
 
 describe('skins visibles y en preparación', () => {
-  it('para todos solo ESTIA y Oscuro; Claro, Alto contraste e Isotipo existen pero solo los ven ADMIN y SOPORTE', () => {
-    expect(SKINS_VISIBLES).toEqual(['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro']);
-    expect(SKINS_EN_PREPARACION).toEqual(['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro']);
+  it('para todos ESTIA, las de color, Oscuro y los temas oscuros nuevos; Claro, Alto contraste, Isotipo y los temas claros existen pero solo los ven ADMIN y SOPORTE', () => {
+    const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-oscuro`)];
+    const PREP = ['claro', 'contraste', 'isotipo', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-claro`)];
+    expect(SKINS_VISIBLES).toEqual(PARA_TODOS);
+    expect(SKINS_EN_PREPARACION).toEqual(PREP);
     expect(esSkinId('isotipo')).toBe(true);
     expect(esSkinId('claro')).toBe(true);
     expect(esSkinId('contraste')).toBe(true);
     for (const id of [...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]) expect(SKINS[id]).toBeDefined();
-    for (const rol of ['ADMIN', 'SOPORTE']) expect(new Set(skinsParaRol(rol))).toEqual(new Set([...['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro'], ...['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro']]));
-    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro']);
+    for (const rol of ['ADMIN', 'SOPORTE']) expect(new Set(skinsParaRol(rol))).toEqual(new Set([...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]));
+    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(SKINS_VISIBLES);
     expect(puedeVerSkin('claro', 'CAJERO')).toBe(false);
     expect(puedeVerSkin('oscuro', 'CAJERO')).toBe(true);
   });
@@ -145,10 +147,10 @@ describe('skins visibles y en preparación', () => {
     }
   });
 
-  it('ESTIA conserva los grises de siempre (el fondo, tarjetas y botones no cambian de aspecto)', () => {
+  it('ESTIA usa el Azul Estia del manual de marca (fondo, tarjetas y botones)', () => {
     const t = SKINS.estia.tokens;
     expect([t.bg, t.nav, t.surface1, t.field, t.surface2, t.btn, t.btnHover, t.border]).toEqual(
-      ['#0A0A0A', '#101010', '#161616', '#1B1B1B', '#222222', '#2D2D2D', '#3A3A3A', '#2D2D2D'],
+      ['#070D19', '#09111F', '#0F1A2E', '#121E34', '#16233B', '#1F3E78', '#274C92', '#1C2A44'],
     );
   });
 });
@@ -234,7 +236,7 @@ describe.each(Object.keys(SKINS) as SkinId[])('skin %s: piso de opacidad del tex
 
   it('las skins oscuras no cambian (piso 0); las demás lo exigen', () => {
     expect(piso >= 0 && piso <= 1).toBe(true);
-    if (id === 'estia' || id === 'oscuro' || id === 'isotipo' || id.endsWith('-oscuro')) expect(piso).toBe(0);
+    if (SKINS_VISIBLES.includes(id) || id === 'isotipo') expect(piso).toBe(0);
     else expect(piso).toBeGreaterThan(0);
   });
 

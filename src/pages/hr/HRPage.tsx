@@ -76,7 +76,7 @@ const TIPOS_DOC = ["INE", "CURP", "NSS", "CONTRATO", "COMPROBANTE_DOMICILIO", "A
 // Badge palette (Parte 1 — nueva paleta)
 const STATUS_BADGE: Record<string, { bg: string; color: string; border: string }> = {
   ACTIVO:     { bg: 'rgba(255,255,255,0.04)',  color: 'rgba(255,255,255,0.62)', border: 'rgba(255,255,255,0.08)' },
-  VACACIONES: { bg: 'rgba(180,150,80,0.08)',   color: '#b09a5a',                border: 'rgba(180,150,80,0.15)' },
+  VACACIONES: { bg: 'rgba(180,150,80,0.08)',   color: 'rgb(var(--warn))',                border: 'rgba(180,150,80,0.15)' },
   BAJA:       { bg: 'rgba(255,255,255,0.03)',  color: 'rgba(255,255,255,0.62)', border: 'rgba(255,255,255,0.06)' },
 };
 
@@ -105,25 +105,25 @@ function EmpAvatar({ emp, photos }: { emp: Employee; photos: Record<string, stri
     return <img src={photo} style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }} alt={initials} />;
   }
   return (
-    <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#1c2030', color: 'rgba(255,255,255,0.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0, border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgb(var(--surface-2))', color: 'rgba(255,255,255,0.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0, border: '1px solid rgba(255,255,255,0.06)' }}>
       {initials}
     </div>
   );
 }
 
 const INCIDENCE_KEYS = [
-  { key: 'A',   label: 'Asistencia',             color: '#4ade80',               status: 'PRESENTE' },
+  { key: 'A',   label: 'Asistencia',             color: 'rgb(var(--ok))',               status: 'PRESENTE' },
   { key: 'F',   label: 'Falta',                  color: 'rgba(252,165,165,0.9)', status: 'FALTA' },
-  { key: 'PG',  label: 'Permiso con goce',       color: '#60a5fa',               status: 'JUSTIFICADO' },
-  { key: 'PS',  label: 'Permiso sin goce',       color: '#f59e0b',               status: 'JUSTIFICADO' },
-  { key: 'VG',  label: 'Vacaciones',             color: '#a78bfa',               status: 'JUSTIFICADO' },
-  { key: 'IC',  label: 'Incapacidad c/riesgo',  color: '#f97316',               status: 'JUSTIFICADO' },
-  { key: 'IS',  label: 'Incapacidad s/riesgo',  color: '#fb923c',               status: 'JUSTIFICADO' },
+  { key: 'PG',  label: 'Permiso con goce',       color: 'rgb(var(--link))',               status: 'JUSTIFICADO' },
+  { key: 'PS',  label: 'Permiso sin goce',       color: 'rgb(var(--warn))',               status: 'JUSTIFICADO' },
+  { key: 'VG',  label: 'Vacaciones',             color: 'rgb(var(--viz-2))',               status: 'JUSTIFICADO' },
+  { key: 'IC',  label: 'Incapacidad c/riesgo',  color: 'rgb(var(--warn))',               status: 'JUSTIFICADO' },
+  { key: 'IS',  label: 'Incapacidad s/riesgo',  color: 'rgb(var(--warn))',               status: 'JUSTIFICADO' },
   { key: 'SU',  label: 'Suspensión',            color: 'rgba(252,165,165,0.6)', status: 'FALTA' },
-  { key: 'DF',  label: 'Día festivo',           color: '#94a3b8',               status: 'JUSTIFICADO' },
-  { key: 'DFT', label: 'Día festivo trabajado', color: '#4ade80',               status: 'PRESENTE' },
-  { key: 'TE',  label: 'Tiempo extra',          color: '#34d399',               status: 'PRESENTE' },
-  { key: '7',   label: 'Séptimo día',           color: '#c084fc',               status: 'PRESENTE' },
+  { key: 'DF',  label: 'Día festivo',           color: 'rgb(var(--text-2))',               status: 'JUSTIFICADO' },
+  { key: 'DFT', label: 'Día festivo trabajado', color: 'rgb(var(--ok))',               status: 'PRESENTE' },
+  { key: 'TE',  label: 'Tiempo extra',          color: 'rgb(var(--ok))',               status: 'PRESENTE' },
+  { key: '7',   label: 'Séptimo día',           color: 'rgb(var(--viz-2))',               status: 'PRESENTE' },
 ];
 
 export default function HRPage() {
@@ -764,7 +764,7 @@ export default function HRPage() {
 
   return (
     <MainLayout>
-      <div className="pagina-llena" style={{ padding: '24px 28px', color: '#c8cdd8' }}>
+      <div className="pagina-llena" style={{ padding: '24px 28px', color: 'rgb(var(--text-soft))' }}>
 
         {/* ── Page header ── */}
         <FilaTitulo style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 20, gap: 16 }} titulo={(
@@ -781,7 +781,7 @@ export default function HRPage() {
               </>}
               {puedeCrearRh && <button onClick={openNew} style={{
                 padding: '6px 16px', borderRadius: 6, fontSize: 12.5, fontWeight: 500, cursor: 'pointer',
-                background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4',
+                background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))',
               }}>
                 + Nuevo
               </button>}
@@ -789,7 +789,7 @@ export default function HRPage() {
           )}
         </FilaTitulo>
 
-        {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5', fontSize: 13 }}>{error}</div>}
+        {error && <div style={{ marginBottom: 16, padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: 'rgb(var(--danger))', fontSize: 13 }}>{error}</div>}
 
         {/* ── Internal tabs ── */}
         {!enMarco && (<div style={{ display: 'flex', borderBottom: '1px solid rgb(var(--border))', marginBottom: 20, overflowX: 'auto' }}>
@@ -833,7 +833,7 @@ export default function HRPage() {
           loading ? (
             <div style={{ padding: 24, color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Cargando...</div>
           ) : (
-            <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', minHeight: '100%' }}>
+            <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', minHeight: '100%' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
@@ -857,7 +857,7 @@ export default function HRPage() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <EmpAvatar emp={emp} photos={employeePhotos} />
                             <div>
-                              <div style={{ fontWeight: 500, color: '#c8cdd8' }}>{emp.nombre} {emp.apellidos}</div>
+                              <div style={{ fontWeight: 500, color: 'rgb(var(--text-soft))' }}>{emp.nombre} {emp.apellidos}</div>
                               {emp.fechaIngreso && <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginTop: 1 }}>{new Date(emp.fechaIngreso).toLocaleDateString('es-MX')}</div>}
                             </div>
                           </div>
@@ -879,7 +879,7 @@ export default function HRPage() {
                         {/* Acciones */}
                         <td style={{ padding: '10px 14px' }}>
                           <div style={{ display: 'flex', gap: 6 }}>
-                            {puedeEditarRh && ((puedeEditarRh ? <button onClick={() => openEdit(emp)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.25)', color: '#8fafd4', cursor: 'pointer' }}>Editar</button> : null))}
+                            {puedeEditarRh && ((puedeEditarRh ? <button onClick={() => openEdit(emp)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.25)', color: 'rgb(var(--accent))', cursor: 'pointer' }}>Editar</button> : null))}
                             {puedeEliminarRh && (<button onClick={() => deleteEmployee(emp.id)} style={{ padding: '3px 10px', fontSize: 12, borderRadius: 4, background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'rgba(252,165,165,0.8)', cursor: 'pointer' }}>Eliminar</button>)}
                           </div>
                         </td>
@@ -905,7 +905,7 @@ export default function HRPage() {
                     padding: '6px 16px', borderRadius: 8, fontSize: 13, cursor: 'pointer',
                     border: expedienteSubTab === t.key ? '1px solid rgba(123,156,204,0.5)' : '1px solid rgba(255,255,255,0.1)',
                     background: expedienteSubTab === t.key ? 'rgba(123,156,204,0.15)' : 'transparent',
-                    color: expedienteSubTab === t.key ? '#8fafd4' : '#c8cdd8',
+                    color: expedienteSubTab === t.key ? 'rgb(var(--accent))' : 'rgb(var(--text-soft))',
                   }}>{t.label}</button>
               ))}
             </div>
@@ -913,7 +913,7 @@ export default function HRPage() {
             {!selectedEmp ? (
               <div>
                 <p style={{ color: 'rgba(255,255,255,0.62)', fontSize: 13, marginBottom: 16 }}>Selecciona un empleado para ver sus contratos y documentos.</p>
-                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead><tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       {["Empleado", "Puesto"].map(h => <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 500, color: 'rgba(255,255,255,0.62)' }}>{h}</th>)}
@@ -924,7 +924,7 @@ export default function HRPage() {
                           onClick={() => { setSelectedEmp(emp); loadDocs(emp.id); }}
                           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.02)'; }}
                           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}>
-                          <td style={{ padding: '10px 14px' }}><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><EmpAvatar emp={emp} photos={employeePhotos} /><span style={{ fontWeight: 500, color: '#c8cdd8' }}>{emp.nombre} {emp.apellidos}</span></div></td>
+                          <td style={{ padding: '10px 14px' }}><div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><EmpAvatar emp={emp} photos={employeePhotos} /><span style={{ fontWeight: 500, color: 'rgb(var(--text-soft))' }}>{emp.nombre} {emp.apellidos}</span></div></td>
                           <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.62)' }}>{emp.puesto || '—'}</td>
                         </tr>
                       ))}
@@ -936,12 +936,12 @@ export default function HRPage() {
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <h3 style={{ fontWeight: 600, fontSize: 15, margin: 0, color: '#c8cdd8' }}>{selectedEmp.nombre} {selectedEmp.apellidos}</h3>
+                    <h3 style={{ fontWeight: 600, fontSize: 15, margin: 0, color: 'rgb(var(--text-soft))' }}>{selectedEmp.nombre} {selectedEmp.apellidos}</h3>
                     <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', margin: '3px 0 0' }}>{selectedEmp.puesto} · {selectedEmp.departamento}</p>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button onClick={() => setSelectedEmp(null)} style={{ padding: '6px 12px', fontSize: 12, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>← Volver</button>
-                    <button onClick={() => { setShowBulkPanel(false); setShowDocForm(true); }} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>+ Agregar Documento</button>
+                    <button onClick={() => { setShowBulkPanel(false); setShowDocForm(true); }} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', cursor: 'pointer' }}>+ Agregar Documento</button>
                     <button onClick={() => { setShowDocForm(false); setBulkFiles([]); setBulkProgress(0); setShowBulkPanel(true); }} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: 'transparent', border: '1px solid rgba(123,156,204,0.2)', color: 'rgba(139,175,212,0.7)', cursor: 'pointer' }}>Carga masiva</button>
                   </div>
                 </div>
@@ -949,8 +949,8 @@ export default function HRPage() {
                 <PortalAccesoPanel employeeId={selectedEmp.id} headers={headers} />
 
                 {showDocForm && (
-                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: '#141820', padding: 20 }}>
-                    <h4 style={{ fontSize: 13, fontWeight: 500, margin: '0 0 14px', color: '#c8cdd8' }}>Nuevo Documento</h4>
+                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: 'rgb(var(--panel))', padding: 20 }}>
+                    <h4 style={{ fontSize: 13, fontWeight: 500, margin: '0 0 14px', color: 'rgb(var(--text-soft))' }}>Nuevo Documento</h4>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="text-xs text-slate-400 block mb-1">Tipo</label>
@@ -973,15 +973,15 @@ export default function HRPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
                       <button onClick={() => setShowDocForm(false)} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>Cancelar</button>
-                      <button onClick={addDocument} style={{ padding: '6px 16px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>Guardar</button>
+                      <button onClick={addDocument} style={{ padding: '6px 16px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', cursor: 'pointer' }}>Guardar</button>
                     </div>
                   </div>
                 )}
 
                 {showBulkPanel && (
-                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: '#141820', padding: 20 }}>
+                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)', background: 'rgb(var(--panel))', padding: 20 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14 }}>
-                      <h4 style={{ fontSize: 13, fontWeight: 500, margin: 0, color: '#c8cdd8' }}>Carga masiva de documentos</h4>
+                      <h4 style={{ fontSize: 13, fontWeight: 500, margin: 0, color: 'rgb(var(--text-soft))' }}>Carga masiva de documentos</h4>
                       <button onClick={() => setShowBulkPanel(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.62)', cursor: 'pointer', fontSize: 18 }}>×</button>
                     </div>
                     <input type="file" accept=".pdf,.jpg,.jpeg,.png" multiple onChange={handleBulkSelect} className="w-full text-sm text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:bg-blue-600 file:text-white cursor-pointer" />
@@ -990,10 +990,10 @@ export default function HRPage() {
                         {bulkFiles.map((bf, i) => (
                           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 6, background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
                             <span style={{ flex: 1, fontSize: 12, color: 'rgba(255,255,255,0.6)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{bf.file.name}</span>
-                            <select value={bf.tipo} disabled={bulkRunning} onChange={(e) => setBulkFiles((prev) => prev.map((x, idx) => idx === i ? { ...x, tipo: e.target.value } : x))} style={{ background: '#1e2433', border: '1px solid rgba(255,255,255,0.1)', color: '#c8cdd8', borderRadius: 4, padding: '2px 6px', fontSize: 12 }}>
+                            <select value={bf.tipo} disabled={bulkRunning} onChange={(e) => setBulkFiles((prev) => prev.map((x, idx) => idx === i ? { ...x, tipo: e.target.value } : x))} style={{ background: 'rgb(var(--surface-2))', border: '1px solid rgba(255,255,255,0.1)', color: 'rgb(var(--text-soft))', borderRadius: 4, padding: '2px 6px', fontSize: 12 }}>
                               {TIPOS_DOC.map((t) => <option key={t} value={t}>{t}</option>)}
                             </select>
-                            <span style={{ fontSize: 12, color: bf.status === "done" ? "#4ade80" : bf.status === "error" ? "#f87171" : bf.status === "uploading" ? "#7b9ccc" : "rgba(255,255,255,0.3)" }}>
+                            <span style={{ fontSize: 12, color: bf.status === "done" ? "rgb(var(--ok))" : bf.status === "error" ? "rgb(var(--danger))" : bf.status === "uploading" ? "rgb(var(--accent-alt))" : "rgba(255,255,255,0.3)" }}>
                               {bf.status === "done" ? "✓" : bf.status === "error" ? "✗" : bf.status === "uploading" ? "..." : "—"}
                             </span>
                           </div>
@@ -1002,14 +1002,14 @@ export default function HRPage() {
                     )}
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 14 }}>
                       <button onClick={() => setShowBulkPanel(false)} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>Cerrar</button>
-                      <button onClick={runBulkUpload} disabled={bulkRunning || bulkFiles.length === 0} style={{ padding: '6px 16px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer', opacity: bulkRunning || bulkFiles.length === 0 ? 0.5 : 1 }}>
+                      <button onClick={runBulkUpload} disabled={bulkRunning || bulkFiles.length === 0} style={{ padding: '6px 16px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', cursor: 'pointer', opacity: bulkRunning || bulkFiles.length === 0 ? 0.5 : 1 }}>
                         {bulkRunning ? `Subiendo ${bulkProgress}/${bulkFiles.length}...` : `Subir todos (${bulkFiles.length})`}
                       </button>
                     </div>
                   </div>
                 )}
 
-                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead><tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
                       {["Tipo", "Nombre", "Documento", "Notas", "Fecha", ""].map((h) => <th key={h} style={{ padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 500, color: 'rgba(255,255,255,0.62)' }}>{h}</th>)}
@@ -1018,7 +1018,7 @@ export default function HRPage() {
                       {docs.length === 0 && <tr><td colSpan={6} style={{ padding: 24, textAlign: 'center', color: 'rgba(255,255,255,0.62)' }}>Sin documentos</td></tr>}
                       {docs.map((d) => (
                         <tr key={d.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                          <td style={{ padding: '10px 14px', fontWeight: 500, color: '#7b9ccc', fontSize: 12 }}>{d.tipo}</td>
+                          <td style={{ padding: '10px 14px', fontWeight: 500, color: 'rgb(var(--accent-alt))', fontSize: 12 }}>{d.tipo}</td>
                           <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.62)' }}>{d.nombre || "—"}</td>
                           <td style={{ padding: '10px 14px' }}>
                             {d.fileData ? (
@@ -1027,10 +1027,10 @@ export default function HRPage() {
                                   <img src={d.fileData} alt={d.nombre || d.tipo} style={{ maxHeight: 36, borderRadius: 4, border: '1px solid rgba(255,255,255,0.08)', objectFit: 'contain', opacity: 0.9 }} />
                                 </button>
                               ) : (
-                                <button onClick={() => openDoc(d)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#7b9ccc', fontSize: 12 }}>Ver PDF</button>
+                                <button onClick={() => openDoc(d)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'rgb(var(--accent-alt))', fontSize: 12 }}>Ver PDF</button>
                               )
                             ) : d.url ? (
-                              <a href={d.url} target="_blank" rel="noreferrer" style={{ color: '#7b9ccc', fontSize: 12 }}>Ver enlace</a>
+                              <a href={d.url} target="_blank" rel="noreferrer" style={{ color: 'rgb(var(--accent-alt))', fontSize: 12 }}>Ver enlace</a>
                             ) : "—"}
                           </td>
                           <td style={{ padding: '10px 14px', color: 'rgba(255,255,255,0.62)', fontSize: 12 }}>{d.notas || "—"}</td>
@@ -1071,7 +1071,7 @@ export default function HRPage() {
                     padding: '6px 16px', borderRadius: 8,
                     border: payrollTab === t.key ? '1px solid rgba(123,156,204,0.5)' : '1px solid rgba(255,255,255,0.1)',
                     background: payrollTab === t.key ? 'rgba(123,156,204,0.15)' : 'transparent',
-                    color: t.disabled ? 'rgba(255,255,255,0.2)' : payrollTab === t.key ? '#8fafd4' : '#c8cdd8',
+                    color: t.disabled ? 'rgba(255,255,255,0.2)' : payrollTab === t.key ? 'rgb(var(--accent))' : 'rgb(var(--text-soft))',
                     fontSize: 13, cursor: t.disabled ? 'not-allowed' : 'pointer',
                   }}>{t.label}</button>
               ))}
@@ -1079,7 +1079,7 @@ export default function HRPage() {
                 style={{
                   marginLeft: 'auto', padding: '6px 16px', borderRadius: 8,
                   border: '1px solid rgba(123,156,204,0.3)',
-                  background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer',
+                  background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer',
                 }}>+ Nueva corrida</button>)}
             </div>
 
@@ -1087,11 +1087,11 @@ export default function HRPage() {
             {payrollTab === 'lista' && (
               <div>
                 {payrollRuns.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: 40, color: 'rgba(255,255,255,0.62)', background: '#141820', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)' }}>
+                  <div style={{ textAlign: 'center', padding: 40, color: 'rgba(255,255,255,0.62)', background: 'rgb(var(--panel))', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)' }}>
                     No hay corridas de nómina. Crea una nueva para comenzar.
                   </div>
                 ) : (
-                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                       <thead>
                         <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
@@ -1103,20 +1103,20 @@ export default function HRPage() {
                       <tbody>
                         {payrollRuns.map((run: any) => (
                           <tr key={run.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                            <td style={{ padding: '10px 12px', color: '#c8cdd8' }}>{run.periodStart} — {run.periodEnd}</td>
+                            <td style={{ padding: '10px 12px', color: 'rgb(var(--text-soft))' }}>{run.periodStart} — {run.periodEnd}</td>
                             <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.62)', fontSize: 12 }}>{run.periodType}</td>
-                            <td style={{ padding: '10px 12px', color: '#4ade80' }}>${Number(run.totalAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                            <td style={{ padding: '10px 12px', color: 'rgb(var(--ok))' }}>${Number(run.totalAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                             <td style={{ padding: '10px 12px' }}>
                               <span style={{
                                 padding: '2px 10px', borderRadius: 99, fontSize: 12,
                                 background: run.status === 'PAGADA' ? 'rgba(74,222,128,0.15)' : run.status === 'APROBADA' ? 'rgba(123,156,204,0.15)' : 'rgba(255,255,255,0.07)',
-                                color: run.status === 'PAGADA' ? '#4ade80' : run.status === 'APROBADA' ? '#8fafd4' : 'rgba(255,255,255,0.5)',
+                                color: run.status === 'PAGADA' ? 'rgb(var(--ok))' : run.status === 'APROBADA' ? 'rgb(var(--accent))' : 'rgba(255,255,255,0.5)',
                               }}>{run.status}</span>
                             </td>
                             <td style={{ padding: '10px 12px' }}>
                               <button
                                 onClick={async () => { await loadRun(run.id); setPayrollTab(run.status === 'PRENOMINA' ? 'prenomina' : 'nomina'); }}
-                                style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' }}
+                                style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 12, cursor: 'pointer' }}
                               >Ver</button>
                             </td>
                           </tr>
@@ -1131,21 +1131,21 @@ export default function HRPage() {
             {/* SUB-TAB: PRENÓMINA */}
             {payrollTab === 'prenomina' && selectedRun && (
               <div>
-                <div style={{ marginBottom: 16, padding: '12px 16px', background: '#141820', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)' }}>
+                <div style={{ marginBottom: 16, padding: '12px 16px', background: 'rgb(var(--panel))', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)' }}>
                   <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>
                     Período: {selectedRun.periodStart} al {selectedRun.periodEnd}
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 500, color: '#4ade80' }}>
+                    <div style={{ fontSize: 20, fontWeight: 500, color: 'rgb(var(--ok))' }}>
                       Total: ${Number(selectedRun.totalAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </div>
                     {puedeEditarRh && (<button onClick={approveRun}
-                      style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.1)', color: '#4ade80', fontSize: 13, cursor: 'pointer' }}
+                      style={{ padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.1)', color: 'rgb(var(--ok))', fontSize: 13, cursor: 'pointer' }}
                     >Aprobar prenómina →</button>)}
                   </div>
                 </div>
 
-                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
@@ -1160,19 +1160,19 @@ export default function HRPage() {
                         const empName = emp ? `${emp.nombre} ${emp.apellidos || ''}`.trim() : entry.employeeId.slice(0, 8) + '…';
                         return (
                           <tr key={entry.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                            <td style={{ padding: '10px 12px', color: '#c8cdd8' }}>
+                            <td style={{ padding: '10px 12px', color: 'rgb(var(--text-soft))' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 {emp && <EmpAvatar emp={emp} photos={employeePhotos} />}
                                 {empName}
                               </div>
                             </td>
                             <td style={{ padding: '10px 12px', color: 'rgba(255,255,255,0.62)' }}>{entry.workedDays}</td>
-                            <td style={{ padding: '10px 12px', color: '#4ade80' }}>${Number(entry.totalPerceptions).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                            <td style={{ padding: '10px 12px', color: 'rgb(var(--ok))' }}>${Number(entry.totalPerceptions).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                             <td style={{ padding: '10px 12px', color: 'rgba(252,165,165,0.8)' }}>-${Number(entry.totalDeductions).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
-                            <td style={{ padding: '10px 12px', fontWeight: 500, color: '#c8cdd8' }}>${Number(entry.netAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                            <td style={{ padding: '10px 12px', fontWeight: 500, color: 'rgb(var(--text-soft))' }}>${Number(entry.netAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                             <td style={{ padding: '10px 12px' }}>
                               <button onClick={() => { setSelectedEntry(entry); setShowConceptsModal(true); }}
-                                style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' }}
+                                style={{ padding: '4px 12px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.15)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 12, cursor: 'pointer' }}
                               >Editar conceptos</button>
                             </td>
                           </tr>
@@ -1190,17 +1190,17 @@ export default function HRPage() {
             {/* SUB-TAB: NÓMINA CONFIRMADA */}
             {payrollTab === 'nomina' && selectedRun && (
               <div>
-                <div style={{ marginBottom: 16, padding: '12px 16px', background: '#141820', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)' }}>
+                <div style={{ marginBottom: 16, padding: '12px 16px', background: 'rgb(var(--panel))', borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)' }}>
                   <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.62)', marginBottom: 8 }}>Selecciona la caja desde donde sale el efectivo</div>
                   <select value={selectedCajaId} onChange={e => setSelectedCajaId(e.target.value)}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13, marginBottom: 12 }}>
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13, marginBottom: 12 }}>
                     <option value="">— Seleccionar caja —</option>
                     {cajas.map((b: any) => (
                       <option key={b.id} value={b.id}>{b.name} · Saldo: ${Number(b.balance).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</option>
                     ))}
                   </select>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontSize: 20, fontWeight: 500, color: '#4ade80' }}>
+                    <div style={{ fontSize: 20, fontWeight: 500, color: 'rgb(var(--ok))' }}>
                       Total a pagar: ${Number(selectedRun.totalAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                     </div>
                     {puedeEditarRh && (<button onClick={confirmPayment}
@@ -1209,7 +1209,7 @@ export default function HRPage() {
                         padding: '8px 20px', borderRadius: 8,
                         border: '1px solid rgba(74,222,128,0.3)',
                         background: selectedCajaId && selectedRun.status !== 'PAGADA' ? 'rgba(74,222,128,0.1)' : 'transparent',
-                        color: selectedCajaId && selectedRun.status !== 'PAGADA' ? '#4ade80' : 'rgba(255,255,255,0.2)',
+                        color: selectedCajaId && selectedRun.status !== 'PAGADA' ? 'rgb(var(--ok))' : 'rgba(255,255,255,0.2)',
                         fontSize: 13, cursor: selectedCajaId ? 'pointer' : 'not-allowed',
                       }}
                     >{selectedRun.status === 'PAGADA' ? '✓ Nómina pagada' : 'Confirmar pago en efectivo'}</button>)}
@@ -1226,19 +1226,19 @@ export default function HRPage() {
                       {hasDispersionBancaria && (
                         (puedeEditarRh ? <button onClick={confirmPaymentPerEmployee}
                           disabled={!selectedCajaId || selectedRun.status === 'PAGADA'}
-                          style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(143,175,212,0.3)', background: 'rgba(143,175,212,0.08)', color: '#8fafd4', fontSize: 12, cursor: selectedCajaId ? 'pointer' : 'not-allowed' }}
+                          style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(143,175,212,0.3)', background: 'rgba(143,175,212,0.08)', color: 'rgb(var(--accent))', fontSize: 12, cursor: selectedCajaId ? 'pointer' : 'not-allowed' }}
                         >Dispersar — un movimiento por empleado</button> : null)
                       )}
                       {hasDispersionLayout && (
                         <>
                           <select value={selectedBankCode} onChange={e => setSelectedBankCode(e.target.value)}
-                            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 12 }}>
+                            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 12 }}>
                             {banks.map((b: any) => (
                               <option key={b.code} value={b.code} disabled={!b.hasFormatter}>{b.name}{!b.hasFormatter ? ' (sin implementar)' : ''}</option>
                             ))}
                           </select>
                           <button onClick={downloadDispersionFile}
-                            style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(143,175,212,0.3)', background: 'rgba(143,175,212,0.08)', color: '#8fafd4', fontSize: 12, cursor: 'pointer' }}
+                            style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(143,175,212,0.3)', background: 'rgba(143,175,212,0.08)', color: 'rgb(var(--accent))', fontSize: 12, cursor: 'pointer' }}
                           >Descargar archivo de dispersión</button>
                         </>
                       )}
@@ -1247,7 +1247,7 @@ export default function HRPage() {
 
                   <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
                     {puedeCrearRh && (<button onClick={generateReceipts}
-                      style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.08)', color: '#4ade80', fontSize: 12, cursor: 'pointer' }}
+                      style={{ padding: '7px 16px', borderRadius: 8, border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(74,222,128,0.08)', color: 'rgb(var(--ok))', fontSize: 12, cursor: 'pointer' }}
                     >Generar recibos (PDF por empleado, visibles en su Portal)</button>)}
                     <CfdiNominaSimulado runId={selectedRun.id} />
                   </div>
@@ -1260,7 +1260,7 @@ export default function HRPage() {
                   branch={activeBranch}
                 />
 
-                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                     <thead>
                       <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
@@ -1275,13 +1275,13 @@ export default function HRPage() {
                         const empName = emp ? `${emp.nombre} ${emp.apellidos || ''}`.trim() : entry.employeeId.slice(0, 8) + '…';
                         return (
                           <tr key={entry.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                            <td style={{ padding: '10px 12px', color: '#c8cdd8' }}>
+                            <td style={{ padding: '10px 12px', color: 'rgb(var(--text-soft))' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                 {emp && <EmpAvatar emp={emp} photos={employeePhotos} />}
                                 {empName}
                               </div>
                             </td>
-                            <td style={{ padding: '10px 12px', fontWeight: 500, color: '#4ade80' }}>${Number(entry.netAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
+                            <td style={{ padding: '10px 12px', fontWeight: 500, color: 'rgb(var(--ok))' }}>${Number(entry.netAmount).toLocaleString('es-MX', { minimumFractionDigits: 2 })}</td>
                           </tr>
                         );
                       })}
@@ -1300,25 +1300,25 @@ export default function HRPage() {
                   </div>
                   <button
                     onClick={() => { setCatalogForm({ name: '', type: 'P', defaultAmount: 0, category: 'OTRO' }); setEditingCatalogId(null); setShowCatalogModal(true); }}
-                    style={{ padding: '6px 16px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer' }}
+                    style={{ padding: '6px 16px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer' }}
                   >+ Agregar concepto</button>
                 </div>
 
                 {/* Percepciones */}
                 <div style={{ marginBottom: 20 }}>
-                  <div style={{ fontSize: 12, color: '#4ade80', fontWeight: 500, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Percepciones</div>
-                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                  <div style={{ fontSize: 12, color: 'rgb(var(--ok))', fontWeight: 500, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Percepciones</div>
+                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                     {catalog.filter(c => c.type === 'P').map((c: any) => (
                       <div key={c.id} style={{ display: 'flex', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                        <div style={{ flex: 1, color: '#c8cdd8', fontSize: 13 }}>{c.name}</div>
+                        <div style={{ flex: 1, color: 'rgb(var(--text-soft))', fontSize: 13 }}>{c.name}</div>
                         <div style={{ color: 'rgba(255,255,255,0.62)', fontSize: 12, marginRight: 16 }}>{c.category}</div>
                         {c.isGlobal ? (
-                          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 99, background: 'rgba(123,156,204,0.1)', color: '#8fafd4' }}>ESTIA</span>
+                          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 99, background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))' }}>ESTIA</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6 }}>
                             {puedeEditarRh && (<button
                               onClick={() => { setEditingCatalogId(c.id); setCatalogForm({ name: c.name, type: c.type, defaultAmount: c.defaultAmount, category: c.category || 'OTRO' }); setShowCatalogModal(true); }}
-                              style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' }}
+                              style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 12, cursor: 'pointer' }}
                             >Editar</button>)}
                             {puedeEliminarRh && (<button
                               onClick={async () => { await api.delete(`/payroll/catalog/${c.id}`); await loadCatalog(); }}
@@ -1337,18 +1337,18 @@ export default function HRPage() {
                 {/* Deducciones */}
                 <div>
                   <div style={{ fontSize: 12, color: 'rgba(252,165,165,0.8)', fontWeight: 500, marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Deducciones</div>
-                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', overflow: 'hidden' }}>
+                  <div style={{ borderRadius: 10, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', overflow: 'hidden' }}>
                     {catalog.filter(c => c.type === 'D').map((c: any) => (
                       <div key={c.id} style={{ display: 'flex', alignItems: 'center', padding: '10px 14px', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                        <div style={{ flex: 1, color: '#c8cdd8', fontSize: 13 }}>{c.name}</div>
+                        <div style={{ flex: 1, color: 'rgb(var(--text-soft))', fontSize: 13 }}>{c.name}</div>
                         <div style={{ color: 'rgba(255,255,255,0.62)', fontSize: 12, marginRight: 16 }}>{c.category}</div>
                         {c.isGlobal ? (
-                          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 99, background: 'rgba(123,156,204,0.1)', color: '#8fafd4' }}>ESTIA</span>
+                          <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 99, background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))' }}>ESTIA</span>
                         ) : (
                           <div style={{ display: 'flex', gap: 6 }}>
                             {puedeEditarRh && (<button
                               onClick={() => { setEditingCatalogId(c.id); setCatalogForm({ name: c.name, type: c.type, defaultAmount: c.defaultAmount, category: c.category || 'OTRO' }); setShowCatalogModal(true); }}
-                              style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 12, cursor: 'pointer' }}
+                              style={{ padding: '3px 10px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 12, cursor: 'pointer' }}
                             >Editar</button>)}
                             {puedeEliminarRh && (<button
                               onClick={async () => { await api.delete(`/payroll/catalog/${c.id}`); await loadCatalog(); }}
@@ -1367,20 +1367,20 @@ export default function HRPage() {
                 {/* Modal agregar/editar concepto */}
                 {showCatalogModal && (
                   <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 400 }}>
-                      <div style={{ fontSize: 15, fontWeight: 500, color: '#c8cdd8', marginBottom: 20 }}>
+                    <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 400 }}>
+                      <div style={{ fontSize: 15, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 20 }}>
                         {editingCatalogId ? 'Editar concepto' : 'Nuevo concepto'}
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                         <div>
                           <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Nombre</div>
                           <input value={catalogForm.name} onChange={e => setCatalogForm(p => ({ ...p, name: e.target.value }))}
-                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                         </div>
                         <div>
                           <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Tipo</div>
                           <select value={catalogForm.type} onChange={e => setCatalogForm(p => ({ ...p, type: e.target.value }))}
-                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }}>
+                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }}>
                             <option value="P">Percepción</option>
                             <option value="D">Deducción</option>
                           </select>
@@ -1388,7 +1388,7 @@ export default function HRPage() {
                         <div>
                           <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Categoría</div>
                           <select value={catalogForm.category} onChange={e => setCatalogForm(p => ({ ...p, category: e.target.value }))}
-                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }}>
+                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }}>
                             <option value="SALARIO">Salario</option>
                             <option value="TIEMPO_EXTRA">Tiempo extra</option>
                             <option value="SEPTIMO_DIA">Séptimo día</option>
@@ -1402,12 +1402,12 @@ export default function HRPage() {
                           <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Monto default (0 = se captura al momento)</div>
                           <input type="number" value={catalogForm.defaultAmount}
                             onChange={e => setCatalogForm(p => ({ ...p, defaultAmount: parseFloat(e.target.value) || 0 }))}
-                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                            style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
                         <button onClick={() => setShowCatalogModal(false)}
-                          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 13, cursor: 'pointer' }}>
+                          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 13, cursor: 'pointer' }}>
                           Cancelar
                         </button>
                         <button onClick={async () => {
@@ -1415,7 +1415,7 @@ export default function HRPage() {
                           await loadCatalog();
                           setShowCatalogModal(false);
                         }}
-                          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer' }}>
+                          style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer' }}>
                           {editingCatalogId ? 'Guardar cambios' : 'Agregar'}
                         </button>
                       </div>
@@ -1428,26 +1428,26 @@ export default function HRPage() {
             {/* MODAL: Nueva corrida */}
             {showNewRunModal && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 420 }}>
-                  <div style={{ fontSize: 16, fontWeight: 500, color: '#c8cdd8', marginBottom: 20 }}>Nueva corrida de nómina</div>
+                <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 420 }}>
+                  <div style={{ fontSize: 16, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 20 }}>Nueva corrida de nómina</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     <div>
                       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Fecha inicio</div>
                       <input type="date" value={newRunForm.periodStart}
                         onChange={e => setNewRunForm(p => ({ ...p, periodStart: e.target.value }))}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                     </div>
                     <div>
                       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Fecha fin</div>
                       <input type="date" value={newRunForm.periodEnd}
                         onChange={e => setNewRunForm(p => ({ ...p, periodEnd: e.target.value }))}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                     </div>
                     <div>
                       <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Tipo de período</div>
                       <select value={newRunForm.periodType}
                         onChange={e => setNewRunForm(p => ({ ...p, periodType: e.target.value }))}
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }}>
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }}>
                         <option value="SEMANAL">Semanal</option>
                         <option value="QUINCENAL">Quincenal</option>
                         <option value="MENSUAL">Mensual</option>
@@ -1458,16 +1458,16 @@ export default function HRPage() {
                       <input value={newRunForm.notes}
                         onChange={e => setNewRunForm(p => ({ ...p, notes: e.target.value }))}
                         placeholder="Ej: Quincena junio primera parte"
-                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                        style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
                     <button onClick={() => setShowNewRunModal(false)}
-                      style={{ flex: 1, padding: '8px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 13, cursor: 'pointer' }}>
+                      style={{ flex: 1, padding: '8px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 13, cursor: 'pointer' }}>
                       Cancelar
                     </button>
                     <button onClick={createPayrollRun} disabled={loadingPayroll}
-                      style={{ flex: 1, padding: '8px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer', opacity: loadingPayroll ? 0.6 : 1 }}>
+                      style={{ flex: 1, padding: '8px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer', opacity: loadingPayroll ? 0.6 : 1 }}>
                       {loadingPayroll ? 'Creando...' : 'Crear corrida'}
                     </button>
                   </div>
@@ -1478,8 +1478,8 @@ export default function HRPage() {
             {/* MODAL: Editar conceptos de un entry */}
             {showConceptsModal && selectedEntry && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 500, maxHeight: '80vh', overflowY: 'auto' }}>
-                  <div style={{ fontSize: 16, fontWeight: 500, color: '#c8cdd8', marginBottom: 16 }}>
+                <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 500, maxHeight: '80vh', overflowY: 'auto' }}>
+                  <div style={{ fontSize: 16, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 16 }}>
                     Conceptos — {(() => { const e = employees.find(x => x.id === selectedEntry.employeeId); return e ? `${e.nombre} ${e.apellidos || ''}`.trim() : selectedEntry.employeeId.slice(0, 8) + '…'; })()}
                   </div>
                   <ConceptsEditor
@@ -1506,13 +1506,13 @@ export default function HRPage() {
                 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)' }}>Del</span>
                 <input type="date" value={attendancePeriod.start}
                   onChange={e => setAttendancePeriod(p => ({ ...p, start: e.target.value }))}
-                  style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                  style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)' }}>al</span>
                 <input type="date" value={attendancePeriod.end}
                   onChange={e => setAttendancePeriod(p => ({ ...p, end: e.target.value }))}
-                  style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                  style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                 <button onClick={loadPeriodAttendance}
-                  style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer' }}>
+                  style={{ padding: '6px 14px', borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer' }}>
                   Cargar
                 </button>
               </div>
@@ -1525,7 +1525,7 @@ export default function HRPage() {
                 <table style={{ borderCollapse: 'collapse', fontSize: 12, minWidth: '100%' }}>
                   <thead>
                     <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'rgba(255,255,255,0.62)', fontWeight: 500, minWidth: 160, position: 'sticky', left: 0, background: '#0f1117' }}>Empleado</th>
+                      <th style={{ padding: '8px 12px', textAlign: 'left', color: 'rgba(255,255,255,0.62)', fontWeight: 500, minWidth: 160, position: 'sticky', left: 0, background: 'rgb(var(--canvas))' }}>Empleado</th>
                       {(() => {
                         const days: Date[] = [];
                         const start = new Date(attendancePeriod.start + 'T12:00:00');
@@ -1561,10 +1561,10 @@ export default function HRPage() {
 
                       return (
                         <tr key={emp.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                          <td style={{ padding: '8px 12px', position: 'sticky', left: 0, background: '#0f1117' }}>
+                          <td style={{ padding: '8px 12px', position: 'sticky', left: 0, background: 'rgb(var(--canvas))' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                               <EmpAvatar emp={emp} photos={employeePhotos} />
-                              <span style={{ color: '#c8cdd8', fontWeight: 500 }}>{emp.nombre}</span>
+                              <span style={{ color: 'rgb(var(--text-soft))', fontWeight: 500 }}>{emp.nombre}</span>
                               <button
                                 onClick={() => loadAudit(emp)}
                                 style={{ fontSize: 12, padding: '2px 6px', borderRadius: 4, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}
@@ -1594,7 +1594,7 @@ export default function HRPage() {
                               </td>
                             );
                           })}
-                          <td style={{ padding: '8px 12px', textAlign: 'center', color: '#4ade80', fontWeight: 500 }}>
+                          <td style={{ padding: '8px 12px', textAlign: 'center', color: 'rgb(var(--ok))', fontWeight: 500 }}>
                             {workedDays}
                           </td>
                         </tr>
@@ -1608,25 +1608,25 @@ export default function HRPage() {
             {/* Modal: captura horas extra */}
             {showOvertimeModal && overtimeTarget && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 340 }}>
-                  <div style={{ fontSize: 15, fontWeight: 500, color: '#c8cdd8', marginBottom: 16 }}>Tiempo extra — {overtimeTarget.date}</div>
+                <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 340 }}>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 16 }}>Tiempo extra — {overtimeTarget.date}</div>
                   <div style={{ marginBottom: 12 }}>
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Horas extra</div>
                     <input type="number" min={0.5} max={12} step={0.5}
                       value={overtimeTarget.hours}
                       onChange={e => setOvertimeTarget(p => p ? ({ ...p, hours: parseFloat(e.target.value) || 0 }) : p)}
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                   </div>
                   <div style={{ marginBottom: 16 }}>
                     <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginBottom: 4 }}>Nota (opcional)</div>
                     <input value={overtimeTarget.note}
                       onChange={e => setOvertimeTarget(p => p ? ({ ...p, note: e.target.value }) : p)}
                       placeholder="Ej: Cierre de mes"
-                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: '#0f1117', color: '#c8cdd8', fontSize: 13 }} />
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'rgb(var(--canvas))', color: 'rgb(var(--text-soft))', fontSize: 13 }} />
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button onClick={() => { setShowOvertimeModal(false); setOvertimeTarget(null); }}
-                      style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 13, cursor: 'pointer' }}>
+                      style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 13, cursor: 'pointer' }}>
                       Cancelar
                     </button>
                     <button onClick={async () => {
@@ -1636,7 +1636,7 @@ export default function HRPage() {
                         setOvertimeTarget(null);
                       }
                     }}
-                      style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: '#8fafd4', fontSize: 13, cursor: 'pointer' }}>
+                      style={{ flex: 1, padding: 8, borderRadius: 8, border: '1px solid rgba(123,156,204,0.3)', background: 'rgba(123,156,204,0.1)', color: 'rgb(var(--accent))', fontSize: 13, cursor: 'pointer' }}>
                       Guardar
                     </button>
                   </div>
@@ -1647,8 +1647,8 @@ export default function HRPage() {
             {/* Modal: historial de auditoría de incidencias */}
             {showAuditModal && auditEmployee && (
               <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ background: '#141820', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 660, maxHeight: '80vh', overflowY: 'auto' }}>
-                  <div style={{ fontSize: 15, fontWeight: 500, color: '#c8cdd8', marginBottom: 16 }}>
+                <div style={{ background: 'rgb(var(--panel))', borderRadius: 12, border: '1px solid rgba(255,255,255,0.1)', padding: 24, width: 660, maxHeight: '80vh', overflowY: 'auto' }}>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: 'rgb(var(--text-soft))', marginBottom: 16 }}>
                     Historial de cambios — {auditEmployee.nombre} {auditEmployee.apellidos}
                   </div>
                   {auditLogs.length === 0 ? (
@@ -1666,12 +1666,12 @@ export default function HRPage() {
                         {auditLogs.map((log: any) => (
                           <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)', opacity: log.reverted ? 0.4 : 1 }}>
                             <td style={{ padding: '8px 6px', color: 'rgba(255,255,255,0.62)' }}>{new Date(log.createdAt).toLocaleDateString('es-MX')}</td>
-                            <td style={{ padding: '8px 6px', color: '#c8cdd8' }}>{log.date}</td>
+                            <td style={{ padding: '8px 6px', color: 'rgb(var(--text-soft))' }}>{log.date}</td>
                             <td style={{ padding: '8px 6px', color: 'rgba(252,165,165,0.8)' }}>{log.previousIncidenceType || log.previousStatus || '—'}</td>
-                            <td style={{ padding: '8px 6px', color: '#4ade80' }}>{log.newIncidenceType || log.newStatus || '—'}</td>
+                            <td style={{ padding: '8px 6px', color: 'rgb(var(--ok))' }}>{log.newIncidenceType || log.newStatus || '—'}</td>
                             <td style={{ padding: '8px 6px', color: 'rgba(255,255,255,0.62)' }}>{log.changeReason || '—'}</td>
                             <td style={{ padding: '8px 6px', color: 'rgba(255,255,255,0.62)', fontSize: 12 }}>{log.changedBy}</td>
-                            <td style={{ padding: '8px 6px', color: log.approvedBy ? '#4ade80' : 'rgba(255,255,255,0.2)', fontSize: 12 }}>{log.approvedBy || 'Pendiente'}</td>
+                            <td style={{ padding: '8px 6px', color: log.approvedBy ? 'rgb(var(--ok))' : 'rgba(255,255,255,0.2)', fontSize: 12 }}>{log.approvedBy || 'Pendiente'}</td>
                             <td style={{ padding: '8px 6px' }}>
                               {!log.reverted && (
                                 <button
@@ -1692,7 +1692,7 @@ export default function HRPage() {
                     </table>
                   )}
                   <button onClick={() => setShowAuditModal(false)}
-                    style={{ marginTop: 16, padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: '#c8cdd8', fontSize: 13, cursor: 'pointer', width: '100%' }}>
+                    style={{ marginTop: 16, padding: '8px 20px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', background: 'transparent', color: 'rgb(var(--text-soft))', fontSize: 13, cursor: 'pointer', width: '100%' }}>
                     Cerrar
                   </button>
                 </div>
@@ -1705,19 +1705,19 @@ export default function HRPage() {
         {tab === "turnos" && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h2 style={{ fontSize: 14, fontWeight: 500, margin: 0, color: '#c8cdd8' }}>Turnos de trabajo</h2>
-              {puedeCrearRh && (<button onClick={() => setShowShiftForm(true)} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>+ Nuevo Turno</button>)}
+              <h2 style={{ fontSize: 14, fontWeight: 500, margin: 0, color: 'rgb(var(--text-soft))' }}>Turnos de trabajo</h2>
+              {puedeCrearRh && (<button onClick={() => setShowShiftForm(true)} style={{ padding: '6px 14px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', cursor: 'pointer' }}>+ Nuevo Turno</button>)}
             </div>
             {loadingShifts ? (
               <div style={{ color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Cargando...</div>
             ) : shifts.length === 0 ? (
-              <div style={{ padding: 24, borderRadius: 10, background: '#141820', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Sin turnos configurados</div>
+              <div style={{ padding: 24, borderRadius: 10, background: 'rgb(var(--panel))', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Sin turnos configurados</div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
                 {shifts.map((s) => (
-                  <div key={s.id} style={{ borderRadius: 10, padding: 16, background: '#141820', border: '1px solid rgba(255,255,255,0.07)' }}>
+                  <div key={s.id} style={{ borderRadius: 10, padding: 16, background: 'rgb(var(--panel))', border: '1px solid rgba(255,255,255,0.07)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                      <span style={{ fontWeight: 500, fontSize: 13, color: '#c8cdd8' }}>{s.name}</span>
+                      <span style={{ fontWeight: 500, fontSize: 13, color: 'rgb(var(--text-soft))' }}>{s.name}</span>
                       {puedeEliminarRh && <button onClick={() => deleteShift(s.id)} style={{ fontSize: 12, color: 'rgba(252,165,165,0.6)', background: 'none', border: 'none', cursor: 'pointer' }}>Eliminar</button>}
                     </div>
                     <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', margin: 0 }}>{s.startTime} — {s.endTime}</p>
@@ -1728,8 +1728,8 @@ export default function HRPage() {
             )}
             {showShiftForm && (
               <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 50 }}>
-                <div style={{ background: "#141820", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, padding: 24, width: "100%", maxWidth: 360 }}>
-                  <h3 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 16px', color: '#c8cdd8' }}>Nuevo Turno</h3>
+                <div style={{ background: "rgb(var(--panel))", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, padding: 24, width: "100%", maxWidth: 360 }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 600, margin: '0 0 16px', color: 'rgb(var(--text-soft))' }}>Nuevo Turno</h3>
                   <div style={{ marginBottom: 12 }}>
                     <label style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', display: 'block', marginBottom: 4 }}>Nombre</label>
                     <input value={shiftForm.name} onChange={(e) => setShiftForm((p) => ({ ...p, name: e.target.value }))} className={inp} />
@@ -1746,7 +1746,7 @@ export default function HRPage() {
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button onClick={() => setShowShiftForm(false)} style={{ flex: 1, padding: '8px', fontSize: 12, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>Cancelar</button>
-                    <button onClick={saveShift} style={{ flex: 1, padding: '8px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', fontWeight: 500, cursor: 'pointer' }}>Guardar</button>
+                    <button onClick={saveShift} style={{ flex: 1, padding: '8px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', fontWeight: 500, cursor: 'pointer' }}>Guardar</button>
                   </div>
                 </div>
               </div>
@@ -1769,13 +1769,13 @@ export default function HRPage() {
           const todayMonth = today.getMonth() + 1;
           return (
             <div>
-              <h2 style={{ fontSize: 14, fontWeight: 500, marginBottom: 16, color: '#c8cdd8' }}>
+              <h2 style={{ fontSize: 14, fontWeight: 500, marginBottom: 16, color: 'rgb(var(--text-soft))' }}>
                 Cumpleaños este mes
               </h2>
               {loadingBirthdays ? (
                 <div style={{ color: 'rgba(255,255,255,0.62)', fontSize: 13 }}>Cargando...</div>
               ) : birthdays.length === 0 ? (
-                <div style={{ padding: 24, borderRadius: 10, background: '#141820', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.62)', fontSize: 13, textAlign: 'center' }}>
+                <div style={{ padding: 24, borderRadius: 10, background: 'rgb(var(--panel))', border: '1px solid rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.62)', fontSize: 13, textAlign: 'center' }}>
                   Sin cumpleaños este mes
                 </div>
               ) : (
@@ -1793,19 +1793,19 @@ export default function HRPage() {
                       <div key={b.id} style={{
                         display: 'flex', alignItems: 'center', gap: 14,
                         padding: '12px 16px', borderRadius: 10,
-                        background: isToday ? 'rgba(123,156,204,0.06)' : '#141820',
+                        background: isToday ? 'rgba(123,156,204,0.06)' : 'rgb(var(--panel))',
                         border: `1px solid ${isToday ? 'rgba(123,156,204,0.2)' : 'rgba(255,255,255,0.07)'}`,
                       }}>
                         {emp
                           ? <EmpAvatar emp={emp} photos={employeePhotos} />
                           : (
-                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#1c2030', color: 'rgba(255,255,255,0.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0, border: '1px solid rgba(255,255,255,0.06)' }}>
+                            <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgb(var(--surface-2))', color: 'rgba(255,255,255,0.62)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 600, flexShrink: 0, border: '1px solid rgba(255,255,255,0.06)' }}>
                               {((b.nombre?.[0] || '') + (b.apellidos?.[0] || '')).toUpperCase() || '?'}
                             </div>
                           )
                         }
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontWeight: 500, color: '#c8cdd8', fontSize: 13 }}>
+                          <div style={{ fontWeight: 500, color: 'rgb(var(--text-soft))', fontSize: 13 }}>
                             {b.nombre} {b.apellidos}
                           </div>
                           <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginTop: 2 }}>
@@ -1813,7 +1813,7 @@ export default function HRPage() {
                           </div>
                         </div>
                         <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <div style={{ fontSize: 12.5, color: isToday ? '#7b9ccc' : 'rgba(255,255,255,0.55)', fontWeight: isToday ? 600 : 400 }}>
+                          <div style={{ fontSize: 12.5, color: isToday ? 'rgb(var(--accent-alt))' : 'rgba(255,255,255,0.55)', fontWeight: isToday ? 600 : 400 }}>
                             {String(bDay).padStart(2, '0')}/{String(bMonth).padStart(2, '0')}
                           </div>
                           <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', marginTop: 2 }}>
@@ -1839,9 +1839,9 @@ export default function HRPage() {
       {showAttendanceModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 500 }}
           onClick={(e) => { if (e.target === e.currentTarget) setShowAttendanceModal(false); }}>
-          <div style={{ background: '#141820', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 12, padding: 24, width: '100%', maxWidth: 420 }}>
+          <div style={{ background: 'rgb(var(--panel))', border: '1px solid rgba(255,255,255,0.09)', borderRadius: 12, padding: 24, width: '100%', maxWidth: 420 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, color: '#c8cdd8' }}>Registrar Asistencia</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, color: 'rgb(var(--text-soft))' }}>Registrar Asistencia</h3>
               <button onClick={() => setShowAttendanceModal(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.62)', cursor: 'pointer', fontSize: 20, lineHeight: 1 }}>×</button>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -1871,7 +1871,7 @@ export default function HRPage() {
             </div>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 20 }}>
               <button onClick={() => setShowAttendanceModal(false)} style={{ padding: '7px 14px', fontSize: 12, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>Cancelar</button>
-              <button onClick={createManualAttendance} disabled={attendanceSaving} style={{ padding: '7px 18px', fontSize: 12, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', fontWeight: 500, cursor: 'pointer', opacity: attendanceSaving ? 0.6 : 1 }}>
+              <button onClick={createManualAttendance} disabled={attendanceSaving} style={{ padding: '7px 18px', fontSize: 12, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', fontWeight: 500, cursor: 'pointer', opacity: attendanceSaving ? 0.6 : 1 }}>
                 {attendanceSaving ? 'Guardando...' : 'Guardar'}
               </button>
             </div>
@@ -1883,21 +1883,21 @@ export default function HRPage() {
       {showEmpModal && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }}
           onClick={(e) => { if (e.target === e.currentTarget) setShowEmpModal(false); }}>
-          <div style={{ background: "#141820", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, width: "100%", maxWidth: 640, maxHeight: "92vh", display: "flex", flexDirection: "column" }}>
+          <div style={{ background: "rgb(var(--panel))", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, width: "100%", maxWidth: 640, maxHeight: "92vh", display: "flex", flexDirection: "column" }}>
             {/* Header */}
             <div style={{ padding: "20px 24px 0", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, color: '#c8cdd8' }}>{isEdit ? "Editar Empleado" : "Nuevo Empleado"}</h2>
+                <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, color: 'rgb(var(--text-soft))' }}>{isEdit ? "Editar Empleado" : "Nuevo Empleado"}</h2>
                 <button onClick={() => setShowEmpModal(false)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.62)', cursor: 'pointer', fontSize: 20, lineHeight: 1 }}>×</button>
               </div>
               <div style={{ display: 'flex', gap: 0, overflowX: 'auto' }}>
                 {((['personal', 'laboral', 'nomina'] as const) as readonly string[]).concat(isEdit ? ['expediente'] : []).map((t) => (
                   <button key={t} onClick={() => setModalTab(t as any)} style={{
                     padding: '8px 14px', fontSize: 12.5, fontWeight: modalTab === t ? 500 : 400,
-                    color: modalTab === t ? '#c8cdd8' : 'rgba(255,255,255,0.35)',
-                    borderBottom: `2px solid ${modalTab === t ? '#7b9ccc' : 'transparent'}`,
+                    color: modalTab === t ? 'rgb(var(--text-soft))' : 'rgba(255,255,255,0.35)',
+                    borderBottom: `2px solid ${modalTab === t ? 'rgb(var(--accent-alt))' : 'transparent'}`,
                     background: 'transparent', border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
-                    borderBottomWidth: 2, borderBottomStyle: 'solid', borderBottomColor: modalTab === t ? '#7b9ccc' : 'transparent',
+                    borderBottomWidth: 2, borderBottomStyle: 'solid', borderBottomColor: modalTab === t ? 'rgb(var(--accent-alt))' : 'transparent',
                   }}>
                     {t === 'personal' ? 'Datos Personales' : t === 'laboral' ? 'Relación Laboral' : t === 'nomina' ? 'Nómina' : 'Expediente'}
                   </button>
@@ -2009,7 +2009,7 @@ export default function HRPage() {
                   {/* Salario estimado — solo lectura */}
                   <div className="col-span-2">
                     <label className="block text-xs text-slate-400 mb-1">Salario estimado por período</label>
-                    <div style={{ padding: '8px 12px', borderRadius: 6, background: 'rgba(123,156,204,0.06)', border: '1px solid rgba(123,156,204,0.15)', fontSize: 14, fontWeight: 600, color: '#7b9ccc' }}>
+                    <div style={{ padding: '8px 12px', borderRadius: 6, background: 'rgba(123,156,204,0.06)', border: '1px solid rgba(123,156,204,0.15)', fontSize: 14, fontWeight: 600, color: 'rgb(var(--accent-alt))' }}>
                       ${salarioEstimado.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
                       <span style={{ fontSize: 12, fontWeight: 400, color: 'rgba(255,255,255,0.62)', marginLeft: 8 }}>
                         {sdModal} × {periodoModal === 'SEMANAL' ? 7 : periodoModal === 'CATORCENAL' ? 14 : 15} días
@@ -2047,12 +2047,12 @@ export default function HRPage() {
                   <div style={{ borderRadius: 8, border: '1px solid rgba(255,255,255,0.08)', background: 'rgba(255,255,255,0.02)', padding: 16 }}>
                     <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 12 }}>Subir documento con análisis OCR</p>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <select value={ocrTipo} onChange={(e) => setOcrTipo(e.target.value)} style={{ background: '#1a1f2e', border: '1px solid rgba(255,255,255,0.1)', color: '#c8cdd8', borderRadius: 6, padding: '7px 10px', fontSize: 12 }}>
+                      <select value={ocrTipo} onChange={(e) => setOcrTipo(e.target.value)} style={{ background: 'rgb(var(--popover))', border: '1px solid rgba(255,255,255,0.1)', color: 'rgb(var(--text-soft))', borderRadius: 6, padding: '7px 10px', fontSize: 12 }}>
                         {TIPOS_DOC.map((t) => <option key={t} value={t}>{t}</option>)}
                       </select>
                       <label style={{ flex: 1, cursor: ocrLoading ? 'not-allowed' : 'pointer' }}>
                         <input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => uploadOcrDocument(e, ocrTipo)} className="hidden" disabled={ocrLoading} />
-                        <span style={{ display: 'block', borderRadius: 6, border: `1px dashed ${ocrLoading ? 'rgba(255,255,255,0.1)' : 'rgba(123,156,204,0.4)'}`, padding: '7px 14px', textAlign: 'center', fontSize: 12.5, color: ocrLoading ? 'rgba(255,255,255,0.25)' : '#7b9ccc', transition: 'all 0.15s' }}>
+                        <span style={{ display: 'block', borderRadius: 6, border: `1px dashed ${ocrLoading ? 'rgba(255,255,255,0.1)' : 'rgba(123,156,204,0.4)'}`, padding: '7px 14px', textAlign: 'center', fontSize: 12.5, color: ocrLoading ? 'rgba(255,255,255,0.25)' : 'rgb(var(--accent-alt))', transition: 'all 0.15s' }}>
                           {ocrLoading ? "Analizando..." : "Seleccionar archivo (PDF, JPG, PNG)"}
                         </span>
                       </label>
@@ -2069,14 +2069,14 @@ export default function HRPage() {
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                       {docs.map((doc) => (
-                        <div key={doc.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 8, border: '1px solid rgba(255,255,255,0.07)', background: '#141820', padding: '10px 14px' }}>
+                        <div key={doc.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 8, border: '1px solid rgba(255,255,255,0.07)', background: 'rgb(var(--panel))', padding: '10px 14px' }}>
                           <div style={{ overflow: 'hidden' }}>
-                            <span style={{ fontSize: 12, fontWeight: 600, color: '#7b9ccc', marginRight: 8 }}>{doc.tipo}</span>
-                            <span style={{ fontSize: 13, color: '#c8cdd8' }}>{doc.nombre || doc.tipo}</span>
-                            {doc.ocrConfirmed && <span style={{ marginLeft: 8, fontSize: 12, color: '#4ade80' }}>✓ OCR confirmado</span>}
+                            <span style={{ fontSize: 12, fontWeight: 600, color: 'rgb(var(--accent-alt))', marginRight: 8 }}>{doc.tipo}</span>
+                            <span style={{ fontSize: 13, color: 'rgb(var(--text-soft))' }}>{doc.nombre || doc.tipo}</span>
+                            {doc.ocrConfirmed && <span style={{ marginLeft: 8, fontSize: 12, color: 'rgb(var(--ok))' }}>✓ OCR confirmado</span>}
                           </div>
                           <div style={{ display: 'flex', gap: 8, flexShrink: 0, marginLeft: 12 }}>
-                            {(doc.fileData || doc.url) && <button onClick={() => openDoc(doc)} style={{ fontSize: 12, color: '#7b9ccc', background: 'none', border: 'none', cursor: 'pointer' }}>Ver</button>}
+                            {(doc.fileData || doc.url) && <button onClick={() => openDoc(doc)} style={{ fontSize: 12, color: 'rgb(var(--accent-alt))', background: 'none', border: 'none', cursor: 'pointer' }}>Ver</button>}
                             {puedeEliminarRh && <button onClick={() => removeDoc(doc.id)} style={{ fontSize: 12, color: 'rgba(252,165,165,0.7)', background: 'none', border: 'none', cursor: 'pointer' }}>Eliminar</button>}
                           </div>
                         </div>
@@ -2091,7 +2091,7 @@ export default function HRPage() {
             <div style={{ padding: "14px 24px", borderTop: "1px solid rgba(255,255,255,0.08)", display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button onClick={() => setShowEmpModal(false)} style={{ padding: '7px 16px', fontSize: 12.5, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>Cancelar</button>
               {modalTab !== 'expediente' && (
-                <button onClick={saveEmployee} style={{ padding: '7px 20px', fontSize: 12.5, fontWeight: 500, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>Guardar</button>
+                <button onClick={saveEmployee} style={{ padding: '7px 20px', fontSize: 12.5, fontWeight: 500, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', cursor: 'pointer' }}>Guardar</button>
               )}
             </div>
           </div>
@@ -2101,9 +2101,9 @@ export default function HRPage() {
       {/* Panel de confirmación OCR */}
       {ocrPanel && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1100, padding: 16 }}>
-          <div style={{ background: "#141820", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, width: "100%", maxWidth: 520, maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
+          <div style={{ background: "rgb(var(--panel))", border: "1px solid rgba(255,255,255,0.09)", borderRadius: 12, width: "100%", maxWidth: 520, maxHeight: "85vh", display: "flex", flexDirection: "column" }}>
             <div style={{ padding: "20px 24px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-              <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, color: '#c8cdd8' }}>Datos detectados — revisa y confirma</h3>
+              <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0, color: 'rgb(var(--text-soft))' }}>Datos detectados — revisa y confirma</h3>
               <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.62)', margin: '4px 0 0' }}>Edita los campos si es necesario antes de aplicar al empleado</p>
             </div>
             <div style={{ flex: 1, overflowY: "auto", padding: "16px 24px", display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -2120,7 +2120,7 @@ export default function HRPage() {
             </div>
             <div style={{ padding: "14px 24px", borderTop: "1px solid rgba(255,255,255,0.08)", display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button onClick={() => { setOcrPanel(false); setOcrDocumentId(''); setOcrFields({}); }} style={{ padding: '7px 16px', fontSize: 12.5, borderRadius: 6, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.62)', cursor: 'pointer' }}>Cancelar</button>
-              <button onClick={confirmOcr} style={{ padding: '7px 20px', fontSize: 12.5, fontWeight: 500, borderRadius: 6, background: '#1e2d45', border: '1px solid rgba(123,156,204,0.3)', color: '#8fafd4', cursor: 'pointer' }}>Confirmar y aplicar</button>
+              <button onClick={confirmOcr} style={{ padding: '7px 20px', fontSize: 12.5, fontWeight: 500, borderRadius: 6, background: 'rgb(var(--chip))', border: '1px solid rgba(123,156,204,0.3)', color: 'rgb(var(--accent))', cursor: 'pointer' }}>Confirmar y aplicar</button>
             </div>
           </div>
         </div>
@@ -2128,7 +2128,7 @@ export default function HRPage() {
 
       {/* Toast */}
       {toast && (
-        <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 1200, background: "rgba(74,222,128,0.15)", color: "#4ade80", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 8, padding: "10px 20px", fontSize: 13, boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
+        <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 1200, background: "rgba(74,222,128,0.15)", color: "rgb(var(--ok))", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 8, padding: "10px 20px", fontSize: 13, boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}>
           {toast}
         </div>
       )}

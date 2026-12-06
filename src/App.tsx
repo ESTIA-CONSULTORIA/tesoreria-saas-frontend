@@ -1,3 +1,5 @@
+import ControlInactividad from './core/session/ControlInactividad';
+import { FUENTES } from './core/theme/fuentes';
 import { fijarZonaNegocio } from './core/utils/tiempo';
 import { Routes, Route } from "react-router-dom";
 import { useState, useEffect, useRef, lazy } from "react";
@@ -185,21 +187,11 @@ function App() {
     }
   }, [logoutTrigger]);
 
-  // Cargar Google Font dinámicamente cuando cambie fontFamily
+  // Tipografía elegida: todas son locales (fuentes.css). Si no es una conocida, se queda Montserrat (marca).
   useEffect(() => {
-    if (fontFamily && fontFamily !== 'Inter') {
-      const id = `gfont-${fontFamily.replace(/ /g, '-')}`;
-      if (!document.getElementById(id)) {
-        const link = document.createElement('link');
-        link.id = id;
-        link.rel = 'stylesheet';
-        link.href = `https://fonts.googleapis.com/css2?family=${fontFamily.replace(/ /g, '+')}:wght@300;400;500;600&display=swap`;
-        document.head.appendChild(link);
-      }
-      document.body.style.fontFamily = `'${fontFamily}', sans-serif`;
-    } else {
-      document.body.style.fontFamily = '';
-    }
+    const f = FUENTES.find((x) => x.nombre === fontFamily) ?? FUENTES[0];
+    document.documentElement.style.setProperty('--fuente', f.pila);
+    document.body.style.fontFamily = f.pila;
   }, [fontFamily]);
 
   useEffect(() => {
@@ -291,6 +283,7 @@ function App() {
   return (
     <>
     <UpdatePrompt />
+    {user && <ControlInactividad />}
     {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
     {showOutroSplash && (
       <OutroSplash onDone={() => {
@@ -566,9 +559,11 @@ function App() {
         path="/settings/login-config"
         element={
           <ProtectedRoute>
-            <ModuloRoute modulo="configuracion">
-              <LoginConfigPage />
-            </ModuloRoute>
+            <RoleRoute roles={['SOPORTE']}>
+              <ModuloRoute modulo="configuracion">
+                <LoginConfigPage />
+              </ModuloRoute>
+            </RoleRoute>
           </ProtectedRoute>
         }
       />

@@ -2,7 +2,7 @@
 // (así la skin está puesta antes de que React pinte y no hay parpadeo).
 // Orden: este equipo → preferencia del usuario → negocio → ESTIA. Las skins en preparación (Claro, Alto contraste) solo cuentan para
 // los roles de ROLES_SKINS_EN_PREPARACION; el rol se lee de la sesión guardada (localStorage «user»).
-import { resolverSkin, SKINS, type SkinId } from './skins';
+import { resolverSkin, SKINS, SKINS_PREMIUM, type SkinId } from './skins';
 
 export const CLAVE_DISPOSITIVO = 'ui_skin_device'; // elección de ESTE equipo (gana a todo)
 export const CLAVE_USUARIO = 'ui_skin_user'; // preferencia propia del usuario (viene de login/refresh y de Apariencia)
@@ -28,6 +28,7 @@ export function skinActual(): SkinId {
 export function aplicarSkin(id: SkinId = skinActual()): SkinId {
   if (typeof document === 'undefined') return id;
   document.documentElement.setAttribute('data-skin', id);
+  if (SKINS_PREMIUM.includes(id)) document.documentElement.setAttribute('data-acabado', 'premium'); else document.documentElement.removeAttribute('data-acabado');
   if (posHexActivo()) document.documentElement.setAttribute('data-pos-hex', '1'); else document.documentElement.removeAttribute('data-pos-hex');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', SKINS[id].tokens.bg);
   return id;

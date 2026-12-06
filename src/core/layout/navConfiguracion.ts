@@ -16,7 +16,8 @@ const ADMIN_O_SOPORTE = ['ADMIN', 'SOPORTE'];
 export const SUBNAV_CONFIGURACION: ItemSubnav[] = [
   { label: 'Usuarios', path: '/users' },
   { label: 'General', path: '/settings' },
-  { label: 'Config. Login', path: '/settings/login-config' },
+  // El login de fábrica es de ESTIA: solo soporte lo ajusta; el cliente personaliza únicamente el fondo en Apariencia.
+  { label: 'Config. Login', path: '/settings/login-config', roles: ['SOPORTE'] },
   { label: 'Apariencia', path: '/settings/appearance' },
   { label: 'Campos del Corte', path: '/settings/corte-fields' },
   { label: 'Avisos', path: '/settings/avisos' },

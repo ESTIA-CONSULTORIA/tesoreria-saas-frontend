@@ -430,7 +430,7 @@ export function CobroPOS(p: {
       onElegirForma={p.onElegirForma}
       columnaFormas={
         <>
-          <p className="mt-1 text-xs !text-content-3">PAGOS AGREGADOS</p>
+          <p className="mt-1 text-xs !text-content-3">Pagos agregados</p>
           <div className="max-h-28 space-y-2 overflow-y-auto">
             {p.pagos.length === 0 && <p className="text-sm !text-content-3">Ninguno todavía</p>}
             {p.pagos.map((pf) => (

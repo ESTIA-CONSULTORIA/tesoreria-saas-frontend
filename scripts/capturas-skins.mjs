@@ -24,7 +24,7 @@ const PUERTO = Number(args.puerto ?? 5199);
 const MOVIMIENTO = args.movimiento;
 const API = 'http://api.mock.test';
 // Skins en preparación: solo las ven estos roles (src/core/theme/skins.ts). Con otro rol la app cae en ESTIA, así que esa captura no mostraría la skin pedida.
-const SKINS_EN_PREPARACION = ['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro'];
+const SKINS_EN_PREPARACION = ['claro', 'contraste', 'isotipo', 'oceano-claro', 'pizarra-claro', 'arena-claro', 'pino-claro', 'ciruela-claro'];
 const ROLES_SKINS_EN_PREPARACION = ['ADMIN', 'SOPORTE'];
 const ROL_FORZADO = args.rol; // --rol ADMIN: todas las escenas con ese rol (en vez del suyo)
 const rolDe = (escena) => ROL_FORZADO ?? usuario(escena.usuario).roleCode;

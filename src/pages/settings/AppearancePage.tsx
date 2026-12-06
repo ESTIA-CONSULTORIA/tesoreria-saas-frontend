@@ -1,3 +1,4 @@
+import { FUENTES } from '../../core/theme/fuentes';
 import { useState, useEffect, useRef } from 'react';
 import MainLayout from '../../core/layout/MainLayout';
 import { api } from '../../core/api/api';
@@ -27,12 +28,6 @@ const COLOR_PALETTE = [
   '#8a8a8a','#6e7280','#5a5e6e','#464a5a','#303444',
 ];
 
-const GOOGLE_FONTS = [
-  'Inter','Roboto','Poppins','Montserrat','Lato',
-  'Open Sans','Nunito','Raleway','Source Sans Pro','Merriweather',
-  'Playfair Display','DM Sans','Outfit','Sora','Plus Jakarta Sans',
-  'Figtree','Manrope','Work Sans','IBM Plex Sans','Karla',
-];
 
 interface Form {
   logoUrl: string;
@@ -230,15 +225,19 @@ export default function AppearancePage() {
         <div style={s.section}>
           <div style={s.card}>
             <label style={s.label}>Tipografía</label>
-            <select aria-label="Tipografía" value={form.fontFamily}
-              onChange={e => setForm(f => ({ ...f, fontFamily: e.target.value }))}
-              style={{ ...s.input, fontFamily: form.fontFamily }}>
-              {GOOGLE_FONTS.map(f => (
-                <option key={f} value={f} style={{ fontFamily: f }}>{f}</option>
-              ))}
-            </select>
-            <div style={{ marginTop: 10, padding: '10px 14px', background: 'rgb(var(--surface-2))', borderRadius: 8, fontFamily: form.fontFamily, color: 'rgb(var(--text-1))', fontSize: 14 }}>
-              Vista previa: El sistema de gestión empresarial
+            <div role="radiogroup" aria-label="Tipografía" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
+              {FUENTES.map(f => {
+                const activa = (FUENTES.find(x => x.nombre === form.fontFamily) ?? FUENTES[0]).nombre === f.nombre;
+                return (
+                  <button key={f.nombre} type="button" role="radio" aria-checked={activa}
+                    onClick={() => { setForm(x => ({ ...x, fontFamily: f.nombre })); document.documentElement.style.setProperty('--fuente', f.pila); document.body.style.fontFamily = f.pila; }}
+                    style={{ textAlign: 'left', padding: '12px 14px', borderRadius: 12, cursor: 'pointer', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))', border: `1px solid rgb(var(${activa ? '--accent' : '--border'}))`, fontFamily: f.pila }}>
+                    <div style={{ fontSize: 26, lineHeight: 1.1 }}>Aa</div>
+                    <div style={{ fontSize: 13, marginTop: 6 }}>{f.nombre}{activa ? ' · en uso' : ''}</div>
+                    <div style={{ fontSize: 12, marginTop: 2, color: 'rgb(var(--text-3))' }}>{f.descripcion}</div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

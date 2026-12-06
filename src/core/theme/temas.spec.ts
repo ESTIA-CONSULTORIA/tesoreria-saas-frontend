@@ -5,13 +5,13 @@ import { razon } from './contraste';
 
 describe('temas de color del cliente (COLA-16)', () => {
   it('son 6 familias: Estia y 5 nuevas, cada una con su skin oscura y su skin clara que existen', () => {
-    expect(FAMILIAS.map((f) => f.id)).toEqual(['estia', 'oceano', 'grafito', 'arena', 'bosque', 'ciruela']);
+    expect(FAMILIAS.map((f) => f.id)).toEqual(['estia', 'oceano', 'pizarra', 'arena', 'pino', 'ciruela']);
     for (const f of FAMILIAS) { expect(SKINS[f.oscuro as SkinId], f.oscuro).toBeDefined(); expect(SKINS[f.claro as SkinId], f.claro).toBeDefined(); }
   });
 
-  it('Estia (la de marca) no cambia nunca: sus colores principales son los de siempre', () => {
+  it('Estia (la de marca) no la toca ningún tema nuevo: conserva su paleta (si cambia, es decisión de marca y se actualiza aquí)', () => {
     const t = SKINS.estia.tokens;
-    expect([t.bg, t.nav, t.surface1, t.text1, t.accent, t.btn]).toEqual(['#0A0A0A', '#101010', '#161616', '#F5F5F5', '#8FAFD4', '#2D2D2D']);
+    expect([t.bg, t.nav, t.surface1, t.text1, t.accent, t.btn]).toEqual(['#070D19', '#09111F', '#0F1A2E', '#EEF2F8', '#9DB4D6', '#1F3E78']);
     expect(SKINS.estia.nombre).toBe('ESTIA');
   });
 

@@ -19,16 +19,17 @@ const sesion = (roleCode: string) => localStorage.setItem('user', JSON.stringify
 const attr = () => document.documentElement.getAttribute('data-skin');
 
 describe('opcionesTema: qué skins ofrece el selector del POS', () => {
-  it.each(['CAJERO', 'RECEPCION', 'MESERO', 'CAPITAN', 'GERENTE'])('%s: ESTIA, Oscuro y los 5 temas oscuros (los claros siguen en preparación)', (rol) => {
-    expect(opcionesTema(rol)).toEqual(['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro']);
+  const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-oscuro`)];
+  it.each(['CAJERO', 'RECEPCION', 'MESERO', 'CAPITAN', 'GERENTE'])('%s: las de color, Oscuro y los temas oscuros nuevos (los claros siguen en preparación)', (rol) => {
+    expect(opcionesTema(rol)).toEqual(PARA_TODOS);
   });
-  it.each(['ADMIN', 'SOPORTE'])('%s: todas (15)', (rol) => {
-    expect(opcionesTema(rol)).toHaveLength(15);
-    expect(opcionesTema(rol)).toEqual(expect.arrayContaining(['estia', 'oscuro', 'claro', 'contraste', 'isotipo']));
+  it.each(['ADMIN', 'SOPORTE'])('%s: todas (19)', (rol) => {
+    expect(opcionesTema(rol)).toHaveLength(19);
+    expect(opcionesTema(rol)).toEqual(expect.arrayContaining([...PARA_TODOS, 'claro', 'contraste', 'isotipo']));
   });
-  it('sin rol: solo las de todos (ESTIA, Oscuro y los temas oscuros)', () => {
-    expect(opcionesTema(null)).toHaveLength(7);
-    expect(opcionesTema(undefined)).toHaveLength(7);
+  it('sin rol: solo las de todos', () => {
+    expect(opcionesTema(null)).toEqual(PARA_TODOS);
+    expect(opcionesTema(undefined)).toHaveLength(PARA_TODOS.length);
   });
 });
 

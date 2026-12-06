@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import LayoutAdaptable from '../../core/layout/LayoutAdaptable';
 import { useEsMovil } from '../../core/hooks/useEsMovil';
@@ -66,6 +66,13 @@ export default function ReportesNegocioPage() {
   }, [clave, parametros, cambiarUso]);
   // Al cambiar de reporte se genera solo; los filtros se aplican con el botón.
   useEffect(() => { if (def) void generar(def.agrupar?.[0]?.valor ?? ''); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [def]);
+  // Elegir cajera, sucursal o forma de pago aplica el filtro al momento (antes había que pulsar «Generar» y parecía que no hacía nada).
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) { primeraVez.current = false; return; }
+    if (def) void generar(agrupar);
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [cajeroId, formaPago, sucursalId]);
 
   async function excel() {
     try {
