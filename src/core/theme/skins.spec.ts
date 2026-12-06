@@ -145,10 +145,10 @@ describe('skins visibles y en preparación', () => {
     }
   });
 
-  it('ESTIA conserva los grises de siempre (el fondo, tarjetas y botones no cambian de aspecto)', () => {
+  it('ESTIA usa el Azul Estia del manual de marca (fondo, tarjetas y botones)', () => {
     const t = SKINS.estia.tokens;
     expect([t.bg, t.nav, t.surface1, t.field, t.surface2, t.btn, t.btnHover, t.border]).toEqual(
-      ['#0A0A0A', '#101010', '#161616', '#1B1B1B', '#222222', '#2D2D2D', '#3A3A3A', '#2D2D2D'],
+      ['#080F1E', '#0A1326', '#0E1A31', '#12203A', '#162545', '#0B5FEA', '#0A3FB8', '#1E2F52'],
     );
   });
 });

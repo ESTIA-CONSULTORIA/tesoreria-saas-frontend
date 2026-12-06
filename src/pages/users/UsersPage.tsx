@@ -70,7 +70,7 @@ const MODULE_NAMES: Record<string, string> = {
 const TXT = '#c8cdd8';
 const ACENTO = '#8fafd4';
 const TXT_SUAVE = 'rgba(255,255,255,0.62)';
-const FONDO_LISTA = '#0f1117';
+const FONDO_LISTA = 'rgb(var(--canvas))';
 const FONDO_DETALLE = '#141820';
 
 export default function UsersPage() {

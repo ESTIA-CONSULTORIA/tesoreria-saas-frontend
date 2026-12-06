@@ -102,12 +102,12 @@ export default function SolutionsCenter() {
                       </div>
                     </div>
                     {isActive ? (
-                      <span style={{ fontSize: 12, padding: '3px 8px', borderRadius: 99, background: 'rgb(var(--viz-1) / 0.12)', color: 'rgb(var(--viz-1))', letterSpacing: '0.08em' }}>
-                        ACTIVO
+                      <span style={{ fontSize: 12, padding: '3px 8px', borderRadius: 99, background: 'rgb(var(--viz-1) / 0.12)', color: 'rgb(var(--viz-1))', }}>
+                        Activo
                       </span>
                     ) : m.isAddon ? (
                       <span style={{ fontSize: 12, padding: '3px 8px', borderRadius: 99, background: 'rgb(var(--accent) / 0.08)', color: 'rgb(var(--accent))', letterSpacing: '0.08em' }}>
-                        ADD-ON
+                        Add-on
                       </span>
                     ) : (
                       <span style={{ fontSize: 12, padding: '3px 8px', borderRadius: 99, background: 'rgb(var(--veil) / 0.05)', color: 'rgb(var(--veil) / max(0.5, var(--alfa-texto-min)))', letterSpacing: '0.08em' }}>

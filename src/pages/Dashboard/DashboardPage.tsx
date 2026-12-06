@@ -460,7 +460,7 @@ export default function DashboardPage() {
                           iconType="rect"
                           formatter={(value: string) => <span style={{ color: 'rgb(var(--text-2))', fontSize: '12px' }}>{value}</span>}
                         />
-                        <Bar dataKey="Ingresos" fill="rgb(var(--text-2))" name="Ingresos" radius={[0, 0, 0, 0]} />
+                        <Bar dataKey="Ingresos" fill="rgb(var(--accent))" name="Ingresos" radius={[0, 0, 0, 0]} />
                         <Bar dataKey="Egresos" fill="rgb(var(--viz-5))" name="Egresos" radius={[0, 0, 0, 0]} />
                         <Bar dataKey="Saldo" fill="rgb(var(--viz-6))" name="Saldo" radius={[0, 0, 0, 0]} />
                       </BarChart>
