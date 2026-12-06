@@ -34,13 +34,13 @@ function guirnalda(ctx: CanvasRenderingContext2D, ancho: number, colores: string
   ctx.restore();
 }
 
-// Partículas suaves sobre todo el login. No reciben clics, respetan «reducir movimiento» (entonces no se dibujan) y se pausan con la pestaña oculta.
+// Partículas suaves sobre todo el login. No reciben clics, se animan siempre (aunque el equipo tenga reducidas las animaciones) y se pausan con la pestaña oculta.
 export default function MotivoTemporada({ motivo }: { motivo: Motivo }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!canvas || !ctx) return;
     const ajustar = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
     ajustar();
     window.addEventListener('resize', ajustar);
