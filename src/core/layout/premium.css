@@ -129,3 +129,8 @@ html[data-skin='estia'] [data-modal-apariencia='sistema'] {
 html[data-skin='estia'] main :is(h1, h2, h3) { letter-spacing: -.01em; }
 html[data-skin='estia'] tbody td:first-child { font-weight: 600; }
 html[data-skin='estia'] th { border-bottom: 1px solid rgb(var(--accent) / .35) !important; }
+
+/* Logos de ESTIA sobre el fondo marino sin recuadro negro: se apoyan directo en la barra. */
+html:is([data-skin='estia'], [data-skin='oscuro']) .lateral .logo-estia { background: transparent; border-radius: 0; }
+html:is([data-skin='estia'], [data-skin='oscuro']) .lateral-pie img { background: transparent; padding: 0; border-radius: 0; box-shadow: none; height: 24px; opacity: .92; }
+html:is([data-skin='estia'], [data-skin='oscuro']) .lateral-pie { border-top-color: rgb(var(--veil) / .06); }
