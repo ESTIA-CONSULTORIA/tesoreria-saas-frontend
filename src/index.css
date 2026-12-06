@@ -204,6 +204,12 @@ th {
 tr:hover td { background-color: rgb(var(--field)) !important; }
 td { border-color: rgb(var(--border)) !important; }
 
+/* Cifras como libro de caja (COLA-17): dígitos de ancho fijo para que los montos alineen en columna; las columnas numéricas (text-right) llevan peso medio. */
+td, th, .tabular, [data-cifra] { font-variant-numeric: tabular-nums; }
+td.text-right, th.text-right { font-feature-settings: 'tnum' 1; }
+/* Regla algo más marcada cada 5 renglones en tablas largas (solo con 10 o más filas: no estorba en listas cortas) */
+tbody:has(tr:nth-child(10)) tr:nth-child(5n) td { border-bottom-color: rgb(var(--border-field) / 0.45) !important; }
+
 /* Cards y panels */
 .rounded-lg, .rounded-xl {
   background-color: rgb(var(--surface-1));
