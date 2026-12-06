@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { esFalloDeDescarga } from './falloDeDescarga';
 
@@ -9,6 +9,11 @@ describe('carga diferida de pantallas', () => {
     const app = readFileSync('src/App.tsx', 'utf8');
     const directas = [...app.matchAll(/^import .*from ["']\.\/pages\/([^"']+)["'];/gm)].map((m) => m[1]);
     expect(directas.sort()).toEqual(['Login/LoginPage', 'ejecutivo/PuertaPin', 'ejecutivo/ejecutivoLogic', 'prueba/PruebaWizard']);
+  });
+
+  // La página estática vieja se quedaba en la app instalada (la app guardada la servía en /executive) y mostraba una vista anterior.
+  it('no hay una página estática que tape /executive', () => {
+    expect(existsSync('public/executive.html')).toBe(false);
   });
 
   it('distingue un fallo de descarga de un error de la pantalla', () => {
