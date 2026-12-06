@@ -6,7 +6,9 @@
 // pantallas migradas (olas 0 y 1), y en una skin clara esos colores se verían mal. Solo las ven ADMIN y SOPORTE (SKINS_EN_PREPARACION)
 // hasta terminar las olas 2 a 4 (ver docs/PLAN-SKINS.md).
 
-export type SkinId = 'estia' | 'oscuro' | 'claro' | 'contraste' | 'isotipo';
+import { construirTemas, FAMILIAS_NUEVAS, type TemaNuevoId } from './temas.ts';
+
+export type SkinId = 'estia' | 'oscuro' | 'claro' | 'contraste' | 'isotipo' | TemaNuevoId;
 
 export const SKIN_POR_DEFECTO: SkinId = 'estia';
 
@@ -160,7 +162,7 @@ export interface Forma {
  * skin clara, una veladura oscura al 50 % sobre blanco da 3.4:1, así que el piso la sube hasta cumplir el contraste.
  */
 type DefSkin = { nombre: string; descripcion: string; alfaTextoMin: number; tokens: Tokens };
-const SKINS_BASE: Record<Exclude<SkinId, 'isotipo'>, DefSkin> = {
+const SKINS_BASE: Record<'estia' | 'oscuro' | 'claro' | 'contraste', DefSkin> = {
   estia: {
     nombre: 'ESTIA',
     descripcion: 'La de siempre: grafito sobrio.',
@@ -385,7 +387,9 @@ const ISOTIPO: DefSkin = {
   },
 };
 
-export const SKINS: Record<SkinId, DefSkin> = { ...SKINS_BASE, isotipo: ISOTIPO };
+// Temas de color del cliente (COLA-16): se construyen en temas.ts sobre las bases Oscuro y Claro.
+const TEMAS = construirTemas(SKINS_BASE.oscuro.tokens, SKINS_BASE.claro.tokens);
+export const SKINS: Record<SkinId, DefSkin> = { ...SKINS_BASE, isotipo: ISOTIPO, ...TEMAS };
 
 const FORMA_NEUTRA: Forma = {
   biselL: '0px', biselA: '0px', elevX: '0px', elevY: '0px',
@@ -394,6 +398,7 @@ const FORMA_NEUTRA: Forma = {
 
 /** Forma de cada skin. Las existentes, neutras; Isotipo: bisel 24×14 (30°), elevación dura a 30° de 8 px, Montserrat en las cifras. */
 export const FORMAS: Record<SkinId, Forma> = {
+  ...(Object.fromEntries(Object.keys(TEMAS).map((id) => [id, FORMA_NEUTRA])) as Record<TemaNuevoId, Forma>),
   estia: FORMA_NEUTRA,
   oscuro: FORMA_NEUTRA,
   claro: FORMA_NEUTRA,
@@ -405,10 +410,10 @@ export const FORMAS: Record<SkinId, Forma> = {
 };
 
 /** Skins que se ofrecen a todos los usuarios (el orden es el de la pantalla de Apariencia). */
-export const SKINS_VISIBLES: SkinId[] = ['estia', 'oscuro'];
+export const SKINS_VISIBLES: SkinId[] = ['estia', 'oscuro', ...FAMILIAS_NUEVAS.map((f) => `${f.id}-oscuro` as SkinId)];
 
 /** Skins ya definidas pero aún no ofrecidas a todos: solo para estos roles hasta terminar las olas 2 a 4. (El backend repite la lista: users/ui-prefs.util.ts.) */
-export const SKINS_EN_PREPARACION: SkinId[] = ['claro', 'contraste', 'isotipo'];
+export const SKINS_EN_PREPARACION: SkinId[] = ['claro', 'contraste', 'isotipo', ...FAMILIAS_NUEVAS.map((f) => `${f.id}-claro` as SkinId)];
 export const ROLES_SKINS_EN_PREPARACION: string[] = ['ADMIN', 'SOPORTE'];
 
 /** ¿Este rol puede ver / elegir esta skin? */
@@ -444,6 +449,7 @@ export function cssSkins(): string {
     bloque('[data-skin="claro"]', 'claro') +
     bloque('[data-skin="contraste"]', 'contraste') +
     bloque('[data-skin="isotipo"]', 'isotipo') +
+    (Object.keys(TEMAS) as SkinId[]).map((id) => bloque(`[data-skin="${id}"]`, id)).join('') +
     // Impresión (recibos, cortes): siempre sobre papel claro, sea cual sea la skin. Gana a [data-skin=…] por especificidad (html[data-skin]).
     '@media print {\n' + bloque('html, html[data-skin]', 'claro') + '}\n'
   );

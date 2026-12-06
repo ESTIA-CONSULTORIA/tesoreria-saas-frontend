@@ -12,8 +12,8 @@
       // que src/core/theme/aplicarSkin.ts; 'claro', 'contraste' e 'isotipo' (en preparación) solo para los roles ADMIN y SOPORTE de la sesión guardada.
       (function () {
         try {
-          var ok = ['estia', 'oscuro'];
-          var prep = ['claro', 'contraste', 'isotipo'];
+          var ok = ['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro'];
+          var prep = ['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro'];
           var rol = null;
           try { rol = (JSON.parse(localStorage.getItem('user') || 'null') || {}).roleCode; } catch (e) {}
           if (rol === 'ADMIN' || rol === 'SOPORTE') ok = ok.concat(prep);

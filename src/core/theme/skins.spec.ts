@@ -126,14 +126,14 @@ describe('skin contraste: 7:1', () => {
 
 describe('skins visibles y en preparación', () => {
   it('para todos solo ESTIA y Oscuro; Claro, Alto contraste e Isotipo existen pero solo los ven ADMIN y SOPORTE', () => {
-    expect(SKINS_VISIBLES).toEqual(['estia', 'oscuro']);
-    expect(SKINS_EN_PREPARACION).toEqual(['claro', 'contraste', 'isotipo']);
+    expect(SKINS_VISIBLES).toEqual(['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro']);
+    expect(SKINS_EN_PREPARACION).toEqual(['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro']);
     expect(esSkinId('isotipo')).toBe(true);
     expect(esSkinId('claro')).toBe(true);
     expect(esSkinId('contraste')).toBe(true);
     for (const id of [...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]) expect(SKINS[id]).toBeDefined();
-    for (const rol of ['ADMIN', 'SOPORTE']) expect(skinsParaRol(rol)).toEqual(['estia', 'oscuro', 'claro', 'contraste', 'isotipo']);
-    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(['estia', 'oscuro']);
+    for (const rol of ['ADMIN', 'SOPORTE']) expect(new Set(skinsParaRol(rol))).toEqual(new Set([...['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro'], ...['claro', 'contraste', 'isotipo', 'oceano-claro', 'grafito-claro', 'arena-claro', 'bosque-claro', 'ciruela-claro']]));
+    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(['estia', 'oscuro', 'oceano-oscuro', 'grafito-oscuro', 'arena-oscuro', 'bosque-oscuro', 'ciruela-oscuro']);
     expect(puedeVerSkin('claro', 'CAJERO')).toBe(false);
     expect(puedeVerSkin('oscuro', 'CAJERO')).toBe(true);
   });
@@ -234,7 +234,7 @@ describe.each(Object.keys(SKINS) as SkinId[])('skin %s: piso de opacidad del tex
 
   it('las skins oscuras no cambian (piso 0); las demás lo exigen', () => {
     expect(piso >= 0 && piso <= 1).toBe(true);
-    if (id === 'estia' || id === 'oscuro' || id === 'isotipo') expect(piso).toBe(0);
+    if (id === 'estia' || id === 'oscuro' || id === 'isotipo' || id.endsWith('-oscuro')) expect(piso).toBe(0);
     else expect(piso).toBeGreaterThan(0);
   });
 

@@ -8,6 +8,7 @@ import { fijarSkinDispositivo, fijarSkinNegocio, fijarSkinUsuario, rolActual, sk
 import { useAuthStore } from '../../core/store/useAuthStore';
 import { negocioDeAjustes } from '../../core/api/negocioActivo';
 import { useLogos } from '../../core/branding/useLogos';
+import { SelectorTemas } from './SelectorTemas';
 
 const COLOR_PALETTE = [
   // Azules y grises
@@ -246,19 +247,8 @@ export default function AppearancePage() {
         <div className="ancho-total" style={s.section}>
           <div style={s.card}>
             <label style={s.label} htmlFor="tema-negocio">Tema del negocio</label>
-            <div id="tema-negocio" role="radiogroup" aria-label="Tema del negocio" style={{ display: 'flex', gap: 10 }}>
-              {skinsOfrecidas.map(t => (
-                <button key={t} type="button" role="radio" aria-checked={form.theme === t} onClick={() => setForm(f => ({ ...f, theme: t }))}
-                  style={{
-                    flex: 1, padding: '10px 0', borderRadius: 8,
-                    border: form.theme === t ? "2px solid rgb(var(--focus))" : "1px solid rgb(var(--border-field))",
-                    background: form.theme === t ? "rgb(var(--surface-2))" : "transparent",
-                    color: form.theme === t ? "rgb(var(--text-1))" : "rgb(var(--text-2))",
-                    fontSize: 13, cursor: 'pointer', fontWeight: form.theme === t ? 500 : 400,
-                  }}>
-                  {SKINS[t].nombre} <span style={{ color: 'rgb(var(--text-3))', fontWeight: 400 }}>· {SKINS[t].descripcion}</span>
-                </button>
-              ))}
+            <div id="tema-negocio">
+              <SelectorTemas valor={form.theme} ofrecidas={skinsOfrecidas} onCambio={(t) => setForm(f => ({ ...f, theme: t }))} />
             </div>
             <div className="grid gap-x-3 md:grid-cols-2">
             <div>
