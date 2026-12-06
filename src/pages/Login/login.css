@@ -26,3 +26,6 @@
   .entrada-solo-movil { width: 184px; }
   .entrada-acceso { padding-top: 8px !important; }
 }
+
+/* Motivo de temporada: lienzo a toda la pantalla que no recibe clics */
+.motivo-temporada { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; pointer-events: none; }
