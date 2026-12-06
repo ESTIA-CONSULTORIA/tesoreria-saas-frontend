@@ -1,14 +1,6 @@
 import { fijarZonaNegocio } from './core/utils/tiempo';
 import { Routes, Route } from "react-router-dom";
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import CompaniesPage from "./pages/companies/CompaniesPage";
-import BranchesPage from "./pages/branches/BranchesPage";
-import UsersPage from "./pages/users/UsersPage";
-import RolesPage from "./pages/roles/RolesPage";
-import BanksPage from "./pages/banks/BanksPage";
-import MovementsPage from "./pages/movements/MovementsPage";
-import TransfersPage from "./pages/transfers/TransfersPage";
-import CentroReportesPage from "./pages/reports/CentroReportesPage";
+import { useState, useEffect, useRef, lazy } from "react";
 const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
 const ReporteGuardadoPage = lazy(() => import("./pages/reports/ReporteGuardadoPage"));
 // Pantallas nuevas con gráficas y formularios grandes: se descargan solo al abrirlas (el paquete principal ya está en el límite de la app instalable).
@@ -17,56 +9,15 @@ const GeneradorPage = lazy(() => import("./pages/reports/GeneradorPage"));
 const MisReportesPage = lazy(() => import("./pages/Dashboard/MisReportesPage"));
 const AvisosPage = lazy(() => import("./pages/settings/AvisosPage"));
 const ImportadorPage = lazy(() => import("./pages/settings/ImportadorPage"));
-import TreasuryPage from "./pages/treasury/TreasuryPage";
-import ReconciliationPage from "./pages/reconciliation/ReconciliationPage";
-import AdministrationPage from "./pages/administration/AdministrationPage";
-import SettingsPage from "./pages/settings/SettingsPage";
-import SuppliersPage from "./pages/suppliers/SuppliersPage";
-import PurchasesPage from "./pages/purchases/PurchasesPage";
-import CostsPage from "./pages/costs/CostsPage";
-import LogsPage from "./pages/administration/LogsPage";
 import PuertaPin from "./pages/ejecutivo/PuertaPin";
 import { puedeEnMovil } from "./pages/ejecutivo/ejecutivoLogic";
 const EjecutivoApp = lazy(() => import("./pages/ejecutivo/EjecutivoApp"));
-import POSPage from "./pages/pos/POSPage";
-import BackfillCortePage from "./pages/pos/BackfillCortePage";
-import CortesCajaPage from "./pages/pos/CortesCajaPage";
-import TicketConfigPage from "./pages/settings/TicketConfigPage";
-import OCRPage from "./pages/ocr/OCRPage";
-import HRPage from "./pages/hr/HRPage";
-import IntegrationsPage from "./pages/integrations/IntegrationsPage";
-import EmployeeLogin from "./pages/employee/EmployeeLogin";
-import EmployeeHome from "./pages/employee/EmployeeHome";
-import EmployeeSolicitudes from "./pages/employee/EmployeeSolicitudes";
-import EmployeeAttendance from "./pages/employee/EmployeeAttendance";
-import EmployeeReceipts from "./pages/employee/EmployeeReceipts";
-import EmployeePropinas from "./pages/employee/EmployeePropinas";
-import EmployeeDocuments from "./pages/employee/EmployeeDocuments";
-import EmployeeProfile from "./pages/employee/EmployeeProfile";
-import EmployeeSignContract from "./pages/employee/EmployeeSignContract";
 import OnboardingWizard from "./components/OnboardingWizard";
-import SolicitudPage from "./pages/prueba/SolicitudPage";
-import ActivarPage from "./pages/prueba/ActivarPage";
 import PruebaWizard from "./pages/prueba/PruebaWizard";
-import PatientsPage from "./pages/patients/PatientsPage";
-import SolutionsCenter from "./pages/solutions/SolutionsCenter";
 
 import LoginPage from "./pages/Login/LoginPage";
-import ExecutivePage from "./pages/executive/ExecutivePage";
-import CorteCajaLite from "./pages/lite/CorteCajaLite";
-import NotasCocinaLite from "./pages/lite/NotasCocinaLite";
-import MesasPage from "./pages/mesas/MesasPage";
-import MembresiasPage from "./pages/membresias/MembresiasPage";
 import MainLayout from "./core/layout/MainLayout";
 const CatalogoPage = lazy(() => import("./pages/settings/CatalogoPage"));
-import VentasOfflineFallidas from "./pages/pos/VentasOfflineFallidas";
-import MeseroPage from "./pages/mesas/MeseroPage";
-import DashboardPage from "./pages/Dashboard/DashboardPage";
-import DashboardLite from "./pages/Dashboard/DashboardLite";
-import LoginConfigPage from "./pages/settings/LoginConfigPage";
-import AppearancePage from "./pages/settings/AppearancePage";
-import CorteFieldsConfig from "./pages/settings/CorteFieldsConfig";
-import DatosFiscalesPage from "./pages/fiscal/DatosFiscalesPage";
 import ProtectedRoute from "./core/router/ProtectedRoute";
 import ModuloRoute from "./core/router/ModuloRoute";
 import RoleRoute from "./core/router/RoleRoute";
@@ -76,18 +27,70 @@ import { SplashScreen } from "./components/SplashScreen";
 import { OutroSplash } from "./components/OutroSplash";
 import { NoContextBanner } from "./core/components/NoContextBanner";
 import { UpdatePrompt } from "./core/pwa/UpdatePrompt";
+import { CargaDiferida } from "./core/pwa/CargaDiferida";
 import { startSyncEngine } from "./core/offline/syncEngine";
 import TopBar from "./core/layout/TopBar";
 import { api } from "./core/api/api";
 import { conReintento429, es429 } from './core/api/reintento429';
 
 // Páginas de SOPORTE
-import SoporteDashboard from "./pages/soporte/SoporteDashboard";
-import GestionClientes from "./pages/soporte/GestionClientes";
-import PlanesModulos from "./pages/soporte/PlanesModulos";
-import Monitoreo from "./pages/soporte/Monitoreo";
-import ConfiguracionGlobal from "./pages/soporte/ConfiguracionGlobal";
-import PruebasSoporte from "./pages/soporte/PruebasSoporte";
+
+// Cada pantalla se descarga al abrirla (la app instalable las guarda todas, así que sin conexión siguen abriendo).
+const CompaniesPage = lazy(() => import("./pages/companies/CompaniesPage"));
+const BranchesPage = lazy(() => import("./pages/branches/BranchesPage"));
+const UsersPage = lazy(() => import("./pages/users/UsersPage"));
+const RolesPage = lazy(() => import("./pages/roles/RolesPage"));
+const BanksPage = lazy(() => import("./pages/banks/BanksPage"));
+const MovementsPage = lazy(() => import("./pages/movements/MovementsPage"));
+const TransfersPage = lazy(() => import("./pages/transfers/TransfersPage"));
+const CentroReportesPage = lazy(() => import("./pages/reports/CentroReportesPage"));
+const TreasuryPage = lazy(() => import("./pages/treasury/TreasuryPage"));
+const ReconciliationPage = lazy(() => import("./pages/reconciliation/ReconciliationPage"));
+const AdministrationPage = lazy(() => import("./pages/administration/AdministrationPage"));
+const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
+const SuppliersPage = lazy(() => import("./pages/suppliers/SuppliersPage"));
+const PurchasesPage = lazy(() => import("./pages/purchases/PurchasesPage"));
+const CostsPage = lazy(() => import("./pages/costs/CostsPage"));
+const LogsPage = lazy(() => import("./pages/administration/LogsPage"));
+const POSPage = lazy(() => import("./pages/pos/POSPage"));
+const BackfillCortePage = lazy(() => import("./pages/pos/BackfillCortePage"));
+const CortesCajaPage = lazy(() => import("./pages/pos/CortesCajaPage"));
+const TicketConfigPage = lazy(() => import("./pages/settings/TicketConfigPage"));
+const OCRPage = lazy(() => import("./pages/ocr/OCRPage"));
+const HRPage = lazy(() => import("./pages/hr/HRPage"));
+const IntegrationsPage = lazy(() => import("./pages/integrations/IntegrationsPage"));
+const EmployeeLogin = lazy(() => import("./pages/employee/EmployeeLogin"));
+const EmployeeHome = lazy(() => import("./pages/employee/EmployeeHome"));
+const EmployeeSolicitudes = lazy(() => import("./pages/employee/EmployeeSolicitudes"));
+const EmployeeAttendance = lazy(() => import("./pages/employee/EmployeeAttendance"));
+const EmployeeReceipts = lazy(() => import("./pages/employee/EmployeeReceipts"));
+const EmployeePropinas = lazy(() => import("./pages/employee/EmployeePropinas"));
+const EmployeeDocuments = lazy(() => import("./pages/employee/EmployeeDocuments"));
+const EmployeeProfile = lazy(() => import("./pages/employee/EmployeeProfile"));
+const EmployeeSignContract = lazy(() => import("./pages/employee/EmployeeSignContract"));
+const SolicitudPage = lazy(() => import("./pages/prueba/SolicitudPage"));
+const ActivarPage = lazy(() => import("./pages/prueba/ActivarPage"));
+const PatientsPage = lazy(() => import("./pages/patients/PatientsPage"));
+const SolutionsCenter = lazy(() => import("./pages/solutions/SolutionsCenter"));
+const ExecutivePage = lazy(() => import("./pages/executive/ExecutivePage"));
+const CorteCajaLite = lazy(() => import("./pages/lite/CorteCajaLite"));
+const NotasCocinaLite = lazy(() => import("./pages/lite/NotasCocinaLite"));
+const MesasPage = lazy(() => import("./pages/mesas/MesasPage"));
+const MembresiasPage = lazy(() => import("./pages/membresias/MembresiasPage"));
+const VentasOfflineFallidas = lazy(() => import("./pages/pos/VentasOfflineFallidas"));
+const MeseroPage = lazy(() => import("./pages/mesas/MeseroPage"));
+const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
+const DashboardLite = lazy(() => import("./pages/Dashboard/DashboardLite"));
+const LoginConfigPage = lazy(() => import("./pages/settings/LoginConfigPage"));
+const AppearancePage = lazy(() => import("./pages/settings/AppearancePage"));
+const CorteFieldsConfig = lazy(() => import("./pages/settings/CorteFieldsConfig"));
+const DatosFiscalesPage = lazy(() => import("./pages/fiscal/DatosFiscalesPage"));
+const SoporteDashboard = lazy(() => import("./pages/soporte/SoporteDashboard"));
+const GestionClientes = lazy(() => import("./pages/soporte/GestionClientes"));
+const PlanesModulos = lazy(() => import("./pages/soporte/PlanesModulos"));
+const Monitoreo = lazy(() => import("./pages/soporte/Monitoreo"));
+const ConfiguracionGlobal = lazy(() => import("./pages/soporte/ConfiguracionGlobal"));
+const PruebasSoporte = lazy(() => import("./pages/soporte/PruebasSoporte"));
 
 function DashboardRouter() {
   const modulosActivos = useAuthStore(s => s.modulosActivos);
@@ -261,7 +264,7 @@ function App() {
     if (puedeEnMovil(user.roleCode) && movilActivo) {
       return (
         <PuertaPin>
-          <Suspense fallback={<p style={{ padding: 24 }}>Cargando…</p>}>
+          <CargaDiferida>
             <Routes>
               <Route path="/reports" element={<CentroReportesPage />} />
               <Route path="/reports/guardado" element={<ReporteGuardadoPage />} />
@@ -270,7 +273,7 @@ function App() {
               <Route path="/dashboard/mis-reportes" element={<MisReportesPage />} />
               <Route path="*" element={<EjecutivoApp />} />
             </Routes>
-          </Suspense>
+          </CargaDiferida>
         </PuertaPin>
       );
     }
@@ -299,7 +302,7 @@ function App() {
       <OnboardingWizard onComplete={() => setShowWizard(false)} />
     )}
     {esPrueba && user && tenantId && <PruebaWizard tenantId={tenantId} giro={giroPrueba} />}
-    <Suspense fallback={<p style={{ padding: 24 }}>Cargando…</p>}>
+    <CargaDiferida>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       {/* Prueba pública (PP2): apagada salvo que se compile con VITE_PRUEBA_PUBLICA_ACTIVA=true */}
@@ -836,7 +839,7 @@ function App() {
         }
       />
     </Routes>
-    </Suspense>
+    </CargaDiferida>
     </>
   );
 }
