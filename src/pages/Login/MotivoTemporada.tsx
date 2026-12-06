@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react';
 import type { Motivo } from './temporada';
 
 // Hilo con focos tenues que se curva entre puntos fijos del borde superior y respira muy despacio.
+const HILO = '150 160 180'; // gris azulado del hilo, como «R G B»
 function guirnalda(ctx: CanvasRenderingContext2D, ancho: number, colores: string[], t: number) {
   const paso = 86, caida = 22;
   ctx.save();
-  ctx.strokeStyle = 'rgba(150, 160, 180, 0.35)';
+  ctx.strokeStyle = `rgb(${HILO} / 0.35)`;
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x < ancho + paso; x += paso) {
