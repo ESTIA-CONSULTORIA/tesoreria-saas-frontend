@@ -9,6 +9,7 @@ import { fijarSkinDispositivo, fijarSkinNegocio, fijarSkinUsuario, rolActual, sk
 import { useAuthStore } from '../../core/store/useAuthStore';
 import { negocioDeAjustes } from '../../core/api/negocioActivo';
 import { useLogos } from '../../core/branding/useLogos';
+import { SelectorTemas } from './SelectorTemas';
 
 const COLOR_PALETTE = [
   // Azules y grises
@@ -245,35 +246,8 @@ export default function AppearancePage() {
         <div className="ancho-total" style={s.section}>
           <div style={s.card}>
             <label style={s.label} htmlFor="tema-negocio">Tema del negocio</label>
-            <div id="tema-negocio" role="radiogroup" aria-label="Tema del negocio" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
-              {skinsOfrecidas.map(t => {
-                const k = SKINS[t].tokens;
-                const activo = form.theme === t;
-                return (
-                  <button key={t} type="button" role="radio" aria-checked={activo} onClick={() => setForm(f => ({ ...f, theme: t }))}
-                    style={{
-                      textAlign: 'left', padding: 0, borderRadius: 12, overflow: 'hidden', cursor: 'pointer',
-                      border: activo ? '2px solid rgb(var(--focus))' : '1px solid rgb(var(--border-field))',
-                      background: 'rgb(var(--surface-1))', color: 'rgb(var(--text-1))',
-                    }}>
-                    {/* Muestra: fondo, menú, panel y acento de la skin */}
-                    <span aria-hidden="true" style={{ display: 'flex', height: 54, background: k.bg }}>
-                      <span style={{ width: '24%', background: k.nav, borderRight: `1px solid ${k.border}` }} />
-                      <span style={{ flex: 1, padding: 8, display: 'flex', flexDirection: 'column', gap: 5 }}>
-                        <span style={{ height: 8, width: '55%', borderRadius: 3, background: k.text2, opacity: 0.8 }} />
-                        <span style={{ flex: 1, display: 'flex', gap: 5 }}>
-                          <span style={{ flex: 1, borderRadius: 5, background: k.surface2, border: `1px solid ${k.border}` }} />
-                          <span style={{ width: 34, borderRadius: 5, background: `linear-gradient(180deg, ${k.text1}, ${k.accent} 55%, ${k.accentAlt})` }} />
-                        </span>
-                      </span>
-                    </span>
-                    <span style={{ display: 'block', padding: '8px 12px 10px' }}>
-                      <span style={{ display: 'block', fontSize: 13, fontWeight: 600 }}>{SKINS[t].nombre}{activo ? ' · en uso' : ''}</span>
-                      <span style={{ display: 'block', fontSize: 12, color: 'rgb(var(--text-3))', marginTop: 2 }}>{SKINS[t].descripcion}</span>
-                    </span>
-                  </button>
-                );
-              })}
+            <div id="tema-negocio">
+              <SelectorTemas valor={form.theme} ofrecidas={skinsOfrecidas} onCambio={(t) => setForm(f => ({ ...f, theme: t }))} />
             </div>
             <div className="grid gap-x-3 md:grid-cols-2">
             <div>

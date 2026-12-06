@@ -14,6 +14,7 @@ export const METRICAS = ['hex', 'rgb', 'tw', 'nombrados'] as const;
 /** Módulos que DEFINEN colores (las skins y la paleta propia del login por negocio): no se cuentan, son la fuente. */
 export const DEFINEN_COLORES: readonly string[] = [
   'core/theme/skins.ts',
+  'core/theme/temas.ts',
   'core/theme/contraste.ts',
   'core/theme/skins.generated.css',
   'core/theme/compatSolidos.css',

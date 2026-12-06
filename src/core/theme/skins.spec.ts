@@ -125,15 +125,17 @@ describe('skin contraste: 7:1', () => {
 });
 
 describe('skins visibles y en preparación', () => {
-  it('para todos ESTIA, Grafito, Bosque, Borgoña, Espresso y Oscuro; Claro, Alto contraste e Isotipo existen pero solo los ven ADMIN y SOPORTE', () => {
-    expect(SKINS_VISIBLES).toEqual(['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro']);
-    expect(SKINS_EN_PREPARACION).toEqual(['claro', 'contraste', 'isotipo']);
+  it('para todos ESTIA, las de color, Oscuro y los temas oscuros nuevos; Claro, Alto contraste, Isotipo y los temas claros existen pero solo los ven ADMIN y SOPORTE', () => {
+    const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-oscuro`)];
+    const PREP = ['claro', 'contraste', 'isotipo', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-claro`)];
+    expect(SKINS_VISIBLES).toEqual(PARA_TODOS);
+    expect(SKINS_EN_PREPARACION).toEqual(PREP);
     expect(esSkinId('isotipo')).toBe(true);
     expect(esSkinId('claro')).toBe(true);
     expect(esSkinId('contraste')).toBe(true);
     for (const id of [...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]) expect(SKINS[id]).toBeDefined();
-    for (const rol of ['ADMIN', 'SOPORTE']) expect(skinsParaRol(rol)).toEqual(['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', 'claro', 'contraste', 'isotipo']);
-    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro']);
+    for (const rol of ['ADMIN', 'SOPORTE']) expect(new Set(skinsParaRol(rol))).toEqual(new Set([...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]));
+    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(SKINS_VISIBLES);
     expect(puedeVerSkin('claro', 'CAJERO')).toBe(false);
     expect(puedeVerSkin('oscuro', 'CAJERO')).toBe(true);
   });
