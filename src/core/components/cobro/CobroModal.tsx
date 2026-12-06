@@ -164,7 +164,7 @@ export function CobroModal(p: Props) {
       <div className="grid gap-4 lg:grid-cols-[1fr_1.15fr_1fr]">
         {/* 1 · formas de pago */}
         <div className="flex flex-col gap-2">
-          <p className="text-xs !text-content-3">FORMA DE PAGO</p>
+          <p className="text-xs !text-content-3">Forma de pago</p>
           {p.formas.map((f) => (
             <button
               key={f.clave}
