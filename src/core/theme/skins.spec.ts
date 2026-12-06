@@ -125,15 +125,15 @@ describe('skin contraste: 7:1', () => {
 });
 
 describe('skins visibles y en preparación', () => {
-  it('para todos solo ESTIA y Oscuro; Claro, Alto contraste e Isotipo existen pero solo los ven ADMIN y SOPORTE', () => {
-    expect(SKINS_VISIBLES).toEqual(['estia', 'oscuro']);
+  it('para todos ESTIA, Grafito, Bosque, Borgoña, Espresso y Oscuro; Claro, Alto contraste e Isotipo existen pero solo los ven ADMIN y SOPORTE', () => {
+    expect(SKINS_VISIBLES).toEqual(['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro']);
     expect(SKINS_EN_PREPARACION).toEqual(['claro', 'contraste', 'isotipo']);
     expect(esSkinId('isotipo')).toBe(true);
     expect(esSkinId('claro')).toBe(true);
     expect(esSkinId('contraste')).toBe(true);
     for (const id of [...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]) expect(SKINS[id]).toBeDefined();
-    for (const rol of ['ADMIN', 'SOPORTE']) expect(skinsParaRol(rol)).toEqual(['estia', 'oscuro', 'claro', 'contraste', 'isotipo']);
-    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(['estia', 'oscuro']);
+    for (const rol of ['ADMIN', 'SOPORTE']) expect(skinsParaRol(rol)).toEqual(['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', 'claro', 'contraste', 'isotipo']);
+    for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro']);
     expect(puedeVerSkin('claro', 'CAJERO')).toBe(false);
     expect(puedeVerSkin('oscuro', 'CAJERO')).toBe(true);
   });
@@ -234,7 +234,7 @@ describe.each(Object.keys(SKINS) as SkinId[])('skin %s: piso de opacidad del tex
 
   it('las skins oscuras no cambian (piso 0); las demás lo exigen', () => {
     expect(piso >= 0 && piso <= 1).toBe(true);
-    if (id === 'estia' || id === 'oscuro' || id === 'isotipo') expect(piso).toBe(0);
+    if (SKINS_VISIBLES.includes(id) || id === 'isotipo') expect(piso).toBe(0);
     else expect(piso).toBeGreaterThan(0);
   });
 

@@ -6,7 +6,7 @@
 // pantallas migradas (olas 0 y 1), y en una skin clara esos colores se verían mal. Solo las ven ADMIN y SOPORTE (SKINS_EN_PREPARACION)
 // hasta terminar las olas 2 a 4 (ver docs/PLAN-SKINS.md).
 
-export type SkinId = 'estia' | 'oscuro' | 'claro' | 'contraste' | 'isotipo';
+export type SkinId = 'estia' | 'oscuro' | 'claro' | 'contraste' | 'isotipo' | 'grafito' | 'bosque' | 'borgona' | 'espresso';
 
 export const SKIN_POR_DEFECTO: SkinId = 'estia';
 
@@ -160,10 +160,10 @@ export interface Forma {
  * skin clara, una veladura oscura al 50 % sobre blanco da 3.4:1, así que el piso la sube hasta cumplir el contraste.
  */
 type DefSkin = { nombre: string; descripcion: string; alfaTextoMin: number; tokens: Tokens };
-const SKINS_BASE: Record<Exclude<SkinId, 'isotipo'>, DefSkin> = {
+const SKINS_BASE: Record<'estia' | 'oscuro' | 'claro' | 'contraste', DefSkin> = {
   estia: {
     nombre: 'ESTIA',
-    descripcion: 'Azul Estia sobrio: marino profundo, acero y textura fina.',
+    descripcion: 'Azul Estia: marino profundo con acero y trama de ondas.',
     alfaTextoMin: 0,
     tokens: {
       bg: '#070D19', nav: '#09111F', surface1: '#0F1A2E', field: '#121E34', surface2: '#16233B', surface3: '#1D2D4A', surface4: '#263A5E',
@@ -385,7 +385,47 @@ const ISOTIPO: DefSkin = {
   },
 };
 
-export const SKINS: Record<SkinId, DefSkin> = { ...SKINS_BASE, isotipo: ISOTIPO };
+/**
+ * Skins de color con el acabado premium (textura, volumen, platino): mismas formas y tonos de estado que ESTIA, cambia la paleta y la trama de fondo.
+ * Todas oscuras y sobrias; la trama de cada una está en premium.css (--trama). Cada una pasa los mismos contrastes que las demás (skins.spec.ts).
+ */
+const deEstia = (nombre: string, descripcion: string, tokens: Partial<Tokens>): DefSkin => ({
+  nombre, descripcion, alfaTextoMin: 0, tokens: { ...SKINS_BASE.estia.tokens, ...tokens },
+});
+
+const GRAFITO = deEstia('Grafito', 'Grafito con platino y trama de retícula fina.', {
+  bg: '#0B0C0E', nav: '#0E1013', surface1: '#14161A', field: '#181B20', surface2: '#1C2026', surface3: '#262B33', surface4: '#323843',
+  border: '#242830', borderField: '#6E7684', text1: '#F0F1F3', text2: '#B6BBC4', text3: '#8C929D',
+  accent: '#C9CED8', onAccent: '#0B0C0E', link: '#CBD0DA', btn: '#2E3541', btnHover: '#3A4352', onSolid: '#F0F1F3', focus: '#C9CED8',
+  canvas: '#0D0F12', panel: '#111317', popover: '#171A1F', textSoft: '#C5C9D1', textBright: '#F0F1F3', accentAlt: '#9AA3B2', chip: '#232832', modal: '#14161A',
+  viz5: '#7F8794', viz6: '#474E5A',
+});
+
+const BOSQUE = deEstia('Bosque', 'Verde profundo con salvia y trama de ondas amplias.', {
+  bg: '#08110E', nav: '#0A1511', surface1: '#0E1B16', field: '#12211B', surface2: '#162A22', surface3: '#1E3A2F', surface4: '#284A3C',
+  border: '#1C2E26', borderField: '#628A78', text1: '#EEF4F0', text2: '#B2C4BA', text3: '#86998E',
+  accent: '#A9C4B3', onAccent: '#08110E', link: '#B3CDBD', btn: '#1F4D3A', btnHover: '#286148', onSolid: '#EEF4F0', focus: '#A9C4B3',
+  canvas: '#09130F', panel: '#0B1713', popover: '#11201A', textSoft: '#C0D0C7', textBright: '#EEF4F0', accentAlt: '#86A593', chip: '#183328', modal: '#0E1B16',
+  viz5: '#5F8A74', viz6: '#35574A',
+});
+
+const BORGONA = deEstia('Borgoña', 'Vino profundo con rosa dorado y trama de rombos.', {
+  bg: '#0F080B', nav: '#130A0E', surface1: '#1B0F14', field: '#211318', surface2: '#2A181F', surface3: '#3A2129', surface4: '#4B2C36',
+  border: '#301B23', borderField: '#94707B', text1: '#F6EEF0', text2: '#CDB9C0', text3: '#A3909A',
+  accent: '#D8B6A6', onAccent: '#140A0E', link: '#E0C3B6', btn: '#7A2E45', btnHover: '#8E3A53', onSolid: '#F6EEF0', focus: '#D8B6A6',
+  canvas: '#110A0D', panel: '#160C10', popover: '#1E1117', textSoft: '#D6C4CA', textBright: '#F6EEF0', accentAlt: '#B58E80', chip: '#3A1E29', modal: '#1B0F14',
+  viz5: '#A5707F', viz6: '#5E3844',
+});
+
+const ESPRESSO = deEstia('Espresso', 'Café oscuro con latón y trama de rombos finos.', {
+  bg: '#0D0A07', nav: '#110D09', surface1: '#19130E', field: '#1F1812', surface2: '#271E16', surface3: '#35291D', surface4: '#473727',
+  border: '#2D2318', borderField: '#8B7658', text1: '#F3EEE6', text2: '#CBBFAE', text3: '#9F9280',
+  accent: '#C9A96A', onAccent: '#120D07', link: '#D6BC85', btn: '#5A4326', btnHover: '#6B5130', onSolid: '#F3EEE6', focus: '#C9A96A',
+  canvas: '#0F0B08', panel: '#140F0B', popover: '#1C150F', textSoft: '#D2C7B6', textBright: '#F3EEE6', accentAlt: '#A88C54', chip: '#382A18', modal: '#19130E',
+  viz5: '#8F7A55', viz6: '#54452E',
+});
+
+export const SKINS: Record<SkinId, DefSkin> = { ...SKINS_BASE, isotipo: ISOTIPO, grafito: GRAFITO, bosque: BOSQUE, borgona: BORGONA, espresso: ESPRESSO };
 
 const FORMA_NEUTRA: Forma = {
   biselL: '0px', biselA: '0px', elevX: '0px', elevY: '0px',
@@ -398,6 +438,10 @@ export const FORMAS: Record<SkinId, Forma> = {
   oscuro: FORMA_NEUTRA,
   claro: FORMA_NEUTRA,
   contraste: FORMA_NEUTRA,
+  grafito: FORMA_NEUTRA,
+  bosque: FORMA_NEUTRA,
+  borgona: FORMA_NEUTRA,
+  espresso: FORMA_NEUTRA,
   isotipo: {
     biselL: '24px', biselA: '14px', elevX: '7px', elevY: '4px',
     fuenteUi: "'Inter', system-ui, sans-serif", fuenteNum: "'Montserrat', 'Inter', system-ui, sans-serif", movDur: '160ms',
@@ -405,7 +449,10 @@ export const FORMAS: Record<SkinId, Forma> = {
 };
 
 /** Skins que se ofrecen a todos los usuarios (el orden es el de la pantalla de Apariencia). */
-export const SKINS_VISIBLES: SkinId[] = ['estia', 'oscuro'];
+export const SKINS_VISIBLES: SkinId[] = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro'];
+
+/** Skins con el acabado premium (premium.css, atributo data-acabado en <html>). Oscuro, Claro, Alto contraste e Isotipo conservan el suyo. */
+export const SKINS_PREMIUM: SkinId[] = ['estia', 'grafito', 'bosque', 'borgona', 'espresso'];
 
 /** Skins ya definidas pero aún no ofrecidas a todos: solo para estos roles hasta terminar las olas 2 a 4. (El backend repite la lista: users/ui-prefs.util.ts.) */
 export const SKINS_EN_PREPARACION: SkinId[] = ['claro', 'contraste', 'isotipo'];
@@ -416,7 +463,7 @@ export const puedeVerSkin = (id: SkinId, rol?: string | null): boolean =>
   !SKINS_EN_PREPARACION.includes(id) || ROLES_SKINS_EN_PREPARACION.includes(rol ?? '');
 
 /** Skins que se ofrecen en los selectores a un usuario con este rol. */
-export const skinsParaRol = (rol?: string | null): SkinId[] => (Object.keys(SKINS) as SkinId[]).filter((id) => puedeVerSkin(id, rol));
+export const skinsParaRol = (rol?: string | null): SkinId[] => [...SKINS_VISIBLES, ...SKINS_EN_PREPARACION].filter((id) => puedeVerSkin(id, rol));
 
 export const esSkinId = (v: unknown): v is SkinId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SKINS, v);
 
@@ -444,6 +491,10 @@ export function cssSkins(): string {
     bloque('[data-skin="claro"]', 'claro') +
     bloque('[data-skin="contraste"]', 'contraste') +
     bloque('[data-skin="isotipo"]', 'isotipo') +
+    bloque('[data-skin="grafito"]', 'grafito') +
+    bloque('[data-skin="bosque"]', 'bosque') +
+    bloque('[data-skin="borgona"]', 'borgona') +
+    bloque('[data-skin="espresso"]', 'espresso') +
     // Impresión (recibos, cortes): siempre sobre papel claro, sea cual sea la skin. Gana a [data-skin=…] por especificidad (html[data-skin]).
     '@media print {\n' + bloque('html, html[data-skin]', 'claro') + '}\n'
   );

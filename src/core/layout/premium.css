@@ -2,118 +2,118 @@
    Solo tokens (rgb(var(--…))): ningún color fijo. Solo actúa con la skin ESTIA; Oscuro, Claro, Alto contraste e Isotipo no cambian. */
 
 /* Textura: grano fino fijo sobre toda la pantalla y una luz suave arriba a la izquierda; no captan clics. */
-html[data-skin='estia'] body::before {
+html[data-acabado='premium'] body::before {
   content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
   background:
     radial-gradient(1100px 520px at 12% -8%, rgb(var(--veil) / .045), transparent 70%),
     radial-gradient(900px 600px at 100% 110%, rgb(var(--scrim) / .35), transparent 70%);
 }
-html[data-skin='estia'] body::after {
+html[data-acabado='premium'] body::after {
   content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@media print { html[data-skin='estia'] body::before, html[data-skin='estia'] body::after { display: none; } }
+@media print { html[data-acabado='premium'] body::before, html[data-acabado='premium'] body::after { display: none; } }
 
 /* Barra lateral y cabecera: superficie con degradado casi imperceptible y filo de luz abajo/derecha. */
-html[data-skin='estia'] .lateral { background: linear-gradient(180deg, rgb(var(--nav)), rgb(var(--bg))) !important; box-shadow: 1px 0 0 rgb(var(--veil) / .03), 8px 0 30px -12px rgb(var(--scrim) / .6); }
-html[data-skin='estia'] .cabecera, html[data-skin='estia'] .pestanas { background: linear-gradient(180deg, rgb(var(--veil) / .025), transparent), rgb(var(--panel)); box-shadow: 0 1px 0 rgb(var(--veil) / .03); }
-html[data-skin='estia'] .lateral-item { border-radius: 10px; min-height: 36px; transition: background .15s, color .15s; }
-html[data-skin='estia'] .lateral-item:hover { background: rgb(var(--veil) / .05); }
-html[data-skin='estia'] .lateral-item[aria-current='page'] {
+html[data-acabado='premium'] .lateral { background: linear-gradient(180deg, rgb(var(--nav)), rgb(var(--bg))) !important; box-shadow: 1px 0 0 rgb(var(--veil) / .03), 8px 0 30px -12px rgb(var(--scrim) / .6); }
+html[data-acabado='premium'] .cabecera, html[data-acabado='premium'] .pestanas { background: linear-gradient(180deg, rgb(var(--veil) / .025), transparent), rgb(var(--panel)); box-shadow: 0 1px 0 rgb(var(--veil) / .03); }
+html[data-acabado='premium'] .lateral-item { border-radius: 10px; min-height: 36px; transition: background .15s, color .15s; }
+html[data-acabado='premium'] .lateral-item:hover { background: rgb(var(--veil) / .05); }
+html[data-acabado='premium'] .lateral-item[aria-current='page'] {
   background: linear-gradient(180deg, rgb(var(--veil) / .07), rgb(var(--veil) / .03)), rgb(var(--surface-2));
   box-shadow: inset 0 1px 0 rgb(var(--veil) / .08), inset 0 0 0 1px rgb(var(--veil) / .05), 0 6px 14px -8px rgb(var(--scrim) / .8);
 }
-html[data-skin='estia'] .lateral-pie img { border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(var(--veil) / .08); }
+html[data-acabado='premium'] .lateral-pie img { border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(var(--veil) / .08); }
 
 /* Botones: principal con volumen suave y borde interior de luz; secundario con filo fino; sin el anillo de color. */
-html[data-skin='estia'] button[class*='rounded'] { border-radius: 10px; }
-html[data-skin='estia'] button.font-semibold[data-primary]:not(:disabled) {
+html[data-acabado='premium'] button[class*='rounded'] { border-radius: 10px; }
+html[data-acabado='premium'] button.font-semibold[data-primary]:not(:disabled) {
   background-image: linear-gradient(180deg, rgb(var(--veil) / .14), rgb(var(--veil) / 0) 55%) !important;
   box-shadow: inset 0 1px 0 rgb(var(--veil) / .22), inset 0 0 0 1px rgb(var(--veil) / .08), 0 8px 18px -10px rgb(var(--scrim) / .9) !important;
   transition: filter .15s, transform .1s, box-shadow .15s;
 }
-html[data-skin='estia'] button.font-semibold[data-primary]:not(:disabled):hover { filter: brightness(1.1); }
-html[data-skin='estia'] button.font-semibold[data-primary]:not(:disabled):active { transform: translateY(1px); filter: brightness(.96); }
-html[data-skin='estia'] button.font-semibold:not([data-primary]) { background-image: linear-gradient(180deg, rgb(var(--veil) / .05), rgb(var(--veil) / .01)); box-shadow: inset 0 1px 0 rgb(var(--veil) / .06); }
-html[data-skin='estia'] :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--focus) / .85); outline-offset: 2px; }
+html[data-acabado='premium'] button.font-semibold[data-primary]:not(:disabled):hover { filter: brightness(1.1); }
+html[data-acabado='premium'] button.font-semibold[data-primary]:not(:disabled):active { transform: translateY(1px); filter: brightness(.96); }
+html[data-acabado='premium'] button.font-semibold:not([data-primary]) { background-image: linear-gradient(180deg, rgb(var(--veil) / .05), rgb(var(--veil) / .01)); box-shadow: inset 0 1px 0 rgb(var(--veil) / .06); }
+html[data-acabado='premium'] :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--focus) / .85); outline-offset: 2px; }
 
 /* Campos: más aire, esquina suave y hundimiento leve. */
-html[data-skin='estia'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+html[data-acabado='premium'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
   border-radius: 10px; box-shadow: inset 0 1px 2px rgb(var(--scrim) / .45), 0 1px 0 rgb(var(--veil) / .03); transition: border-color .15s, box-shadow .15s;
 }
-html[data-skin='estia'] :is(input, select, textarea):focus { border-color: rgb(var(--accent) / .7) !important; box-shadow: inset 0 1px 2px rgb(var(--scrim) / .45), 0 0 0 3px rgb(var(--accent) / .14); }
+html[data-acabado='premium'] :is(input, select, textarea):focus { border-color: rgb(var(--accent) / .7) !important; box-shadow: inset 0 1px 2px rgb(var(--scrim) / .45), 0 0 0 3px rgb(var(--accent) / .14); }
 
 /* Paneles y tarjetas: esquina de 14 px, filo de luz arriba y sombra profunda. */
-html[data-skin='estia'] :is(.rounded-lg, .rounded-xl, main [style*='border-radius: 4px'][style*='border']) {
+html[data-acabado='premium'] :is(.rounded-lg, .rounded-xl, main [style*='border-radius: 4px'][style*='border']) {
   border-radius: 14px !important;
   background-image: linear-gradient(180deg, rgb(var(--veil) / .035), rgb(var(--veil) / 0) 40%);
   box-shadow: inset 0 1px 0 rgb(var(--veil) / .05), 0 14px 30px -18px rgb(var(--scrim) / .85);
 }
 
 /* Ventanas: más redondeadas, con cabecera iluminada, filo exterior y sombra amplia. */
-html[data-skin='estia'] .fixed.inset-0 { background: radial-gradient(900px 500px at 50% 30%, rgb(var(--scrim) / .45), rgb(var(--scrim) / .78)) !important; backdrop-filter: blur(3px); }
-html[data-skin='estia'] [data-modal-apariencia='sistema'] {
+html[data-acabado='premium'] .fixed.inset-0 { background: radial-gradient(900px 500px at 50% 30%, rgb(var(--scrim) / .45), rgb(var(--scrim) / .78)) !important; backdrop-filter: blur(3px); }
+html[data-acabado='premium'] [data-modal-apariencia='sistema'] {
   border-radius: 18px !important;
   background-image: linear-gradient(180deg, rgb(var(--veil) / .03), rgb(var(--veil) / 0) 30%);
   box-shadow: 0 0 0 1px rgb(var(--veil) / .05), inset 0 1px 0 rgb(var(--veil) / .08), 0 40px 90px -24px rgb(var(--scrim) / .9) !important;
 }
-html[data-skin='estia'] [data-modal-apariencia='sistema'] > div:first-child { background: linear-gradient(180deg, rgb(var(--veil) / .04), transparent); padding-top: 14px; padding-bottom: 14px; }
-html[data-skin='estia'] [data-modal-apariencia='sistema'] [data-pos-footer] { background: linear-gradient(180deg, transparent, rgb(var(--scrim) / .18)), rgb(var(--surface-1)) !important; }
+html[data-acabado='premium'] [data-modal-apariencia='sistema'] > div:first-child { background: linear-gradient(180deg, rgb(var(--veil) / .04), transparent); padding-top: 14px; padding-bottom: 14px; }
+html[data-acabado='premium'] [data-modal-apariencia='sistema'] [data-pos-footer] { background: linear-gradient(180deg, transparent, rgb(var(--scrim) / .18)), rgb(var(--surface-1)) !important; }
 
 /* Listas y tablas: filas con aire, línea fina, fila activa con luz y encabezado sutil. */
-html[data-skin='estia'] th { background: linear-gradient(180deg, rgb(var(--veil) / .04), rgb(var(--veil) / .015)), rgb(var(--field)) !important; }
-html[data-skin='estia'] td { border-color: rgb(var(--veil) / .06) !important; }
-html[data-skin='estia'] tr:hover td { background-color: rgb(var(--veil) / .035) !important; }
-html[data-skin='estia'] tbody tr { transition: background-color .12s; }
+html[data-acabado='premium'] th { background: linear-gradient(180deg, rgb(var(--veil) / .04), rgb(var(--veil) / .015)), rgb(var(--field)) !important; }
+html[data-acabado='premium'] td { border-color: rgb(var(--veil) / .06) !important; }
+html[data-acabado='premium'] tr:hover td { background-color: rgb(var(--veil) / .035) !important; }
+html[data-acabado='premium'] tbody tr { transition: background-color .12s; }
 
 /* Pestañas e insignias: pastillas con filo en vez de bloques planos. */
-html[data-skin='estia'] .pestanas [aria-current='page'], html[data-skin='estia'] .pestanas [aria-selected='true'] { border-bottom-width: 2px; }
-html[data-skin='estia'] main [style*='border-radius: 99'], html[data-skin='estia'] main [style*='border-radius: 999'] { box-shadow: inset 0 0 0 1px rgb(var(--veil) / .07); }
+html[data-acabado='premium'] .pestanas [aria-current='page'], html[data-acabado='premium'] .pestanas [aria-selected='true'] { border-bottom-width: 2px; }
+html[data-acabado='premium'] main [style*='border-radius: 99'], html[data-acabado='premium'] main [style*='border-radius: 999'] { box-shadow: inset 0 0 0 1px rgb(var(--veil) / .07); }
 
-@media (prefers-reduced-motion: reduce) { html[data-skin='estia'] * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html[data-acabado='premium'] * { transition: none !important; } }
 
 /* Voz sobria también en el POS (que no lleva barra lateral): sin versalitas con espaciado; el recibo impreso conserva las suyas. */
-html[data-skin='estia']:not([data-nav]) :is([style*="uppercase"], .uppercase):not(input):not(textarea):not(select):not(.hoja-impresion *) { text-transform: none !important; letter-spacing: normal !important; }
+html[data-acabado='premium']:not([data-nav]) :is([style*="uppercase"], .uppercase):not(input):not(textarea):not(select):not(.hoja-impresion *) { text-transform: none !important; letter-spacing: normal !important; }
 
 
 /* ═══ Carácter: grabado de seguridad (guilloché), botón de platino, marcos de doble filo y tipografía de cifras ═══
    El guilloché es el trazado fino que llevan los cheques y billetes: se pinta con una máscara, así que el color sale del tema. */
-html[data-skin='estia'] { --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='black' stroke-width='.7'%3E%3Cpolyline points='0,60.0 4,67.0 8,73.6 12,79.4 16,83.9 20,87.0 24,88.6 28,88.7 32,87.6 36,85.4 40,82.5 44,79.4 48,76.5 52,74.1 56,72.5 60,72.0 64,72.5 68,74.1 72,76.5 76,79.4 80,82.5 84,85.4 88,87.6 92,88.7 96,88.6 100,87.0 104,83.9 108,79.4 112,73.6 116,67.0 120,60.0 124,53.0 128,46.4 132,40.6 136,36.1 140,33.0 144,31.4 148,31.3 152,32.4 156,34.6 160,37.5 164,40.6 168,43.5 172,45.9 176,47.5 180,48.0 184,47.5 188,45.9 192,43.5 196,40.6 200,37.5 204,34.6 208,32.4 212,31.3 216,31.4 220,33.0 224,36.1 228,40.6 232,46.4 236,53.0 240,60.0'/%3E%3Cpolyline points='0,61.6 4,67.6 8,74.0 12,80.5 16,86.5 20,91.6 24,95.5 28,97.9 32,98.7 36,97.9 40,95.6 44,92.1 48,87.7 52,82.8 56,77.9 60,73.3 64,69.5 68,66.7 72,65.0 76,64.4 80,64.9 84,66.2 88,67.9 92,69.7 96,71.2 100,72.0 104,71.8 108,70.3 112,67.6 116,63.5 120,58.4 124,52.4 128,46.0 132,39.5 136,33.5 140,28.4 144,24.5 148,22.1 152,21.3 156,22.1 160,24.4 164,27.9 168,32.3 172,37.2 176,42.1 180,46.7 184,50.5 188,53.3 192,55.0 196,55.6 200,55.1 204,53.8 208,52.1 212,50.3 216,48.8 220,48.0 224,48.2 228,49.7 232,52.4 236,56.5 240,61.6'/%3E%3Cpolyline points='0,66.4 4,68.8 8,72.3 12,76.6 16,81.4 20,86.3 24,90.8 28,94.6 32,97.3 36,98.5 40,98.2 44,96.2 48,92.6 52,87.8 56,82.0 60,75.6 64,69.1 68,62.9 72,57.4 76,53.0 80,49.8 84,48.0 88,47.4 92,47.9 96,49.2 100,51.0 104,52.8 108,54.3 112,55.1 116,54.9 120,53.6 124,51.2 128,47.7 132,43.4 136,38.6 140,33.7 144,29.2 148,25.4 152,22.7 156,21.5 160,21.8 164,23.8 168,27.4 172,32.2 176,38.0 180,44.4 184,50.9 188,57.1 192,62.6 196,67.0 200,70.2 204,72.0 208,72.6 212,72.1 216,70.8 220,69.0 224,67.2 228,65.7 232,64.9 236,65.1 240,66.4'/%3E%3Cpolyline points='0,74.9 4,73.0 8,72.1 12,72.2 16,73.4 20,75.5 24,78.3 28,81.3 32,84.2 36,86.6 40,88.1 44,88.4 48,87.2 52,84.5 56,80.4 60,75.0 64,68.6 68,61.6 72,54.5 76,47.8 80,41.8 84,36.9 88,33.3 92,31.3 96,30.8 100,31.6 104,33.6 108,36.3 112,39.4 116,42.5 120,45.1 124,47.0 128,47.9 132,47.8 136,46.6 140,44.5 144,41.7 148,38.7 152,35.8 156,33.4 160,31.9 164,31.6 168,32.8 172,35.5 176,39.6 180,45.0 184,51.4 188,58.4 192,65.5 196,72.2 200,78.2 204,83.1 208,86.7 212,88.7 216,89.2 220,88.4 224,86.4 228,83.7 232,80.6 236,77.5 240,74.9'/%3E%3Cpolyline points='0,84.2 4,79.2 8,74.4 12,70.3 16,67.1 20,65.0 24,64.1 28,64.2 32,65.3 36,66.9 40,68.7 44,70.3 48,71.3 52,71.4 56,70.4 60,68.0 64,64.4 68,59.6 72,53.8 76,47.5 80,41.1 84,34.9 88,29.5 92,25.3 96,22.4 100,21.2 104,21.5 108,23.5 112,26.7 116,31.0 120,35.8 124,40.8 128,45.6 132,49.7 136,52.9 140,55.0 144,55.9 148,55.8 152,54.7 156,53.1 160,51.3 164,49.7 168,48.7 172,48.6 176,49.6 180,52.0 184,55.6 188,60.4 192,66.2 196,72.5 200,78.9 204,85.1 208,90.5 212,94.7 216,97.6 220,98.8 224,98.5 228,96.5 232,93.3 236,89.0 240,84.2'/%3E%3Cpolyline points='0,89.1 4,83.5 8,77.2 12,70.6 16,64.2 20,58.5 24,53.7 28,50.1 32,47.9 36,46.9 40,47.1 44,48.3 48,49.9 52,51.8 56,53.5 60,54.5 64,54.7 68,53.8 72,51.7 76,48.6 80,44.6 84,39.9 88,35.1 92,30.5 96,26.4 100,23.5 104,21.8 108,21.7 112,23.3 116,26.4 120,30.9 124,36.5 128,42.8 132,49.4 136,55.8 140,61.5 144,66.3 148,69.9 152,72.1 156,73.1 160,72.9 164,71.7 168,70.1 172,68.2 176,66.5 180,65.5 184,65.3 188,66.2 192,68.3 196,71.4 200,75.4 204,80.1 208,84.9 212,89.5 216,93.6 220,96.5 224,98.2 228,98.3 232,96.7 236,93.6 240,89.1'/%3E%3Cpolyline points='0,85.0 4,81.3 8,76.2 12,70.1 16,63.3 20,56.2 24,49.3 28,43.0 32,37.7 36,33.8 40,31.3 44,30.4 48,30.8 52,32.5 56,35.1 60,38.2 64,41.4 68,44.2 72,46.5 76,47.8 80,48.0 84,47.1 88,45.3 92,42.8 96,39.9 100,36.9 104,34.4 108,32.6 112,32.0 116,32.7 120,35.0 124,38.7 128,43.8 132,49.9 136,56.7 140,63.8 144,70.7 148,77.0 152,82.3 156,86.2 160,88.7 164,89.6 168,89.2 172,87.5 176,84.9 180,81.8 184,78.6 188,75.8 192,73.5 196,72.2 200,72.0 204,72.9 208,74.7 212,77.2 216,80.1 220,83.1 224,85.6 228,87.4 232,88.0 236,87.3 240,85.0'/%3E%3Cpolyline points='0,71.0 4,70.3 8,68.4 12,65.1 16,60.7 20,55.2 24,49.1 28,42.6 32,36.4 36,30.8 40,26.2 44,22.9 48,21.2 52,21.1 56,22.7 60,25.6 64,29.7 68,34.4 72,39.5 76,44.4 80,48.8 84,52.3 88,54.8 92,56.1 96,56.3 100,55.6 104,54.1 108,52.4 112,50.7 116,49.4 120,49.0 124,49.7 128,51.6 132,54.9 136,59.3 140,64.8 144,70.9 148,77.4 152,83.6 156,89.2 160,93.8 164,97.1 168,98.8 172,98.9 176,97.3 180,94.4 184,90.3 188,85.6 192,80.5 196,75.6 200,71.2 204,67.7 208,65.2 212,63.9 216,63.7 220,64.4 224,65.9 228,67.6 232,69.3 236,70.6 240,71.0'/%3E%3Cpolyline points='0,50.8 4,52.6 8,53.9 12,54.4 16,53.8 20,52.2 24,49.4 28,45.7 32,41.3 36,36.5 40,31.8 44,27.6 48,24.3 52,22.3 56,21.8 60,22.9 64,25.6 68,29.7 72,35.1 76,41.3 80,47.8 84,54.3 88,60.3 92,65.5 96,69.4 100,72.1 104,73.5 108,73.6 112,72.7 116,71.1 120,69.2 124,67.4 128,66.1 132,65.6 136,66.2 140,67.8 144,70.6 148,74.3 152,78.7 156,83.5 160,88.2 164,92.4 168,95.7 172,97.7 176,98.2 180,97.1 184,94.4 188,90.3 192,84.9 196,78.7 200,72.2 204,65.7 208,59.7 212,54.5 216,50.6 220,47.9 224,46.5 228,46.4 232,47.3 236,48.9 240,50.8'/%3E%3Cpolyline points='0,31.6 4,34.0 8,37.0 12,40.2 16,43.3 20,45.8 24,47.4 28,48.1 32,47.6 36,46.1 40,43.8 44,41.0 48,38.1 52,35.4 56,33.4 60,32.5 64,32.8 68,34.6 72,37.9 76,42.6 80,48.5 84,55.1 88,62.2 92,69.2 96,75.7 100,81.3 104,85.7 108,88.6 112,89.9 116,89.8 120,88.4 124,86.0 128,83.0 132,79.8 136,76.7 140,74.2 144,72.6 148,71.9 152,72.4 156,73.9 160,76.2 164,79.0 168,81.9 172,84.6 176,86.6 180,87.5 184,87.2 188,85.4 192,82.1 196,77.4 200,71.5 204,64.9 208,57.8 212,50.8 216,44.3 220,38.7 224,34.3 228,31.4 232,30.1 236,30.2 240,31.6'/%3E%3Cpolyline points='0,20.9 4,22.0 8,24.6 12,28.4 16,33.0 20,38.1 24,43.2 28,47.8 32,51.7 36,54.5 40,56.3 44,56.8 48,56.4 52,55.1 56,53.4 60,51.7 64,50.3 68,49.6 72,49.9 76,51.4 80,54.3 84,58.3 88,63.5 92,69.5 96,75.8 100,82.1 104,87.9 108,92.8 112,96.5 116,98.6 120,99.1 124,98.0 128,95.4 132,91.6 136,87.0 140,81.9 144,76.8 148,72.2 152,68.3 156,65.5 160,63.7 164,63.2 168,63.6 172,64.9 176,66.6 180,68.3 184,69.7 188,70.4 192,70.1 196,68.6 200,65.7 204,61.7 208,56.5 212,50.5 216,44.2 220,37.9 224,32.1 228,27.2 232,23.5 236,21.4 240,20.9'/%3E%3Cpolyline points='0,22.9 4,21.9 8,22.6 12,24.9 16,28.7 20,33.7 24,39.7 28,46.3 32,52.9 36,59.1 40,64.5 44,68.9 48,72.0 52,73.7 56,74.2 60,73.6 64,72.1 68,70.3 72,68.4 76,66.9 80,66.1 84,66.2 88,67.5 92,69.9 96,73.3 100,77.5 104,82.2 108,86.9 112,91.2 116,94.7 120,97.1 124,98.1 128,97.4 132,95.1 136,91.3 140,86.3 144,80.3 148,73.7 152,67.1 156,60.9 160,55.5 164,51.1 168,48.0 172,46.3 176,45.8 180,46.4 184,47.9 188,49.7 192,51.6 196,53.1 200,53.9 204,53.8 208,52.5 212,50.1 216,46.7 220,42.5 224,37.8 228,33.1 232,28.8 236,25.3 240,22.9'/%3E%3Cpolyline points='0,36.5 4,34.3 8,33.0 12,33.0 16,34.4 20,37.3 24,41.6 28,47.1 32,53.6 36,60.6 40,67.6 44,74.3 48,80.2 52,84.9 56,88.3 60,90.1 64,90.4 68,89.3 72,87.1 76,84.2 80,80.9 84,77.7 88,75.0 92,73.0 96,72.0 100,72.1 104,73.2 108,75.2 112,77.8 116,80.7 120,83.5 124,85.7 128,87.0 132,87.0 136,85.6 140,82.7 144,78.4 148,72.9 152,66.4 156,59.4 160,52.4 164,45.7 168,39.8 172,35.1 176,31.7 180,29.9 184,29.6 188,30.7 192,32.9 196,35.8 200,39.1 204,42.3 208,45.0 212,47.0 216,48.0 220,47.9 224,46.8 228,44.8 232,42.2 236,39.3 240,36.5'/%3E%3Cpolyline points='0,56.0 4,54.5 8,52.7 12,51.2 16,50.2 20,50.2 24,51.3 28,53.8 32,57.5 36,62.3 40,68.0 44,74.3 48,80.6 52,86.6 56,91.7 60,95.7 64,98.3 68,99.3 72,98.6 76,96.4 80,92.9 84,88.4 88,83.3 92,78.2 96,73.3 100,69.1 104,65.9 108,63.8 112,62.8 116,62.9 120,64.0 124,65.5 128,67.3 132,68.8 136,69.8 140,69.8 144,68.7 148,66.2 152,62.5 156,57.7 160,52.0 164,45.7 168,39.4 172,33.4 176,28.3 180,24.3 184,21.7 188,20.7 192,21.4 196,23.6 200,27.1 204,31.6 208,36.7 212,41.8 216,46.7 220,50.9 224,54.1 228,56.2 232,57.2 236,57.1 240,56.0'/%3E%3C/g%3E%3C/svg%3E"); }
+html[data-acabado='premium'] { --guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='black' stroke-width='.7'%3E%3Cpolyline points='0,60.0 4,67.0 8,73.6 12,79.4 16,83.9 20,87.0 24,88.6 28,88.7 32,87.6 36,85.4 40,82.5 44,79.4 48,76.5 52,74.1 56,72.5 60,72.0 64,72.5 68,74.1 72,76.5 76,79.4 80,82.5 84,85.4 88,87.6 92,88.7 96,88.6 100,87.0 104,83.9 108,79.4 112,73.6 116,67.0 120,60.0 124,53.0 128,46.4 132,40.6 136,36.1 140,33.0 144,31.4 148,31.3 152,32.4 156,34.6 160,37.5 164,40.6 168,43.5 172,45.9 176,47.5 180,48.0 184,47.5 188,45.9 192,43.5 196,40.6 200,37.5 204,34.6 208,32.4 212,31.3 216,31.4 220,33.0 224,36.1 228,40.6 232,46.4 236,53.0 240,60.0'/%3E%3Cpolyline points='0,61.6 4,67.6 8,74.0 12,80.5 16,86.5 20,91.6 24,95.5 28,97.9 32,98.7 36,97.9 40,95.6 44,92.1 48,87.7 52,82.8 56,77.9 60,73.3 64,69.5 68,66.7 72,65.0 76,64.4 80,64.9 84,66.2 88,67.9 92,69.7 96,71.2 100,72.0 104,71.8 108,70.3 112,67.6 116,63.5 120,58.4 124,52.4 128,46.0 132,39.5 136,33.5 140,28.4 144,24.5 148,22.1 152,21.3 156,22.1 160,24.4 164,27.9 168,32.3 172,37.2 176,42.1 180,46.7 184,50.5 188,53.3 192,55.0 196,55.6 200,55.1 204,53.8 208,52.1 212,50.3 216,48.8 220,48.0 224,48.2 228,49.7 232,52.4 236,56.5 240,61.6'/%3E%3Cpolyline points='0,66.4 4,68.8 8,72.3 12,76.6 16,81.4 20,86.3 24,90.8 28,94.6 32,97.3 36,98.5 40,98.2 44,96.2 48,92.6 52,87.8 56,82.0 60,75.6 64,69.1 68,62.9 72,57.4 76,53.0 80,49.8 84,48.0 88,47.4 92,47.9 96,49.2 100,51.0 104,52.8 108,54.3 112,55.1 116,54.9 120,53.6 124,51.2 128,47.7 132,43.4 136,38.6 140,33.7 144,29.2 148,25.4 152,22.7 156,21.5 160,21.8 164,23.8 168,27.4 172,32.2 176,38.0 180,44.4 184,50.9 188,57.1 192,62.6 196,67.0 200,70.2 204,72.0 208,72.6 212,72.1 216,70.8 220,69.0 224,67.2 228,65.7 232,64.9 236,65.1 240,66.4'/%3E%3Cpolyline points='0,74.9 4,73.0 8,72.1 12,72.2 16,73.4 20,75.5 24,78.3 28,81.3 32,84.2 36,86.6 40,88.1 44,88.4 48,87.2 52,84.5 56,80.4 60,75.0 64,68.6 68,61.6 72,54.5 76,47.8 80,41.8 84,36.9 88,33.3 92,31.3 96,30.8 100,31.6 104,33.6 108,36.3 112,39.4 116,42.5 120,45.1 124,47.0 128,47.9 132,47.8 136,46.6 140,44.5 144,41.7 148,38.7 152,35.8 156,33.4 160,31.9 164,31.6 168,32.8 172,35.5 176,39.6 180,45.0 184,51.4 188,58.4 192,65.5 196,72.2 200,78.2 204,83.1 208,86.7 212,88.7 216,89.2 220,88.4 224,86.4 228,83.7 232,80.6 236,77.5 240,74.9'/%3E%3Cpolyline points='0,84.2 4,79.2 8,74.4 12,70.3 16,67.1 20,65.0 24,64.1 28,64.2 32,65.3 36,66.9 40,68.7 44,70.3 48,71.3 52,71.4 56,70.4 60,68.0 64,64.4 68,59.6 72,53.8 76,47.5 80,41.1 84,34.9 88,29.5 92,25.3 96,22.4 100,21.2 104,21.5 108,23.5 112,26.7 116,31.0 120,35.8 124,40.8 128,45.6 132,49.7 136,52.9 140,55.0 144,55.9 148,55.8 152,54.7 156,53.1 160,51.3 164,49.7 168,48.7 172,48.6 176,49.6 180,52.0 184,55.6 188,60.4 192,66.2 196,72.5 200,78.9 204,85.1 208,90.5 212,94.7 216,97.6 220,98.8 224,98.5 228,96.5 232,93.3 236,89.0 240,84.2'/%3E%3Cpolyline points='0,89.1 4,83.5 8,77.2 12,70.6 16,64.2 20,58.5 24,53.7 28,50.1 32,47.9 36,46.9 40,47.1 44,48.3 48,49.9 52,51.8 56,53.5 60,54.5 64,54.7 68,53.8 72,51.7 76,48.6 80,44.6 84,39.9 88,35.1 92,30.5 96,26.4 100,23.5 104,21.8 108,21.7 112,23.3 116,26.4 120,30.9 124,36.5 128,42.8 132,49.4 136,55.8 140,61.5 144,66.3 148,69.9 152,72.1 156,73.1 160,72.9 164,71.7 168,70.1 172,68.2 176,66.5 180,65.5 184,65.3 188,66.2 192,68.3 196,71.4 200,75.4 204,80.1 208,84.9 212,89.5 216,93.6 220,96.5 224,98.2 228,98.3 232,96.7 236,93.6 240,89.1'/%3E%3Cpolyline points='0,85.0 4,81.3 8,76.2 12,70.1 16,63.3 20,56.2 24,49.3 28,43.0 32,37.7 36,33.8 40,31.3 44,30.4 48,30.8 52,32.5 56,35.1 60,38.2 64,41.4 68,44.2 72,46.5 76,47.8 80,48.0 84,47.1 88,45.3 92,42.8 96,39.9 100,36.9 104,34.4 108,32.6 112,32.0 116,32.7 120,35.0 124,38.7 128,43.8 132,49.9 136,56.7 140,63.8 144,70.7 148,77.0 152,82.3 156,86.2 160,88.7 164,89.6 168,89.2 172,87.5 176,84.9 180,81.8 184,78.6 188,75.8 192,73.5 196,72.2 200,72.0 204,72.9 208,74.7 212,77.2 216,80.1 220,83.1 224,85.6 228,87.4 232,88.0 236,87.3 240,85.0'/%3E%3Cpolyline points='0,71.0 4,70.3 8,68.4 12,65.1 16,60.7 20,55.2 24,49.1 28,42.6 32,36.4 36,30.8 40,26.2 44,22.9 48,21.2 52,21.1 56,22.7 60,25.6 64,29.7 68,34.4 72,39.5 76,44.4 80,48.8 84,52.3 88,54.8 92,56.1 96,56.3 100,55.6 104,54.1 108,52.4 112,50.7 116,49.4 120,49.0 124,49.7 128,51.6 132,54.9 136,59.3 140,64.8 144,70.9 148,77.4 152,83.6 156,89.2 160,93.8 164,97.1 168,98.8 172,98.9 176,97.3 180,94.4 184,90.3 188,85.6 192,80.5 196,75.6 200,71.2 204,67.7 208,65.2 212,63.9 216,63.7 220,64.4 224,65.9 228,67.6 232,69.3 236,70.6 240,71.0'/%3E%3Cpolyline points='0,50.8 4,52.6 8,53.9 12,54.4 16,53.8 20,52.2 24,49.4 28,45.7 32,41.3 36,36.5 40,31.8 44,27.6 48,24.3 52,22.3 56,21.8 60,22.9 64,25.6 68,29.7 72,35.1 76,41.3 80,47.8 84,54.3 88,60.3 92,65.5 96,69.4 100,72.1 104,73.5 108,73.6 112,72.7 116,71.1 120,69.2 124,67.4 128,66.1 132,65.6 136,66.2 140,67.8 144,70.6 148,74.3 152,78.7 156,83.5 160,88.2 164,92.4 168,95.7 172,97.7 176,98.2 180,97.1 184,94.4 188,90.3 192,84.9 196,78.7 200,72.2 204,65.7 208,59.7 212,54.5 216,50.6 220,47.9 224,46.5 228,46.4 232,47.3 236,48.9 240,50.8'/%3E%3Cpolyline points='0,31.6 4,34.0 8,37.0 12,40.2 16,43.3 20,45.8 24,47.4 28,48.1 32,47.6 36,46.1 40,43.8 44,41.0 48,38.1 52,35.4 56,33.4 60,32.5 64,32.8 68,34.6 72,37.9 76,42.6 80,48.5 84,55.1 88,62.2 92,69.2 96,75.7 100,81.3 104,85.7 108,88.6 112,89.9 116,89.8 120,88.4 124,86.0 128,83.0 132,79.8 136,76.7 140,74.2 144,72.6 148,71.9 152,72.4 156,73.9 160,76.2 164,79.0 168,81.9 172,84.6 176,86.6 180,87.5 184,87.2 188,85.4 192,82.1 196,77.4 200,71.5 204,64.9 208,57.8 212,50.8 216,44.3 220,38.7 224,34.3 228,31.4 232,30.1 236,30.2 240,31.6'/%3E%3Cpolyline points='0,20.9 4,22.0 8,24.6 12,28.4 16,33.0 20,38.1 24,43.2 28,47.8 32,51.7 36,54.5 40,56.3 44,56.8 48,56.4 52,55.1 56,53.4 60,51.7 64,50.3 68,49.6 72,49.9 76,51.4 80,54.3 84,58.3 88,63.5 92,69.5 96,75.8 100,82.1 104,87.9 108,92.8 112,96.5 116,98.6 120,99.1 124,98.0 128,95.4 132,91.6 136,87.0 140,81.9 144,76.8 148,72.2 152,68.3 156,65.5 160,63.7 164,63.2 168,63.6 172,64.9 176,66.6 180,68.3 184,69.7 188,70.4 192,70.1 196,68.6 200,65.7 204,61.7 208,56.5 212,50.5 216,44.2 220,37.9 224,32.1 228,27.2 232,23.5 236,21.4 240,20.9'/%3E%3Cpolyline points='0,22.9 4,21.9 8,22.6 12,24.9 16,28.7 20,33.7 24,39.7 28,46.3 32,52.9 36,59.1 40,64.5 44,68.9 48,72.0 52,73.7 56,74.2 60,73.6 64,72.1 68,70.3 72,68.4 76,66.9 80,66.1 84,66.2 88,67.5 92,69.9 96,73.3 100,77.5 104,82.2 108,86.9 112,91.2 116,94.7 120,97.1 124,98.1 128,97.4 132,95.1 136,91.3 140,86.3 144,80.3 148,73.7 152,67.1 156,60.9 160,55.5 164,51.1 168,48.0 172,46.3 176,45.8 180,46.4 184,47.9 188,49.7 192,51.6 196,53.1 200,53.9 204,53.8 208,52.5 212,50.1 216,46.7 220,42.5 224,37.8 228,33.1 232,28.8 236,25.3 240,22.9'/%3E%3Cpolyline points='0,36.5 4,34.3 8,33.0 12,33.0 16,34.4 20,37.3 24,41.6 28,47.1 32,53.6 36,60.6 40,67.6 44,74.3 48,80.2 52,84.9 56,88.3 60,90.1 64,90.4 68,89.3 72,87.1 76,84.2 80,80.9 84,77.7 88,75.0 92,73.0 96,72.0 100,72.1 104,73.2 108,75.2 112,77.8 116,80.7 120,83.5 124,85.7 128,87.0 132,87.0 136,85.6 140,82.7 144,78.4 148,72.9 152,66.4 156,59.4 160,52.4 164,45.7 168,39.8 172,35.1 176,31.7 180,29.9 184,29.6 188,30.7 192,32.9 196,35.8 200,39.1 204,42.3 208,45.0 212,47.0 216,48.0 220,47.9 224,46.8 228,44.8 232,42.2 236,39.3 240,36.5'/%3E%3Cpolyline points='0,56.0 4,54.5 8,52.7 12,51.2 16,50.2 20,50.2 24,51.3 28,53.8 32,57.5 36,62.3 40,68.0 44,74.3 48,80.6 52,86.6 56,91.7 60,95.7 64,98.3 68,99.3 72,98.6 76,96.4 80,92.9 84,88.4 88,83.3 92,78.2 96,73.3 100,69.1 104,65.9 108,63.8 112,62.8 116,62.9 120,64.0 124,65.5 128,67.3 132,68.8 136,69.8 140,69.8 144,68.7 148,66.2 152,62.5 156,57.7 160,52.0 164,45.7 168,39.4 172,33.4 176,28.3 180,24.3 184,21.7 188,20.7 192,21.4 196,23.6 200,27.1 204,31.6 208,36.7 212,41.8 216,46.7 220,50.9 224,54.1 228,56.2 232,57.2 236,57.1 240,56.0'/%3E%3C/g%3E%3C/svg%3E"); }
 
-html[data-skin='estia'] .lateral::before, html[data-skin='estia'] .cabecera::before {
+html[data-acabado='premium'] .lateral::before, html[data-acabado='premium'] .cabecera::before {
   content: ''; position: absolute; inset: 0; pointer-events: none; background: rgb(var(--veil) / .06);
-  -webkit-mask: var(--guilloche) 0 0 / 240px 120px; mask: var(--guilloche) 0 0 / 240px 120px;
+  -webkit-mask: var(--trama, var(--guilloche)) 0 0 / var(--trama-tam, 240px 120px); mask: var(--trama, var(--guilloche)) 0 0 / var(--trama-tam, 240px 120px);
 }
-html[data-skin='estia'] .cabecera::before { opacity: .55; -webkit-mask-size: 300px 150px; mask-size: 300px 150px; }
-html[data-skin='estia'] .lateral > *, html[data-skin='estia'] .cabecera > * { position: relative; }
-html[data-skin='estia'] .lateral-lista, html[data-skin='estia'] .lateral-marca { z-index: 1; }
+html[data-acabado='premium'] .cabecera::before { opacity: .55; -webkit-mask-size: var(--trama-tam-cab, 300px 150px); mask-size: var(--trama-tam-cab, 300px 150px); }
+html[data-acabado='premium'] .lateral > *, html[data-acabado='premium'] .cabecera > * { position: relative; }
+html[data-acabado='premium'] .lateral-lista, html[data-acabado='premium'] .lateral-marca { z-index: 1; }
 
 /* Cabecera: título mayor y doble filete grabado en la base. */
-html[data-skin='estia'] .cabecera { height: 60px; overflow: visible; }
-html[data-skin='estia'] .cabecera-titulo { font-size: 21px; font-weight: 600; letter-spacing: -.012em; }
-html[data-skin='estia'] .cabecera::after {
+html[data-acabado='premium'] .cabecera { height: 60px; overflow: visible; }
+html[data-acabado='premium'] .cabecera-titulo { font-size: 21px; font-weight: 600; letter-spacing: -.012em; }
+html[data-acabado='premium'] .cabecera::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; pointer-events: none;
   background: linear-gradient(rgb(var(--veil) / .10), rgb(var(--veil) / .10)) 0 100% / 100% 1px no-repeat, linear-gradient(rgb(var(--veil) / .05), rgb(var(--veil) / .05)) 0 0 / 100% 1px no-repeat;
 }
-html[data-skin='estia'] .lateral-marca { height: 60px; }
+html[data-acabado='premium'] .lateral-marca { height: 60px; }
 
 /* Menú: cada ícono en su ficha; el activo se ilumina como metal pulido; grupos con filete. */
-html[data-skin='estia'] .lateral-item { gap: 12px; min-height: 37px; padding: 0 8px; font-size: 13.5px; }
-html[data-skin='estia'] .lateral-item svg {
+html[data-acabado='premium'] .lateral-item { gap: 12px; min-height: 37px; padding: 0 8px; font-size: 13.5px; }
+html[data-acabado='premium'] .lateral-item svg {
   width: 28px; height: 28px; padding: 6px; border-radius: 9px; box-sizing: border-box;
   background: linear-gradient(180deg, rgb(var(--veil) / .07), rgb(var(--veil) / .02)); box-shadow: inset 0 1px 0 rgb(var(--veil) / .08), inset 0 0 0 1px rgb(var(--veil) / .04);
 }
-html[data-skin='estia'] .lateral-item[aria-current='page'] { background: rgb(var(--veil) / .04); box-shadow: inset 0 0 0 1px rgb(var(--veil) / .06); }
-html[data-skin='estia'] .lateral-item[aria-current='page'] svg {
+html[data-acabado='premium'] .lateral-item[aria-current='page'] { background: rgb(var(--veil) / .04); box-shadow: inset 0 0 0 1px rgb(var(--veil) / .06); }
+html[data-acabado='premium'] .lateral-item[aria-current='page'] svg {
   color: rgb(var(--on-accent)); background: linear-gradient(180deg, rgb(var(--text-1)), rgb(var(--accent)) 55%, rgb(var(--accent-alt)));
   box-shadow: inset 0 1px 0 rgb(var(--text-1) / .8), 0 4px 10px -3px rgb(var(--scrim) / .8);
 }
-html[data-skin='estia'] .lateral-grupo { display: flex; align-items: center; gap: 10px; padding: 12px 10px 4px; }
-html[data-skin='estia'] .lateral-grupo::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgb(var(--veil) / .14), transparent); }
-html[data-skin='estia'][data-nav='plegada'] .lateral-grupo::after { display: none; }
+html[data-acabado='premium'] .lateral-grupo { display: flex; align-items: center; gap: 10px; padding: 12px 10px 4px; }
+html[data-acabado='premium'] .lateral-grupo::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgb(var(--veil) / .14), transparent); }
+html[data-acabado='premium'][data-nav='plegada'] .lateral-grupo::after { display: none; }
 
 /* Botón principal de platino: metal cepillado con texto de tinta marina. */
-html[data-skin='estia'] :is(button.\!bg-btn[data-primary], button[style*='var(--btn)']):not(:disabled) {
+html[data-acabado='premium'] :is(button.\!bg-btn[data-primary], button[style*='var(--btn)']):not(:disabled) {
   background: linear-gradient(180deg, rgb(var(--text-1)) -40%, rgb(var(--accent)) 38%, rgb(var(--accent-alt)) 100%) !important;
   color: rgb(var(--on-accent)) !important; border: 0 !important;
   box-shadow: inset 0 1px 0 rgb(var(--text-1) / .85), inset 0 -1px 0 rgb(var(--scrim) / .25), 0 10px 22px -10px rgb(var(--scrim) / .95), 0 0 0 1px rgb(var(--scrim) / .5) !important;
@@ -121,16 +121,23 @@ html[data-skin='estia'] :is(button.\!bg-btn[data-primary], button[style*='var(--
 }
 
 /* Marco de doble filo: ventanas y paneles grandes llevan un segundo filete interior, como un certificado. */
-html[data-skin='estia'] [data-modal-apariencia='sistema'] {
+html[data-acabado='premium'] [data-modal-apariencia='sistema'] {
   box-shadow: inset 0 0 0 5px rgb(var(--surface-1)), inset 0 0 0 6px rgb(var(--veil) / .07), 0 24px 50px -24px rgb(var(--scrim) / .95) !important;
 }
 
 /* Cifras: ligeras, grandes y alineadas; los títulos de bloque con peso sobrio. */
-html[data-skin='estia'] main :is(h1, h2, h3) { letter-spacing: -.01em; }
-html[data-skin='estia'] tbody td:first-child { font-weight: 600; }
-html[data-skin='estia'] th { border-bottom: 1px solid rgb(var(--accent) / .35) !important; }
+html[data-acabado='premium'] main :is(h1, h2, h3) { letter-spacing: -.01em; }
+html[data-acabado='premium'] tbody td:first-child { font-weight: 600; }
+html[data-acabado='premium'] th { border-bottom: 1px solid rgb(var(--accent) / .35) !important; }
 
 /* Logos de ESTIA sobre el fondo marino sin recuadro negro: se apoyan directo en la barra. */
-html:is([data-skin='estia'], [data-skin='oscuro']) .lateral .logo-estia { background: transparent; border-radius: 0; }
-html:is([data-skin='estia'], [data-skin='oscuro']) .lateral-pie img { background: transparent; padding: 0; border-radius: 0; box-shadow: none; height: 24px; opacity: .92; }
-html:is([data-skin='estia'], [data-skin='oscuro']) .lateral-pie { border-top-color: rgb(var(--veil) / .06); }
+html:is([data-acabado='premium'], [data-skin='oscuro']) .lateral .logo-estia { background: transparent; border-radius: 0; }
+html:is([data-acabado='premium'], [data-skin='oscuro']) .lateral-pie img { background: transparent; padding: 0; border-radius: 0; box-shadow: none; height: 24px; opacity: .92; }
+html:is([data-acabado='premium'], [data-skin='oscuro']) .lateral-pie { border-top-color: rgb(var(--veil) / .06); }
+
+
+/* ═══ Tramas de fondo por skin: cada una trae la suya (ondas, ondas amplias, rombos, rombos finos, retícula). ═══ */
+html[data-skin='bosque'] { --trama-tam: 360px 180px; --trama-tam-cab: 420px 210px; }
+html[data-skin='borgona'] { --trama: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='black' stroke-width='.9'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20 Z'/%3E%3Cpath d='M20 8 L32 20 L20 32 L8 20 Z'/%3E%3C/g%3E%3C/svg%3E"); --trama-tam: 36px 36px; --trama-tam-cab: 44px 44px; }
+html[data-skin='espresso'] { --trama: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='black' stroke-width='.9'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20 Z'/%3E%3Cpath d='M20 8 L32 20 L20 32 L8 20 Z'/%3E%3C/g%3E%3C/svg%3E"); --trama-tam: 22px 22px; --trama-tam-cab: 28px 28px; }
+html[data-skin='grafito'] { --trama: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='black' stroke-width='.8'%3E%3Cpath d='M0 .5 H16 M.5 0 V16'/%3E%3C/g%3E%3C/svg%3E"); --trama-tam: 16px 16px; --trama-tam-cab: 20px 20px; }
