@@ -1,3 +1,4 @@
+import ControlInactividad from './core/session/ControlInactividad';
 import { FUENTES } from './core/theme/fuentes';
 import { fijarZonaNegocio } from './core/utils/tiempo';
 import { Routes, Route } from "react-router-dom";
@@ -282,6 +283,7 @@ function App() {
   return (
     <>
     <UpdatePrompt />
+    {user && <ControlInactividad />}
     {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
     {showOutroSplash && (
       <OutroSplash onDone={() => {
