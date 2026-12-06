@@ -357,7 +357,7 @@ export default function DashboardPage() {
                     <div style={{ fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '3px' }}>
                       Ventas
                     </div>
-                    <div style={{ fontSize: '22px', color: 'rgb(var(--text-1))', fontWeight: 400, fontVariantNumeric: 'tabular-nums', marginBottom: '2px', letterSpacing: '-0.01em' }}>
+                    <div style={{ fontSize: '30px', color: 'rgb(var(--text-1))', fontWeight: 300, fontVariantNumeric: 'tabular-nums', marginBottom: '2px', letterSpacing: '-0.01em' }}>
                       {formatCurrency(ventasDisplay)}
                     </div>
                     <div style={{ fontSize: '12px', color: varVentas === null ? 'rgb(var(--text-3))' : 'rgb(var(--ok))', letterSpacing: '0.01em' }}>
@@ -372,7 +372,7 @@ export default function DashboardPage() {
                     <div style={{ fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '3px' }}>
                       Egresos
                     </div>
-                    <div style={{ fontSize: '22px', color: 'rgb(var(--text-1))', fontWeight: 400, fontVariantNumeric: 'tabular-nums', marginBottom: '2px', letterSpacing: '-0.01em' }}>
+                    <div style={{ fontSize: '30px', color: 'rgb(var(--text-1))', fontWeight: 300, fontVariantNumeric: 'tabular-nums', marginBottom: '2px', letterSpacing: '-0.01em' }}>
                       {formatCurrency(egresosDisplay)}
                     </div>
                     <div style={{ fontSize: '12px', color: varEgresos === null ? 'rgb(var(--text-3))' : 'rgb(var(--danger))', letterSpacing: '0.01em' }}>
@@ -407,7 +407,7 @@ export default function DashboardPage() {
                     <div style={{ fontSize: '12px', color: 'rgb(var(--text-3))', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '3px' }}>
                       UAI
                     </div>
-                    <div style={{ fontSize: '22px', color: 'rgb(var(--text-1))', fontWeight: 400, fontVariantNumeric: 'tabular-nums', marginBottom: '2px', letterSpacing: '-0.01em' }}>
+                    <div style={{ fontSize: '30px', color: 'rgb(var(--text-1))', fontWeight: 300, fontVariantNumeric: 'tabular-nums', marginBottom: '2px', letterSpacing: '-0.01em' }}>
                       {formatCurrency(uaiDisplay)}
                     </div>
                     <div style={{ fontSize: '12px', color: margenUai === null ? 'rgb(var(--text-3))' : uaiDisplay >= 0 ? 'rgb(var(--ok))' : 'rgb(var(--danger))', letterSpacing: '0.01em' }}>
