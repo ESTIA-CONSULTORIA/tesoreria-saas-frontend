@@ -480,7 +480,7 @@ export function CobroPOS(p: {
         ...(Number(p.propina) > 0 ? ([{ etiqueta: 'Incluye propina', valor: money(Number(p.propina)), tono: 'normal' }] as const) : []),
         { etiqueta: 'Pagado', valor: money(p.pagado), tono: 'ok' },
         { etiqueta: 'Pendiente', valor: money(p.pendiente), tono: p.pendiente > 0 ? 'peligro' : 'tenue' },
-        { etiqueta: 'Cambio', valor: money(p.cambio), tono: p.cambio > 0 ? 'ok' : 'tenue' },
+        { etiqueta: 'Cambio', valor: money(p.cambio), tono: p.cambio > 0 ? 'ok' : 'tenue', grande: p.cambio > 0 },
       ]}
       error={p.error}
       motivoBloqueo={motivoConfirmar}

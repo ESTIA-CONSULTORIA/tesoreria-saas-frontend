@@ -21,6 +21,7 @@ import { OFFLINE_SYNC_COMPLETED_EVENT } from "../../core/offline/syncEngine";
 import PosChatPanel from "./PosChatPanel";
 import { HistorialTurnos } from "./HistorialTurnos";
 import { ComprobanteCaja, type Comprobante } from "./ComprobanteCaja";
+import { aplicarCambio, cambioDelTicket, filasDePago, type LineaPagoTicket } from "./ticketPagos";
 import { SupervisorEnCaja } from "./cortes/SupervisorEnCaja";
 import { puedeAdministrarCatalogo } from "./permisoCatalogo";
 import TableLayout from "./TableLayout";
@@ -115,11 +116,8 @@ interface Sale {
   descuento?: number;
   impuestos?: number;
   formaPago: string;
-  formasPago?: Array<{
-    forma: string;
-    monto: number;
-    ultimos4Digitos?: string;
-  }>;
+  cajero?: string;
+  formasPago?: LineaPagoTicket[];
   status: string;
 }
 
@@ -246,7 +244,7 @@ export default function POSPage() {
   const [currentSale, setCurrentSale] = useState<Sale | null>(null);
   // Encabezado y mensaje del ticket: SOLO lectura, vienen de los datos reales de la empresa y la sucursal y de Configuración → Ticket.
   // Un dato que falta no se imprime; nunca hay datos de ejemplo.
-  const [ticketCfg, setTicketCfg] = useState<{ nombreComercial: string | null; direccion: string | null; rfc: string | null; telefono: string | null; mensaje: string } | null>(null);
+  const [ticketCfg, setTicketCfg] = useState<{ nombreComercial: string | null; sucursal?: string | null; direccion: string | null; rfc: string | null; telefono: string | null; mensaje: string } | null>(null);
   const [requireInvoice, setRequireInvoice] = useState(false);
   const [invoiceRfc, setInvoiceRfc] = useState("");
   const [invoiceEmail, setInvoiceEmail] = useState("");
@@ -1584,7 +1582,8 @@ export default function POSPage() {
           descuento: saleData.descuento,
           impuestos: saleData.impuestos,
           formaPago: paymentForms[0]?.forma || 'EFECTIVO',
-          formasPago: paymentForms,
+          cajero: saleData.cajero,
+          formasPago: aplicarCambio(separarPropina(paymentForms, propinaNum), saleData.total),
           status: 'PAGADA',
         };
 
@@ -3310,18 +3309,26 @@ export default function POSPage() {
           onConfirm={processPayment}
                   recibo={showReceipt && currentSale ? (
             <div id="print-area" className="text-content-1">
+            {cambioDelTicket(currentSale.formasPago) > 0 && (
+              <div className="mb-3 rounded-lg border-2 !border-line p-3 text-center print:hidden" data-testid="recibo-cambio-grande">
+                <p className="text-xs uppercase">Entrega de cambio</p>
+                <p className="text-4xl font-bold !text-ok">Cambio: ${cambioDelTicket(currentSale.formasPago).toFixed(2)}</p>
+              </div>
+            )}
             {/* Header del ticket */}
             <div className="text-center mb-4">
               {config.logoUrl && (
                 <img src={config.logoUrl} alt="Logo" className="w-20 h-20 mx-auto mb-2 object-contain" />
               )}
               <h3 className="text-xl font-bold">{ticketCfg?.nombreComercial || config.companyName || 'Empresa'}</h3>
+              {ticketCfg?.sucursal ? <p className="text-sm font-medium" data-testid="ticket-sucursal">Sucursal {ticketCfg.sucursal}</p> : null}
               {ticketCfg?.direccion ? <p className="text-xs text-content-3 mt-1">{ticketCfg.direccion}</p> : null}
               {ticketCfg?.rfc ? <p className="text-xs text-content-3">RFC: {ticketCfg.rfc}</p> : null}
               {ticketCfg?.telefono ? <p className="text-xs text-content-3">Tel: {ticketCfg.telefono}</p> : null}
               <div className="border-t border-tono-slate-300 my-2"></div>
               <p className="text-sm font-semibold">Ticket #{currentSale.folio}</p>
-              <p className="text-xs text-content-3">{formatoFechaHora(currentSale.fecha)}</p>
+              <p className="text-xs text-content-3" data-testid="ticket-fecha">{formatoFechaHora(currentSale.createdAt || currentSale.fecha)}</p>
+              <p className="text-xs text-content-3" data-testid="ticket-cajero">Atendió: {nombreCajero(currentSale.cajero)}</p>
             </div>
 
             {/* Productos */}
@@ -3370,20 +3377,30 @@ export default function POSPage() {
               </div>
             </div>
 
-            {/* Formas de pago */}
-            <div className="border-t border-tono-slate-300 pt-2 mt-2">
-              <p className="text-sm font-semibold mb-2">Formas de Pago:</p>
-              {Array.isArray(currentSale.formasPago) ? currentSale.formasPago.map((pf: any, idx: number) => (
-                <div key={idx} className="text-xs flex justify-between">
-                  <span>{pf.forma}{pf.ultimos4Digitos ? ` ****${pf.ultimos4Digitos}` : ''}{pf.forma === 'DOLARES' ? ` US$${Number(pf.usd).toFixed(2)} a $${pf.tipoCambio} · cambio $${Number(pf.cambio ?? 0).toFixed(2)}` : ''}</span>
-                  <span>${pf.monto.toFixed(2)}</span>
+            {/* Formas de pago: cada una con lo recibido y el cambio */}
+            <div className="border-t border-tono-slate-300 pt-2 mt-2" data-testid="ticket-pagos">
+              <p className="text-sm font-semibold mb-2">Formas de pago</p>
+              {Array.isArray(currentSale.formasPago) && currentSale.formasPago.length > 0 ? filasDePago(currentSale.formasPago).map((f, idx) => (
+                <div key={idx} className="text-sm mb-1">
+                  <div className="flex justify-between font-medium">
+                    <span>{f.etiqueta}{f.ultimos4 ? ` ****${f.ultimos4}` : ''}</span>
+                    <span>${f.monto.toFixed(2)}</span>
+                  </div>
+                  {f.usd !== null ? <div className="flex justify-between text-xs"><span>Dólares recibidos</span><span>US${f.usd.toFixed(2)}</span></div> : null}
+                  {f.tipoCambio ? <div className="flex justify-between text-xs"><span>Tipo de cambio</span><span>${f.tipoCambio} por dólar</span></div> : null}
+                  {f.recibido !== null ? <div className="flex justify-between text-xs"><span>Recibido{f.usd !== null ? ' (en pesos)' : ''}</span><span>${f.recibido.toFixed(2)}</span></div> : null}
+                  {f.cambio !== null ? <div className="flex justify-between text-xs"><span>Cambio{f.usd !== null ? ' en pesos' : ''}</span><span>${f.cambio.toFixed(2)}</span></div> : null}
                 </div>
               )) : (
-                <div className="text-xs flex justify-between">
+                <div className="text-sm flex justify-between">
                   <span>{currentSale.formaPago}</span>
                   <span>${Number(currentSale.total).toFixed(2)}</span>
                 </div>
               )}
+              <div className="flex justify-between font-bold text-lg border-t border-tono-slate-300 pt-2 mt-2" data-testid="ticket-cambio">
+                <span>CAMBIO</span>
+                <span>${cambioDelTicket(currentSale.formasPago).toFixed(2)}</span>
+              </div>
             </div>
 
             {/* Mensaje del ticket: solo lectura (se configura en Configuración → Ticket) */}
@@ -3881,7 +3898,7 @@ export default function POSPage() {
         </ModalPOS>
       )}
 
-      {comprobante && <ComprobanteCaja c={comprobante} cajera={nombreCajero((shift as { cajero?: string } | null)?.cajero || user?.id)} onClose={() => setComprobante(null)} />}
+      {comprobante && <ComprobanteCaja c={comprobante} negocio={ticketCfg?.nombreComercial || config.companyName} sucursal={ticketCfg?.sucursal} cajera={nombreCajero((shift as { cajero?: string } | null)?.cajero || user?.id)} onClose={() => setComprobante(null)} />}
       {corteSupervisor && (
         <SupervisorEnCaja turnoId={corteSupervisor.id} folio={corteSupervisor.folio} onClose={() => setCorteSupervisor(null)} />
       )}

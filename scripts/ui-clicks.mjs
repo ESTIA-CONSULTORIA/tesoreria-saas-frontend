@@ -337,6 +337,26 @@ async function main() {
       await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
       sinErrores(page);
     });
+    await paso('Cajera: cobra en efectivo con cambio y el ticket muestra recibido, cambio, sucursal, cajera y fecha', async () => {
+      await page.getByText('Platillo B').first().click();
+      await page.getByRole('button', { name: /^cobrar$/i }).click();
+      const cobro = page.getByRole('dialog');
+      await cobro.getByRole('button', { name: /Efectivo/ }).first().click();
+      await cobro.getByLabel('Monto del pago').fill('500');
+      await cobro.getByRole('button', { name: /Agregar pago/ }).click();
+      const grande = await cobro.getByTestId('cobro-cambio').innerText();
+      if (!/117.20/.test(grande)) throw new Error('el cambio grande de la pantalla de cobro no dice 117.20: ' + grande);
+      await cobro.getByRole('button', { name: /CONFIRMAR COBRO/ }).click();
+      await page.getByText('Venta registrada').waitFor({ timeout: 20000 });
+      const ticket = await page.locator('#print-area').innerText();
+      for (const k of [/Efectivo/, /Recibido\s*\$500\.00/, /Cambio\s*\$117\.20/, /CAMBIO\s*\$117\.20/, /Atendió:/, /Sucursal /]) {
+        if (!k.test(ticket)) throw new Error('el ticket no muestra ' + k + ': ' + ticket.slice(0, 400));
+      }
+      if (!(await page.getByTestId('recibo-cambio-grande').innerText()).includes('117.20')) throw new Error('falta el cambio grande al final del cobro');
+      await page.screenshot({ path: 'test-resultados/pos-ticket-cambio.png' });
+      await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
+      sinErrores(page);
+    });
     await paso('Cajera: marca un producto agotado con el PIN del supervisor, queda bloqueado y se reactiva', async () => {
       await page.getByRole('button', { name: /^Agotados/ }).click();
       const d = page.getByRole('dialog');
@@ -414,7 +434,7 @@ async function main() {
       await cobro.getByRole('button', { name: /CONFIRMAR COBRO/ }).click();
       await page.getByText('Venta registrada').waitFor({ timeout: 20000 });
       const ticket = await page.locator('#print-area').innerText();
-      if (!/DOLARES US\$50\.00 a \$18\.5 · cambio \$/.test(ticket)) throw new Error('el ticket no trae los dólares: ' + ticket.slice(-300));
+      if (!/Dólares recibidos\s*US\$50\.00/.test(ticket) || !/Tipo de cambio\s*\$18\.5 por dólar/.test(ticket) || !/Cambio en pesos\s*\$/.test(ticket)) throw new Error('el ticket no trae los dólares: ' + ticket.slice(-300));
       await page.getByRole('dialog').getByRole('button', { name: 'Cerrar', exact: true }).last().click();
       sinErrores(page);
     });

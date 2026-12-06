@@ -278,7 +278,10 @@ html { height: 100%; }
 }
 
 /* Impresión — aísla el contenido de #print-area, oculta nav/sidebar/resto de la página */
+/* Sin márgenes de página el navegador no pone su encabezado ni su pie (fecha, título, dirección); el aire lo da el relleno de la hoja. */
+@page { margin: 0; }
 @media print {
+  #print-area:not(.hoja-impresion) { padding: 4mm; box-sizing: border-box; }
   body * {
     visibility: hidden;
   }
