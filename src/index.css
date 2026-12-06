@@ -8,6 +8,8 @@
 @import './core/theme/isotipo.css';
 /* Marco nuevo (barra lateral) y piezas base */
 @import './core/layout/diseno.css';
+/* Acabado premium de la skin ESTIA (textura, volumen en botones, ventanas y listas) */
+@import './core/layout/premium.css';
 
 @tailwind base;
 @tailwind components;

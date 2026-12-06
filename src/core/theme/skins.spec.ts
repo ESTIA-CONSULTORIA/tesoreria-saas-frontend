@@ -148,7 +148,7 @@ describe('skins visibles y en preparación', () => {
   it('ESTIA usa el Azul Estia del manual de marca (fondo, tarjetas y botones)', () => {
     const t = SKINS.estia.tokens;
     expect([t.bg, t.nav, t.surface1, t.field, t.surface2, t.btn, t.btnHover, t.border]).toEqual(
-      ['#080F1E', '#0A1326', '#0E1A31', '#12203A', '#162545', '#0B5FEA', '#0A3FB8', '#1E2F52'],
+      ['#070D19', '#09111F', '#0F1A2E', '#121E34', '#16233B', '#1F3E78', '#274C92', '#1C2A44'],
     );
   });
 });

@@ -1,0 +1,73 @@
+/* Acabado premium de la skin ESTIA: marino profundo con acero, textura fina y piezas con volumen contenido.
+   Solo tokens (rgb(var(--…))): ningún color fijo. Solo actúa con la skin ESTIA; Oscuro, Claro, Alto contraste e Isotipo no cambian. */
+
+/* Textura: grano fino fijo sobre toda la pantalla y una luz suave arriba a la izquierda; no captan clics. */
+html[data-skin='estia'] body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(1100px 520px at 12% -8%, rgb(var(--veil) / .045), transparent 70%),
+    radial-gradient(900px 600px at 100% 110%, rgb(var(--scrim) / .35), transparent 70%);
+}
+html[data-skin='estia'] body::after {
+  content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media print { html[data-skin='estia'] body::before, html[data-skin='estia'] body::after { display: none; } }
+
+/* Barra lateral y cabecera: superficie con degradado casi imperceptible y filo de luz abajo/derecha. */
+html[data-skin='estia'] .lateral { background: linear-gradient(180deg, rgb(var(--nav)), rgb(var(--bg))) !important; box-shadow: 1px 0 0 rgb(var(--veil) / .03), 8px 0 30px -12px rgb(var(--scrim) / .6); }
+html[data-skin='estia'] .cabecera, html[data-skin='estia'] .pestanas { background: linear-gradient(180deg, rgb(var(--veil) / .025), transparent), rgb(var(--panel)); box-shadow: 0 1px 0 rgb(var(--veil) / .03); }
+html[data-skin='estia'] .lateral-item { border-radius: 10px; min-height: 36px; transition: background .15s, color .15s; }
+html[data-skin='estia'] .lateral-item:hover { background: rgb(var(--veil) / .05); }
+html[data-skin='estia'] .lateral-item[aria-current='page'] {
+  background: linear-gradient(180deg, rgb(var(--veil) / .07), rgb(var(--veil) / .03)), rgb(var(--surface-2));
+  box-shadow: inset 0 1px 0 rgb(var(--veil) / .08), inset 0 0 0 1px rgb(var(--veil) / .05), 0 6px 14px -8px rgb(var(--scrim) / .8);
+}
+html[data-skin='estia'] .lateral-pie img { border-radius: 8px; box-shadow: inset 0 0 0 1px rgb(var(--veil) / .08); }
+
+/* Botones: principal con volumen suave y borde interior de luz; secundario con filo fino; sin el anillo de color. */
+html[data-skin='estia'] button[class*='rounded'] { border-radius: 10px; }
+html[data-skin='estia'] button.font-semibold[data-primary]:not(:disabled) {
+  background-image: linear-gradient(180deg, rgb(var(--veil) / .14), rgb(var(--veil) / 0) 55%) !important;
+  box-shadow: inset 0 1px 0 rgb(var(--veil) / .22), inset 0 0 0 1px rgb(var(--veil) / .08), 0 8px 18px -10px rgb(var(--scrim) / .9) !important;
+  transition: filter .15s, transform .1s, box-shadow .15s;
+}
+html[data-skin='estia'] button.font-semibold[data-primary]:not(:disabled):hover { filter: brightness(1.1); }
+html[data-skin='estia'] button.font-semibold[data-primary]:not(:disabled):active { transform: translateY(1px); filter: brightness(.96); }
+html[data-skin='estia'] button.font-semibold:not([data-primary]) { background-image: linear-gradient(180deg, rgb(var(--veil) / .05), rgb(var(--veil) / .01)); box-shadow: inset 0 1px 0 rgb(var(--veil) / .06); }
+html[data-skin='estia'] :is(button, a, input, select, textarea):focus-visible { outline: 2px solid rgb(var(--focus) / .85); outline-offset: 2px; }
+
+/* Campos: más aire, esquina suave y hundimiento leve. */
+html[data-skin='estia'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+  border-radius: 10px; box-shadow: inset 0 1px 2px rgb(var(--scrim) / .45), 0 1px 0 rgb(var(--veil) / .03); transition: border-color .15s, box-shadow .15s;
+}
+html[data-skin='estia'] :is(input, select, textarea):focus { border-color: rgb(var(--accent) / .7) !important; box-shadow: inset 0 1px 2px rgb(var(--scrim) / .45), 0 0 0 3px rgb(var(--accent) / .14); }
+
+/* Paneles y tarjetas: esquina de 14 px, filo de luz arriba y sombra profunda. */
+html[data-skin='estia'] :is(.rounded-lg, .rounded-xl, main [style*='border-radius: 4px'][style*='border']) {
+  border-radius: 14px !important;
+  background-image: linear-gradient(180deg, rgb(var(--veil) / .035), rgb(var(--veil) / 0) 40%);
+  box-shadow: inset 0 1px 0 rgb(var(--veil) / .05), 0 14px 30px -18px rgb(var(--scrim) / .85);
+}
+
+/* Ventanas: más redondeadas, con cabecera iluminada, filo exterior y sombra amplia. */
+html[data-skin='estia'] .fixed.inset-0 { background: radial-gradient(900px 500px at 50% 30%, rgb(var(--scrim) / .45), rgb(var(--scrim) / .78)) !important; backdrop-filter: blur(3px); }
+html[data-skin='estia'] [data-modal-apariencia='sistema'] {
+  border-radius: 18px !important;
+  background-image: linear-gradient(180deg, rgb(var(--veil) / .03), rgb(var(--veil) / 0) 30%);
+  box-shadow: 0 0 0 1px rgb(var(--veil) / .05), inset 0 1px 0 rgb(var(--veil) / .08), 0 40px 90px -24px rgb(var(--scrim) / .9) !important;
+}
+html[data-skin='estia'] [data-modal-apariencia='sistema'] > div:first-child { background: linear-gradient(180deg, rgb(var(--veil) / .04), transparent); padding-top: 14px; padding-bottom: 14px; }
+html[data-skin='estia'] [data-modal-apariencia='sistema'] [data-pos-footer] { background: linear-gradient(180deg, transparent, rgb(var(--scrim) / .18)), rgb(var(--surface-1)) !important; }
+
+/* Listas y tablas: filas con aire, línea fina, fila activa con luz y encabezado sutil. */
+html[data-skin='estia'] th { background: linear-gradient(180deg, rgb(var(--veil) / .04), rgb(var(--veil) / .015)), rgb(var(--field)) !important; }
+html[data-skin='estia'] td { border-color: rgb(var(--veil) / .06) !important; }
+html[data-skin='estia'] tr:hover td { background-color: rgb(var(--veil) / .035) !important; }
+html[data-skin='estia'] tbody tr { transition: background-color .12s; }
+
+/* Pestañas e insignias: pastillas con filo en vez de bloques planos. */
+html[data-skin='estia'] .pestanas [aria-current='page'], html[data-skin='estia'] .pestanas [aria-selected='true'] { border-bottom-width: 2px; }
+html[data-skin='estia'] main [style*='border-radius: 99'], html[data-skin='estia'] main [style*='border-radius: 999'] { box-shadow: inset 0 0 0 1px rgb(var(--veil) / .07); }
+
+@media (prefers-reduced-motion: reduce) { html[data-skin='estia'] * { transition: none !important; } }
