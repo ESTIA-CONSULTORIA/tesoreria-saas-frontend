@@ -62,7 +62,8 @@ export const useBrandingStore = create<BrandingState>((set) => ({
       const tenantId = localStorage.getItem("tenant_id");
       if (!tenantId) return;
       const res = await api.get(`/tenant-settings/${tenantId}`);
-      if (res.data) {
+      // Los ajustes completos siempre traen stockPolicy; sin ella no hay ajustes propios y no se pisa el IVA ni las existencias conocidas.
+      if (res.data?.stockPolicy) {
         const systemName = res.data.name || "ESTIA ERP";
         const logoUrl = res.data.logoUrl || "";
         const accentColor = res.data.accentColor || "#8fafd4";
