@@ -126,8 +126,8 @@ describe('skin contraste: 7:1', () => {
 
 describe('skins visibles y en preparación', () => {
   it('para todos ESTIA, las de color, Oscuro y los temas oscuros nuevos; Claro, Alto contraste, Isotipo y los temas claros existen pero solo los ven ADMIN y SOPORTE', () => {
-    const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-oscuro`)];
-    const PREP = ['claro', 'contraste', 'isotipo', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-claro`)];
+    const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oceano-oscuro'];
+    const PREP = ['claro', 'arena-claro', 'contraste', 'isotipo'];
     expect(SKINS_VISIBLES).toEqual(PARA_TODOS);
     expect(SKINS_EN_PREPARACION).toEqual(PREP);
     expect(esSkinId('isotipo')).toBe(true);
@@ -137,7 +137,7 @@ describe('skins visibles y en preparación', () => {
     for (const rol of ['ADMIN', 'SOPORTE']) expect(new Set(skinsParaRol(rol))).toEqual(new Set([...SKINS_VISIBLES, ...SKINS_EN_PREPARACION]));
     for (const rol of ['CAJERO', 'GERENTE', 'MESERO', 'USER', '', null, undefined]) expect(skinsParaRol(rol)).toEqual(SKINS_VISIBLES);
     expect(puedeVerSkin('claro', 'CAJERO')).toBe(false);
-    expect(puedeVerSkin('oscuro', 'CAJERO')).toBe(true);
+    expect(puedeVerSkin('grafito', 'CAJERO')).toBe(true);
   });
 
   it('ESTIA y Oscuro: onSolid = text1 y modal = surface1 (el texto y las ventanas no cambian de aspecto)', () => {
@@ -157,10 +157,10 @@ describe('skins visibles y en preparación', () => {
 
 describe('resolver la skin', () => {
   it('el equipo manda sobre el usuario y el usuario sobre el negocio', () => {
-    expect(resolverSkin('oscuro', 'estia')).toBe('oscuro');
-    expect(resolverSkin(null, 'oscuro')).toBe('oscuro');
-    expect(resolverSkin(null, 'estia', { usuario: 'oscuro' })).toBe('oscuro');
-    expect(resolverSkin('estia', 'oscuro', { usuario: 'oscuro' })).toBe('estia');
+    expect(resolverSkin('grafito', 'estia')).toBe('grafito');
+    expect(resolverSkin(null, 'grafito')).toBe('grafito');
+    expect(resolverSkin(null, 'estia', { usuario: 'grafito' })).toBe('grafito');
+    expect(resolverSkin('estia', 'grafito', { usuario: 'grafito' })).toBe('estia');
   });
   it('valores viejos o desconocidos caen en ESTIA; «light» NO se convierte en Claro aunque el rol pueda verla', () => {
     for (const v of ['dark', 'light', '', null, undefined, 'otra', 'LIGHT', 'Claro']) {
@@ -176,8 +176,8 @@ describe('resolver la skin', () => {
         expect(resolverSkin(null, skin, { rol })).toBe(skin);
       }
       for (const rol of ['CAJERO', 'GERENTE', undefined, null]) {
-        expect(resolverSkin(skin, 'oscuro', { rol })).toBe('oscuro'); // el equipo no puede forzarlo
-        expect(resolverSkin(null, 'oscuro', { usuario: skin, rol })).toBe('oscuro');
+        expect(resolverSkin(skin, 'grafito', { rol })).toBe('grafito'); // el equipo no puede forzarlo
+        expect(resolverSkin(null, 'grafito', { usuario: skin, rol })).toBe('grafito');
         expect(resolverSkin(null, skin, { rol })).toBe('estia'); // negocio en Claro: el cajero sigue en ESTIA
       }
     }
@@ -236,7 +236,7 @@ describe.each(Object.keys(SKINS) as SkinId[])('skin %s: piso de opacidad del tex
 
   it('las skins oscuras no cambian (piso 0); las demás lo exigen', () => {
     expect(piso >= 0 && piso <= 1).toBe(true);
-    if (SKINS_VISIBLES.includes(id) || id === 'isotipo') expect(piso).toBe(0);
+    if (SKINS_VISIBLES.includes(id) || id === 'isotipo' || id === 'oscuro') expect(piso).toBe(0);
     else expect(piso).toBeGreaterThan(0);
   });
 

@@ -6,7 +6,7 @@
 // pantallas migradas (olas 0 y 1), y en una skin clara esos colores se verían mal. Solo las ven ADMIN y SOPORTE (SKINS_EN_PREPARACION)
 // hasta terminar las olas 2 a 4 (ver docs/PLAN-SKINS.md).
 
-import { construirTemas, FAMILIAS_NUEVAS, type TemaNuevoId } from './temas.ts';
+import { construirTemas, type TemaNuevoId } from './temas.ts';
 
 export type SkinId = 'estia' | 'oscuro' | 'claro' | 'contraste' | 'isotipo' | 'grafito' | 'bosque' | 'borgona' | 'espresso' | TemaNuevoId;
 
@@ -454,13 +454,13 @@ export const FORMAS: Record<SkinId, Forma> = {
 };
 
 /** Skins que se ofrecen a todos los usuarios (el orden es el de la pantalla de Apariencia). */
-export const SKINS_VISIBLES: SkinId[] = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', ...FAMILIAS_NUEVAS.map((f) => `${f.id}-oscuro` as SkinId)];
+export const SKINS_VISIBLES: SkinId[] = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oceano-oscuro'];
 
 /** Skins con el acabado premium (premium.css, atributo data-acabado en <html>). Oscuro, Claro, Alto contraste e Isotipo conservan el suyo. */
 export const SKINS_PREMIUM: SkinId[] = ['estia', 'grafito', 'bosque', 'borgona', 'espresso'];
 
 /** Skins ya definidas pero aún no ofrecidas a todos: solo para estos roles hasta terminar las olas 2 a 4. (El backend repite la lista: users/ui-prefs.util.ts.) */
-export const SKINS_EN_PREPARACION: SkinId[] = ['claro', 'contraste', 'isotipo', ...FAMILIAS_NUEVAS.map((f) => `${f.id}-claro` as SkinId)];
+export const SKINS_EN_PREPARACION: SkinId[] = ['claro', 'arena-claro', 'contraste', 'isotipo'];
 export const ROLES_SKINS_EN_PREPARACION: string[] = ['ADMIN', 'SOPORTE'];
 
 /** ¿Este rol puede ver / elegir esta skin? */
@@ -469,6 +469,18 @@ export const puedeVerSkin = (id: SkinId, rol?: string | null): boolean =>
 
 /** Skins que se ofrecen en los selectores a un usuario con este rol. */
 export const skinsParaRol = (rol?: string | null): SkinId[] => [...SKINS_VISIBLES, ...SKINS_EN_PREPARACION].filter((id) => puedeVerSkin(id, rol));
+
+/**
+ * Temas que se quitaron en la poda de COLA-19 (había 19 y muchos se parecían: ver REPORTE.md) y el que se conserva más parecido. Quien tenía uno
+ * de estos pasa solo al equivalente, sin migración de base: se lee tolerante en resolverSkin y en el script de index.html (mismo mapa, a mano).
+ * `oscuro` sigue existiendo como base interna de los temas derivados, pero ya no se ofrece.
+ */
+export const EQUIVALENCIAS_SKIN: Record<string, SkinId> = {
+  oscuro: 'estia',
+  'pizarra-oscuro': 'grafito', 'pino-oscuro': 'bosque', 'ciruela-oscuro': 'borgona', 'arena-oscuro': 'espresso',
+  'oceano-claro': 'claro', 'pizarra-claro': 'claro', 'pino-claro': 'claro', 'ciruela-claro': 'claro',
+};
+export const normalizarSkin = (v: unknown): unknown => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(EQUIVALENCIAS_SKIN, v) ? EQUIVALENCIAS_SKIN[v] : v);
 
 export const esSkinId = (v: unknown): v is SkinId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(SKINS, v);
 
@@ -516,7 +528,8 @@ export function resolverSkin(
   negocio: string | null | undefined,
   opciones: { usuario?: string | null; rol?: string | null } = {},
 ): SkinId {
-  for (const candidato of [dispositivo, opciones.usuario, negocio]) {
+  for (const original of [dispositivo, opciones.usuario, negocio]) {
+    const candidato = normalizarSkin(original);
     if (esSkinId(candidato) && puedeVerSkin(candidato, opciones.rol)) return candidato;
   }
   return SKIN_POR_DEFECTO;

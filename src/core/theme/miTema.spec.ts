@@ -19,13 +19,13 @@ const sesion = (roleCode: string) => localStorage.setItem('user', JSON.stringify
 const attr = () => document.documentElement.getAttribute('data-skin');
 
 describe('opcionesTema: qué skins ofrece el selector del POS', () => {
-  const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', ...['oceano', 'pizarra', 'arena', 'pino', 'ciruela'].map((t) => `${t}-oscuro`)];
+  const PARA_TODOS = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oceano-oscuro'];
   it.each(['CAJERO', 'RECEPCION', 'MESERO', 'CAPITAN', 'GERENTE'])('%s: las de color, Oscuro y los temas oscuros nuevos (los claros siguen en preparación)', (rol) => {
     expect(opcionesTema(rol)).toEqual(PARA_TODOS);
   });
-  it.each(['ADMIN', 'SOPORTE'])('%s: todas (19)', (rol) => {
-    expect(opcionesTema(rol)).toHaveLength(19);
-    expect(opcionesTema(rol)).toEqual(expect.arrayContaining([...PARA_TODOS, 'claro', 'contraste', 'isotipo']));
+  it.each(['ADMIN', 'SOPORTE'])('%s: las 6 de todos, Claro, Arena cálida, Alto contraste e Isotipo (10)', (rol) => {
+    expect(opcionesTema(rol)).toHaveLength(10);
+    expect(opcionesTema(rol)).toEqual(expect.arrayContaining([...PARA_TODOS, 'claro', 'arena-claro', 'contraste', 'isotipo']));
   });
   it('sin rol: solo las de todos', () => {
     expect(opcionesTema(null)).toEqual(PARA_TODOS);
@@ -40,26 +40,26 @@ describe('elegirMiTema: aplica al instante, guarda y revierte si falla', () => {
     sesion('CAJERO');
     let vistoAlGuardar: string | null = null;
     const guardar = vi.fn(async () => { vistoAlGuardar = attr(); });
-    const r = await elegirMiTema('oscuro', '', 'CAJERO', guardar);
+    const r = await elegirMiTema('grafito', '', 'CAJERO', guardar);
     expect(r.ok).toBe(true);
-    expect(vistoAlGuardar).toBe('oscuro');
-    expect(guardar).toHaveBeenCalledWith('oscuro');
-    expect(attr()).toBe('oscuro');
+    expect(vistoAlGuardar).toBe('grafito');
+    expect(guardar).toHaveBeenCalledWith('grafito');
+    expect(attr()).toBe('grafito');
   });
 
   it('si el guardado falla, vuelve al tema anterior y devuelve el mensaje del servidor', async () => {
     sesion('CAJERO');
     await elegirMiTema('estia', '', 'CAJERO', async () => {});
-    await elegirMiTema('oscuro', 'estia', 'CAJERO', async () => {});
-    expect(skinActual()).toBe('oscuro');
-    const r = await elegirMiTema('estia', 'oscuro', 'CAJERO', async () => { throw { response: { data: { message: 'Sesión vencida' } } }; });
+    await elegirMiTema('grafito', 'estia', 'CAJERO', async () => {});
+    expect(skinActual()).toBe('grafito');
+    const r = await elegirMiTema('estia', 'grafito', 'CAJERO', async () => { throw { response: { data: { message: 'Sesión vencida' } } }; });
     expect(r).toEqual({ ok: false, mensaje: 'Sesión vencida' });
-    expect(attr()).toBe('oscuro'); // revertido
+    expect(attr()).toBe('grafito'); // revertido
   });
 
   it('si el guardado falla sin mensaje, usa uno genérico y revierte a «igual que el negocio» cuando no había previo', async () => {
     sesion('CAJERO');
-    const r = await elegirMiTema('oscuro', '', 'CAJERO', async () => { throw new Error('red'); });
+    const r = await elegirMiTema('grafito', '', 'CAJERO', async () => { throw new Error('red'); });
     expect(r.ok).toBe(false);
     expect(r.mensaje).toMatch(/No se pudo guardar/);
     expect(attr()).toBe('estia');
@@ -68,7 +68,7 @@ describe('elegirMiTema: aplica al instante, guarda y revierte si falla', () => {
   it('«Igual que el negocio» (vacío) guarda null', async () => {
     sesion('CAJERO');
     const guardar = vi.fn(async () => {});
-    await elegirMiTema('', 'oscuro', 'CAJERO', guardar);
+    await elegirMiTema('', 'grafito', 'CAJERO', guardar);
     expect(guardar).toHaveBeenCalledWith(null);
   });
 
@@ -97,8 +97,8 @@ describe('elegirTemaEquipo: solo en este navegador', () => {
   it('aplica la del equipo, gana a la del usuario y vacío la quita', () => {
     sesion('CAJERO');
     localStorage.setItem('ui_skin_user', 'estia');
-    expect(elegirTemaEquipo('oscuro', 'CAJERO').ok).toBe(true);
-    expect(attr()).toBe('oscuro');
+    expect(elegirTemaEquipo('grafito', 'CAJERO').ok).toBe(true);
+    expect(attr()).toBe('grafito');
     expect(elegirTemaEquipo('', 'CAJERO').ok).toBe(true);
     expect(attr()).toBe('estia');
   });

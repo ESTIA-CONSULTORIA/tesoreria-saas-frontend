@@ -29,11 +29,11 @@ describe('aplicarSkin: equipo → usuario → negocio, con el rol', () => {
   it('el usuario gana al negocio y el equipo gana al usuario', () => {
     sesion('CAJERO');
     fijarSkinNegocio('estia');
-    expect(fijarSkinUsuario('oscuro')).toBe('oscuro');
-    expect(attr()).toBe('oscuro');
+    expect(fijarSkinUsuario('grafito')).toBe('grafito');
+    expect(attr()).toBe('grafito');
     expect(fijarSkinDispositivo('estia')).toBe('estia');
     fijarSkinDispositivo(null);
-    expect(skinActual()).toBe('oscuro');
+    expect(skinActual()).toBe('grafito');
     expect(fijarSkinUsuario(null)).toBe('estia'); // sin preferencia: vuelve a la del negocio
   });
 
