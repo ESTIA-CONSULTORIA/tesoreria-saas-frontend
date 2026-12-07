@@ -51,13 +51,13 @@ export function SelectorTemas({ valor, onCambio, ofrecidas }: { valor: string; o
   const actual = normalizarSkin(valor) as SkinId;
   return (
     <div>
-      <div role="radiogroup" aria-label="Tema del negocio" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
+      <div role="radiogroup" aria-label="Tema del negocio" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
         {ofrecidas.map((t) => {
           const muestra = SKINS[t].tokens;
           const activa = actual === t;
           return (
             <button key={t} type="button" role="radio" aria-checked={activa} onClick={() => onCambio(t)} title={SKINS[t].descripcion}
-              style={{ textAlign: 'left', padding: 8, borderRadius: 8, cursor: 'pointer', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))', border: activa ? '2px solid rgb(var(--focus))' : '1px solid rgb(var(--border-field))' }}>
+              style={{ textAlign: 'left', padding: 6, borderRadius: 8, cursor: 'pointer', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))', border: activa ? '2px solid rgb(var(--focus))' : '1px solid rgb(var(--border-field))' }}>
               <span aria-hidden="true" style={{ display: 'flex', height: 14, borderRadius: 4, overflow: 'hidden', marginBottom: 6, border: '1px solid rgb(var(--border-field))' }}>
                 {[muestra.bg, muestra.surface2, muestra.accent, muestra.btn, muestra.text1].map((c, i) => <span key={i} style={{ flex: 1, background: c }} />)}
               </span>

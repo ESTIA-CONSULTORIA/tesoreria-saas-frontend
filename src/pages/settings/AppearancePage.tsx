@@ -1,4 +1,4 @@
-import { FUENTES } from '../../core/theme/fuentes';
+import { SelectorFuentes } from './SelectorFuentes';
 import { useState, useEffect, useRef } from 'react';
 import MainLayout from '../../core/layout/MainLayout';
 import { api } from '../../core/api/api';
@@ -225,20 +225,7 @@ export default function AppearancePage() {
         <div style={s.section}>
           <div style={s.card}>
             <label style={s.label}>Tipografía</label>
-            <div role="radiogroup" aria-label="Tipografía" style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-              {FUENTES.map(f => {
-                const activa = (FUENTES.find(x => x.nombre === form.fontFamily) ?? FUENTES[0]).nombre === f.nombre;
-                return (
-                  <button key={f.nombre} type="button" role="radio" aria-checked={activa}
-                    onClick={() => { setForm(x => ({ ...x, fontFamily: f.nombre })); document.documentElement.style.setProperty('--fuente', f.pila); document.body.style.fontFamily = f.pila; }}
-                    style={{ textAlign: 'left', padding: '12px 14px', borderRadius: 12, cursor: 'pointer', background: 'rgb(var(--surface-2))', color: 'rgb(var(--text-1))', border: `1px solid rgb(var(${activa ? '--accent' : '--border'}))`, fontFamily: f.pila }}>
-                    <div style={{ fontSize: 26, lineHeight: 1.1 }}>Aa</div>
-                    <div style={{ fontSize: 13, marginTop: 6 }}>{f.nombre}{activa ? ' · en uso' : ''}</div>
-                    <div style={{ fontSize: 12, marginTop: 2, color: 'rgb(var(--text-3))' }}>{f.descripcion}</div>
-                  </button>
-                );
-              })}
-            </div>
+            <SelectorFuentes valor={form.fontFamily} skin={form.theme} onCambio={(n) => setForm(x => ({ ...x, fontFamily: n }))} />
           </div>
         </div>
 
