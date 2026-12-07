@@ -1,5 +1,5 @@
 import ControlInactividad from './core/session/ControlInactividad';
-import { FUENTES } from './core/theme/fuentes';
+import { aplicarFuente, fuenteDe } from './core/theme/fuentes';
 import { fijarZonaNegocio } from './core/utils/tiempo';
 import { Routes, Route } from "react-router-dom";
 import { useState, useEffect, useRef, lazy } from "react";
@@ -189,9 +189,7 @@ function App() {
 
   // Tipografía elegida: todas son locales (fuentes.css). Si no es una conocida, se queda Montserrat (marca).
   useEffect(() => {
-    const f = FUENTES.find((x) => x.nombre === fontFamily) ?? FUENTES[0];
-    document.documentElement.style.setProperty('--fuente', f.pila);
-    document.body.style.fontFamily = f.pila;
+    aplicarFuente(fuenteDe(fontFamily));
   }, [fontFamily]);
 
   useEffect(() => {
