@@ -12,9 +12,11 @@
       // que src/core/theme/aplicarSkin.ts; 'claro', 'contraste' e 'isotipo' (en preparación) solo para los roles ADMIN y SOPORTE de la sesión guardada.
       (function () {
         try {
-          var ok = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oscuro', 'oceano-oscuro', 'pizarra-oscuro', 'arena-oscuro', 'pino-oscuro', 'ciruela-oscuro'];
+          var ok = ['estia', 'grafito', 'bosque', 'borgona', 'espresso', 'oceano-oscuro'];
+          // temas que se quitaron (poda de COLA-19) → su equivalente; el mismo mapa que EQUIVALENCIAS_SKIN en skins.ts
+          var eq = { 'oscuro': 'estia', 'pizarra-oscuro': 'grafito', 'pino-oscuro': 'bosque', 'ciruela-oscuro': 'borgona', 'arena-oscuro': 'espresso', 'oceano-claro': 'claro', 'pizarra-claro': 'claro', 'pino-claro': 'claro', 'ciruela-claro': 'claro' };
           var premium = ['estia', 'grafito', 'bosque', 'borgona', 'espresso'];
-          var prep = ['claro', 'contraste', 'isotipo', 'oceano-claro', 'pizarra-claro', 'arena-claro', 'pino-claro', 'ciruela-claro'];
+          var prep = ['claro', 'arena-claro', 'contraste', 'isotipo'];
           var rol = null;
           try { rol = (JSON.parse(localStorage.getItem('user') || 'null') || {}).roleCode; } catch (e) {}
           if (rol === 'ADMIN' || rol === 'SOPORTE') ok = ok.concat(prep);
@@ -22,6 +24,7 @@
           var claves = ['ui_skin_device', 'ui_skin_user', 'ui_skin'];
           for (var i = 0; i < claves.length; i++) {
             var s = localStorage.getItem(claves[i]);
+            if (eq[s]) s = eq[s];
             if (ok.indexOf(s) >= 0) { skin = s; break; }
           }
           document.documentElement.setAttribute('data-skin', skin);

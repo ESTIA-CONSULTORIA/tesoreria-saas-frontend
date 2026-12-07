@@ -6,25 +6,17 @@
 import { aHex, aRgb, colorSobre, razon } from './contraste.ts';
 import type { Tokens } from './skins.ts';
 
-export type FamiliaId = 'estia' | 'oceano' | 'pizarra' | 'arena' | 'pino' | 'ciruela';
 export type ModoTema = 'oscuro' | 'claro';
-export type TemaNuevoId = `${Exclude<FamiliaId, 'estia'>}-${ModoTema}`;
+export type TemaNuevoId = 'oceano-oscuro' | 'arena-claro';
 
 interface Semilla { bg: string; tono: string; acento: string; boton: string }
-interface Familia { id: Exclude<FamiliaId, 'estia'>; nombre: string; descripcion: string; oscuro: Semilla; claro: Semilla }
+interface Tema { id: TemaNuevoId; modo: ModoTema; nombre: string; descripcion: string; semilla: Semilla }
 
 // `tono` es el color con el que se tiñen las superficies: en oscuro, el hacia el que se aclara el fondo; en claro, el hacia el que se oscurece.
-export const FAMILIAS_NUEVAS: Familia[] = [
-  { id: 'oceano', nombre: 'Océano', descripcion: 'Azules marinos con acento turquesa.',
-    oscuro: { bg: '#071A24', tono: '#7FC4DC', acento: '#38BDF8', boton: '#0E6A8A' }, claro: { bg: '#EAF4F8', tono: '#0B3C52', acento: '#0369A1', boton: '#0369A1' } },
-  { id: 'pizarra', nombre: 'Pizarra', descripcion: 'Gris azulado con acento violeta suave.',
-    oscuro: { bg: '#12141A', tono: '#9AA6BD', acento: '#A5B4FC', boton: '#4F46E5' }, claro: { bg: '#F1F2F5', tono: '#262B36', acento: '#4338CA', boton: '#4338CA' } },
-  { id: 'arena', nombre: 'Arena cálida', descripcion: 'Tierras y cobre, cálida y tranquila.',
-    oscuro: { bg: '#1A1510', tono: '#D9B88F', acento: '#E0A458', boton: '#9A5B1E' }, claro: { bg: '#F7F1E7', tono: '#4A3520', acento: '#9A4F0B', boton: '#9A4F0B' } },
-  { id: 'pino', nombre: 'Pino sobrio', descripcion: 'Verdes profundos, sobria.',
-    oscuro: { bg: '#0E1712', tono: '#9CC4A8', acento: '#6FCF97', boton: '#2F7A52' }, claro: { bg: '#EDF3EE', tono: '#1E3B2A', acento: '#1F6B43', boton: '#1F6B43' } },
-  { id: 'ciruela', nombre: 'Ciruela', descripcion: 'Vino y ciruela con acento rosa.',
-    oscuro: { bg: '#1A0F18', tono: '#C9A0BE', acento: '#F0A3C4', boton: '#8A2D63' }, claro: { bg: '#F7EEF3', tono: '#4A1D3C', acento: '#8A2D63', boton: '#8A2D63' } },
+// Tras la poda (COLA-19) quedan solo los dos que no se parecían a ningún otro: Océano (oscuro) y Arena cálida (claro).
+export const TEMAS_NUEVOS: Tema[] = [
+  { id: 'oceano-oscuro', modo: 'oscuro', nombre: 'Océano', descripcion: 'Azules marinos con acento turquesa.', semilla: { bg: '#071A24', tono: '#7FC4DC', acento: '#38BDF8', boton: '#0E6A8A' } },
+  { id: 'arena-claro', modo: 'claro', nombre: 'Arena cálida', descripcion: 'Claro de tierras y cobre, cálido y tranquilo.', semilla: { bg: '#F7F1E7', tono: '#4A3520', acento: '#9A4F0B', boton: '#9A4F0B' } },
 ];
 
 /** a→b en la proporción t (0 = a, 1 = b). */
@@ -83,19 +75,11 @@ function construir(base: Tokens, s: Semilla, modo: ModoTema): Tokens {
   };
 }
 
-/** Los 10 temas nuevos, listos para sumarse a SKINS. `oscuro` y `claro` son los tokens de las skins base de las que se heredan estados y tonos. */
+/** Los temas nuevos, listos para sumarse a SKINS. `oscuro` y `claro` son los tokens de las skins base de las que se heredan estados y tonos. */
 export function construirTemas(oscuro: Tokens, claro: Tokens): Record<TemaNuevoId, { nombre: string; descripcion: string; alfaTextoMin: number; tokens: Tokens }> {
   const salida = {} as Record<TemaNuevoId, { nombre: string; descripcion: string; alfaTextoMin: number; tokens: Tokens }>;
-  for (const f of FAMILIAS_NUEVAS) {
-    salida[`${f.id}-oscuro`] = { nombre: `${f.nombre} oscuro`, descripcion: f.descripcion, alfaTextoMin: 0, tokens: construir(oscuro, f.oscuro, 'oscuro') };
-    salida[`${f.id}-claro`] = { nombre: `${f.nombre} claro`, descripcion: f.descripcion, alfaTextoMin: 0.7, tokens: construir(claro, f.claro, 'claro') };
+  for (const t of TEMAS_NUEVOS) {
+    salida[t.id] = { nombre: t.nombre, descripcion: t.descripcion, alfaTextoMin: t.modo === 'claro' ? 0.7 : 0, tokens: construir(t.modo === 'claro' ? claro : oscuro, t.semilla, t.modo) };
   }
   return salida;
 }
-
-/** Familias para el selector de Apariencia: cada una con su skin oscura y su skin clara. */
-export interface FamiliaSelector { id: FamiliaId; nombre: string; descripcion: string; oscuro: string; claro: string }
-export const FAMILIAS: FamiliaSelector[] = [
-  { id: 'estia', nombre: 'Estia', descripcion: 'La de marca: grafito sobrio.', oscuro: 'estia', claro: 'claro' },
-  ...FAMILIAS_NUEVAS.map((f) => ({ id: f.id, nombre: f.nombre, descripcion: f.descripcion, oscuro: `${f.id}-oscuro`, claro: `${f.id}-claro` })),
-];
