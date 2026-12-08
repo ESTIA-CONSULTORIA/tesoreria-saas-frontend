@@ -45,10 +45,10 @@ export default function TipoCambioModal(p: { info: TipoCambioInfo; onCambio: () 
       <p className="mt-2 text-xs !text-content-3">{p.info.vigente ? `Hoy: $${p.info.vigente}.` : 'Hoy todavía no se ha capturado: no se aceptan dólares.'}</p>
       {p.pidePin ? (
         <>
-          <label htmlFor="tipo-cambio-pin" className="mb-1 mt-3 block text-sm !text-content-3">PIN del supervisor</label>
+          <label htmlFor="tipo-cambio-pin" className="mb-1 mt-3 block text-sm !text-content-3">PIN del administrador</label>
           <input id="tipo-cambio-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
             className="w-full rounded border !border-line !bg-nav px-3 py-2 text-lg !text-content-1" />
-          <p className="mt-1 text-xs !text-content-3">Solo un gerente o administrador puede cambiar el tipo de cambio.</p>
+          <p className="mt-1 text-xs !text-content-3">Solo el administrador puede cambiar el tipo de cambio: confirma con su PIN.</p>
         </>
       ) : null}
       {p.info.activo ? <Boton variante="secundario" tamano="sm" confirma={false} className="mt-3" disabled={guardando} onClick={() => void guardar(0)}>Dejar de aceptar dólares</Boton> : null}

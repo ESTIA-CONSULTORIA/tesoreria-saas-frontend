@@ -29,7 +29,7 @@ import AgotadosModal from "./AgotadosModal";
 import { useAgotados } from "./useAgotados";
 import { useTipoCambio } from "./useTipoCambio";
 import TipoCambioModal from "./TipoCambioModal";
-import { convertir, dolaresPara, rolCobraDolares } from "./dolaresLogic";
+import { convertir, dolaresPara, mensajeSinTipoCambio, rolCobraDolares } from "./dolaresLogic";
 import { idsAgotados, puedeVerBotonAgotados } from "./agotadosLogic";
 import { desgloseTicket, esTasaIva, etiquetaTasa, lineasDeIva, tasaEfectiva, TASAS_IVA, type IvaConfig, type TasaIva, etiquetaIvaUnica } from "../../core/utils/iva";
 import { propsTextoLibre } from "../../core/utils/inputBusqueda";
@@ -2141,7 +2141,7 @@ export default function POSPage() {
           </header>
 
           {showTema && <ModalTema onClose={() => setShowTema(false)} />}
-          {verTipoCambio && <TipoCambioModal pidePin={!!tipoCambio.info.pideSupervisor || nipSessionActive} info={tipoCambio.info} onCambio={tipoCambio.recargar} onClose={() => setVerTipoCambio(false)} />}
+          {verTipoCambio && <TipoCambioModal pidePin={nipSessionActive} info={tipoCambio.info} onCambio={tipoCambio.recargar} onClose={() => setVerTipoCambio(false)} />}
           {verAgotados && (
             <AgotadosModal productos={products} agotados={agotados.lista} sucursalId={user?.branchId || branchId || ""} rol={user?.roleCode}
               onCambio={agotados.recargar} onClose={() => setVerAgotados(false)} />
@@ -2207,6 +2207,9 @@ export default function POSPage() {
                   <button type="button" onClick={() => setVerAgotados(true)} className="rounded !bg-surface-2 px-3 py-1.5 text-xs !text-content-1">
                     Agotados{agotadosIds.size ? ` (${agotadosIds.size})` : ""}
                   </button>
+                )}
+                {mensajeSinTipoCambio(tipoCambio.info) && (
+                  <span role="status" className="ml-2 text-xs !text-content-3">{mensajeSinTipoCambio(tipoCambio.info)}</span>
                 )}
                 {(tipoCambio.info.puedeCapturar || tipoCambio.info.vigente) && (
                   <button type="button" disabled={!tipoCambio.info.puedeCapturar} onClick={() => setVerTipoCambio(true)} className="ml-2 rounded !bg-surface-2 px-3 py-1.5 text-xs !text-content-1">

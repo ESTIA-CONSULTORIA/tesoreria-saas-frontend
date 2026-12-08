@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertir, dolaresPara, leerTipoCambio, rolCobraDolares, SIN_DOLARES } from './dolaresLogic';
+import { convertir, dolaresPara, leerTipoCambio, mensajeSinTipoCambio, MENSAJE_SIN_TIPO_CAMBIO, rolCobraDolares, SIN_DOLARES } from './dolaresLogic';
 
 describe('cobro en dólares', () => {
   it('abona lo pendiente y devuelve el resto en pesos', () => {
@@ -19,5 +19,19 @@ describe('cobro en dólares', () => {
     expect(leerTipoCambio({ activo: true, vigente: 18 }).vigente).toBe(18);
     expect(rolCobraDolares('CAJERO')).toBe(true);
     expect(rolCobraDolares('MESERO')).toBe(false);
+  });
+});
+
+describe('tipo de cambio: solo el administrador lo captura (COLA-20)', () => {
+  const base = { activo: true, vigente: null, ultimo: 18.5, fecha: '2026-12-06' };
+  it('con dólares en uso, sin valor de hoy y sin permiso de captura: dice que se lo pida al administrador', () => {
+    expect(mensajeSinTipoCambio({ ...base, puedeCapturar: false })).toBe(MENSAJE_SIN_TIPO_CAMBIO);
+    expect(MENSAJE_SIN_TIPO_CAMBIO).toBe('Aún no hay tipo de cambio de hoy. Pídeselo al administrador.');
+  });
+  it('el administrador no ve el aviso (él lo captura); con valor de hoy o sin dólares en uso, nadie lo ve', () => {
+    expect(mensajeSinTipoCambio({ ...base, puedeCapturar: true })).toBeNull();
+    expect(mensajeSinTipoCambio({ ...base, vigente: 18.5, puedeCapturar: false })).toBeNull();
+    expect(mensajeSinTipoCambio({ ...base, activo: false, puedeCapturar: false })).toBeNull();
+    expect(mensajeSinTipoCambio(SIN_DOLARES)).toBeNull();
   });
 });
