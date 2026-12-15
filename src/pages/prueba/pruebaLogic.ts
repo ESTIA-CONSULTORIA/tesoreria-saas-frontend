@@ -25,7 +25,7 @@ export function leerConfigPrueba(env: Record<string, string | undefined>): Confi
 
 // ── lo que se le dice a la persona ──
 /** Única fuente de la duración que se le dice a la persona (título, activación, guía). Debe coincidir con DIAS_PRUEBA del backend. */
-export const DIAS_PRUEBA = 30;
+export const DIAS_PRUEBA = 45;
 
 export const LIMITES = [
   { id: 'cfdi', titulo: 'Sin CFDI timbrado', detalle: 'Los comprobantes son de prueba y no tienen validez fiscal.' },
