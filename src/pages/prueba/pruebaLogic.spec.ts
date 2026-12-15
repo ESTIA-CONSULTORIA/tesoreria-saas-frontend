@@ -199,8 +199,8 @@ describe('estado de la prueba (días restantes)', () => {
 });
 
 describe('duración de la prueba (un solo lugar)', () => {
-  it('son 30 días y los textos salen de la constante, sin un número fijo', () => {
-    expect(DIAS_PRUEBA).toBe(30);
+  it('son 45 días y los textos salen de la constante, sin un número fijo', () => {
+    expect(DIAS_PRUEBA).toBe(45);
     expect(INCLUYE[0]).toBe(`${DIAS_PRUEBA} días con tu propio negocio de prueba`);
   });
 });

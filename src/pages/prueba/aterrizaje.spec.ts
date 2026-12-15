@@ -9,7 +9,7 @@ describe('hero y textos de la página', () => {
   it('título, subtítulo y botón exactos; los días salen de DIAS_PRUEBA', () => {
     expect(HERO.titulo).toBe('Controla tu negocio desde un solo sistema.');
     expect(HERO.subtitulo).toBe(`Caja, inventario, cortes y reportes en una sola pantalla. Prueba ESTIA ${DIAS_PRUEBA} días con un negocio de ejemplo ya configurado para tu giro.`);
-    expect(HERO.subtitulo).toContain('30 días');
+    expect(HERO.subtitulo).toContain('45 días');
     expect(HERO.cta).toBe('Comenzar mi prueba gratuita');
   });
   it('tres bloques comunes y tres pasos, sin números de días fijos', () => {
